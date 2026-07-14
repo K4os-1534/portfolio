@@ -5,12 +5,11 @@ const NAV_LINKS = [
   { href: "/about", label: "~/about" },
   { href: "/timeline", label: "~/timeline" },
   { href: "/hall-of-fame", label: "~/hall-of-fame" },
-  { href: "/labs", label: "~/labs" },
   { href: "/blog", label: "~/blog" },
   { href: "/uses", label: "~/uses" },
 ];
 
-export default function Footer() {
+export default function Footer({ tagline }: { tagline?: string | null }) {
   const year = new Date().getFullYear();
 
   return (
@@ -20,7 +19,7 @@ export default function Footer() {
           {/* Tagline */}
           <div>
             <p className="font-mono text-sm text-[#CB2957] mb-2">
-              // Breaking things systematically.
+              {tagline || "// Breaking things systematically."}
             </p>
             <p className="text-sm text-[#DDDDDD]/50 leading-relaxed">
               Documenting the journey from student to red team operator — one

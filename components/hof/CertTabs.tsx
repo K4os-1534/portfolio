@@ -37,22 +37,22 @@ function ProfessionalCard({ cert }: { cert: Certificate }) {
         {/* Front */}
         <div
           className={`absolute inset-0 card p-6 flex flex-col justify-between ${
-            cert.goldBorder
+            cert.isGold
               ? "border-amber-400/40 shadow-[0_0_20px_rgba(251,191,36,0.1)]"
               : ""
           }`}
           style={{ backfaceVisibility: "hidden" }}
         >
-          {cert.goldBorder && (
+          {cert.isGold && (
             <div className="absolute top-0 right-0 bg-amber-400/20 px-2 py-0.5 rounded-bl rounded-tr font-mono text-xs text-amber-400">
               ★ Elite
             </div>
           )}
           <div className="flex items-start gap-4">
-            {cert.imagePath ? (
+            {cert.imageUrl ? (
               <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-[#1a1a1a]">
                 <Image
-                  src={cert.imagePath}
+                  src={cert.imageUrl}
                   alt={cert.name}
                   width={64}
                   height={64}
@@ -101,7 +101,7 @@ function ProfessionalCard({ cert }: { cert: Certificate }) {
             // What I learned
           </p>
           <p className="text-[#DDDDDD]/80 text-sm leading-relaxed">
-            {cert.whatLearned ??
+            {cert.whatILearned ??
               "Deep dive into offensive security concepts and methodologies. Hands-on lab experience with real-world attack scenarios."}
           </p>
         </div>
@@ -114,10 +114,10 @@ function CourseCard({ cert }: { cert: Certificate }) {
   return (
     <div className="card p-4 hover:border-[#CB2957]/20 transition-all">
       <div className="flex items-start gap-3">
-        {cert.imagePath ? (
+        {cert.imageUrl ? (
           <div className="w-10 h-10 rounded bg-[#1a1a1a] flex-shrink-0 overflow-hidden">
             <Image
-              src={cert.imagePath}
+              src={cert.imageUrl}
               alt={cert.name}
               width={40}
               height={40}
@@ -158,7 +158,7 @@ function CTFCard({ cert }: { cert: Certificate }) {
     <div className="card p-5 hover:border-[#CB2957]/20 transition-all">
       <div className="flex items-start justify-between mb-3">
         <div>
-          <h3 className="text-[#EEEEEE] font-semibold">{cert.eventName ?? cert.name}</h3>
+          <h3 className="text-[#EEEEEE] font-semibold">{cert.name}</h3>
           <p className="font-mono text-xs text-[#DDDDDD]/40 mt-0.5">
             {format(new Date(cert.dateEarned), "MMM yyyy")}
             {cert.teamName ? ` · Team: ${cert.teamName}` : ""}
@@ -170,9 +170,9 @@ function CTFCard({ cert }: { cert: Certificate }) {
           </span>
         )}
       </div>
-      {cert.categories && cert.categories.length > 0 && (
+      {cert.ctfCategories && cert.ctfCategories.length > 0 && (
         <div className="flex flex-wrap gap-1 mb-3">
-          {cert.categories.map((cat) => (
+          {cert.ctfCategories.map((cat) => (
             <span
               key={cat}
               className="font-mono text-xs px-1.5 py-0.5 rounded border border-[#1a1a1a] text-[#DDDDDD]/50"

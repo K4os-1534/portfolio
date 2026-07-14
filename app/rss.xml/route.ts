@@ -1,14 +1,12 @@
-import { getAllPosts } from "@/lib/mdx";
+import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const blogPosts = getAllPosts("blog");
-  const writeups = getAllPosts("writeups");
-  const allPosts = [...blogPosts, ...writeups].sort(
-    (a, b) =>
-      new Date(b.frontmatter.date).getTime() -
-      new Date(a.frontmatter.date).getTime()
-  );
+  const allPosts = await db.post.findMany({
+    where: { status: "published" },
+    orderBy: { publishedAt: "desc" },
+    select: { title: true, slug: true, excerpt: true, publishedAt: true, type: true },
+  });
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yourdomain.com";
   const now = new Date().toUTCString();
@@ -24,15 +22,15 @@ export async function GET() {
     <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml"/>
     ${allPosts
       .map((post) => {
-        const isWriteup = writeups.some((w) => w.slug === post.slug);
-        const path = isWriteup ? "writeups" : "blog";
+        const path = post.type === "writeup" ? "writeups" : "blog";
+        const pubDate = post.publishedAt ? post.publishedAt.toUTCString() : now;
         return `
     <item>
-      <title><![CDATA[${post.frontmatter.title}]]></title>
+      <title><![CDATA[${post.title}]]></title>
       <link>${siteUrl}/${path}/${post.slug}</link>
       <guid>${siteUrl}/${path}/${post.slug}</guid>
-      <pubDate>${new Date(post.frontmatter.date).toUTCString()}</pubDate>
-      <description><![CDATA[${post.frontmatter.excerpt ?? ""}]]></description>
+      <pubDate>${pubDate}</pubDate>
+      <description><![CDATA[${post.excerpt ?? ""}]]></description>
     </item>`;
       })
       .join("")}

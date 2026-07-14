@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { ExternalLink, Calendar } from "lucide-react";
 import type { TimelineEntry } from "@prisma/client";
 
-const CATEGORIES = ["all", "cert", "blog", "ctf", "internship", "machine", "milestone"];
+const CATEGORIES = ["all", "cert", "blog", "ctf", "internship", "milestone"];
 
 const CATEGORY_STYLES: Record<string, { dot: string; tag: string; label: string }> = {
   cert: {
@@ -28,11 +28,7 @@ const CATEGORY_STYLES: Record<string, { dot: string; tag: string; label: string 
     tag: "text-amber-400 border-amber-400/30 bg-amber-400/10",
     label: "Internship",
   },
-  machine: {
-    dot: "bg-purple-500",
-    tag: "text-purple-400 border-purple-400/30 bg-purple-400/10",
-    label: "Machine",
-  },
+
   milestone: {
     dot: "bg-[#EEEEEE]",
     tag: "text-[#EEEEEE] border-[#EEEEEE]/30 bg-[#EEEEEE]/10",
@@ -109,17 +105,6 @@ export default function TimelineFeed({ entries }: TimelineFeedProps) {
                         <Calendar size={10} />
                         {format(new Date(entry.date), "MMMM yyyy")}
                       </span>
-                      {entry.issuer && (
-                        <span className="font-mono text-xs text-[#DDDDDD]/40">
-                          · {entry.issuer}
-                        </span>
-                      )}
-                      {entry.company && (
-                        <span className="font-mono text-xs text-[#DDDDDD]/40">
-                          · {entry.company}
-                          {entry.duration ? ` (${entry.duration})` : ""}
-                        </span>
-                      )}
                     </div>
 
                     <h3 className="text-[#EEEEEE] font-semibold">{entry.title}</h3>
@@ -128,13 +113,7 @@ export default function TimelineFeed({ entries }: TimelineFeedProps) {
                       {entry.description}
                     </p>
 
-                    {entry.placement && (
-                      <div className="mt-2">
-                        <span className="font-mono text-xs text-amber-400">
-                          🏆 {entry.placement}
-                        </span>
-                      </div>
-                    )}
+
 
                     {entry.link && (
                       <a
@@ -144,7 +123,7 @@ export default function TimelineFeed({ entries }: TimelineFeedProps) {
                         className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs text-[#CB2957] hover:underline"
                       >
                         <ExternalLink size={11} />
-                        View details
+                        {entry.linkLabel || "View details"}
                       </a>
                     )}
                   </div>

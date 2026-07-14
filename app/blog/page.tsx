@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { getAllPosts } from "@/lib/mdx";
-import PostList from "@/components/blog/PostCard";
+import { db } from "@/lib/db";
+import PostCard from "@/components/blog/PostCard";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -9,7 +9,26 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogPage() {
-  const posts = await getAllPosts("blog");
+  const posts = await db.post.findMany({
+    where: { type: "blog", status: "published" },
+    orderBy: { publishedAt: "desc" },
+    select: {
+      id: true, title: true, slug: true, excerpt: true,
+      tags: true, publishedAt: true, content: true,
+    },
+  });
+
+  // Calculate read time
+  const postsWithReadTime = posts.map((p) => ({
+    ...p,
+    readTime: `${Math.max(1, Math.ceil(p.content.trim().split(/\s+/).length / 200))} min read`,
+    frontmatter: {
+      title: p.title,
+      excerpt: p.excerpt ?? "",
+      date: p.publishedAt?.toISOString() ?? "",
+      tags: p.tags,
+    },
+  }));
 
   return (
     <div className="min-h-screen pt-24 pb-20">
@@ -26,7 +45,7 @@ export default async function BlogPage() {
           </p>
         </div>
 
-        <PostList posts={posts} type="blog" />
+        <PostCard posts={postsWithReadTime as any} type="blog" />
       </div>
     </div>
   );

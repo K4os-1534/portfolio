@@ -5,9 +5,7 @@ import TimelinePreview from "@/components/home/TimelinePreview";
 import BlogPreview from "@/components/home/BlogPreview";
 import CurrentlyStudying from "@/components/home/CurrentlyStudying";
 import { getStats } from "@/lib/stats";
-import { getAllPosts } from "@/lib/mdx";
 
-// Use try/catch for DB since it may not be available in dev without a DB
 async function getTimelineEntries() {
   try {
     const { db } = await import("@/lib/db");
@@ -20,13 +18,27 @@ async function getTimelineEntries() {
   }
 }
 
-async function getStudyingText() {
+async function getRecentPosts() {
   try {
     const { db } = await import("@/lib/db");
-    const config = await db.siteConfig.findUnique({
-      where: { key: "currently_studying" },
+    return await db.post.findMany({
+      where: { status: "published" },
+      orderBy: { publishedAt: "desc" },
+      take: 3,
+      select: {
+        id: true, title: true, slug: true, excerpt: true,
+        tags: true, publishedAt: true, type: true, content: true,
+      },
     });
-    return config?.value ?? null;
+  } catch {
+    return [];
+  }
+}
+
+async function getSiteSettings() {
+  try {
+    const { db } = await import("@/lib/db");
+    return await db.siteSettings.findFirst();
   } catch {
     return null;
   }
@@ -39,19 +51,32 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [stats, timelineEntries, studyingText] = await Promise.all([
+  const [stats, timelineEntries, posts, settings] = await Promise.all([
     getStats(),
     getTimelineEntries(),
-    getStudyingText(),
+    getRecentPosts(),
+    getSiteSettings(),
   ]);
-  const posts = getAllPosts("blog").slice(0, 3);
+
+  const studyingText = settings?.currentlyStudying ?? null;
+
+  const blogPosts = posts.map((p) => ({
+    ...p,
+    readTime: `${Math.max(1, Math.ceil(p.content.trim().split(/\s+/).length / 200))} min read`,
+    frontmatter: {
+      title: p.title,
+      excerpt: p.excerpt ?? "",
+      date: p.publishedAt?.toISOString() ?? "",
+      tags: p.tags,
+    },
+  }));
 
   return (
     <>
       <HeroSection />
       <LiveStatsWidget stats={stats} />
       <TimelinePreview entries={timelineEntries} />
-      <BlogPreview posts={posts} />
+      <BlogPreview posts={blogPosts as any} />
       <CurrentlyStudying text={studyingText} />
     </>
   );

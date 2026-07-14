@@ -9,12 +9,11 @@ const NAV_LINKS = [
   { href: "/about", label: "~/about" },
   { href: "/timeline", label: "~/timeline" },
   { href: "/hall-of-fame", label: "~/hall-of-fame" },
-  { href: "/labs", label: "~/labs" },
   { href: "/blog", label: "~/blog" },
   { href: "/uses", label: "~/uses" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ openToWork = true }: { openToWork?: boolean }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -82,15 +81,17 @@ export default function Navbar() {
             {/* Right side */}
             <div className="hidden md:flex items-center gap-4">
               {/* Status indicator */}
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
-                <span className="font-mono text-xs text-[#DDDDDD]/60">
-                  open to opportunities
-                </span>
-              </div>
+              {openToWork && (
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                  </span>
+                  <span className="font-mono text-xs text-[#DDDDDD]/60">
+                    open to opportunities
+                  </span>
+                </div>
+              )}
 
               {/* Operator mode toggle */}
               <button
@@ -148,15 +149,17 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <div className="flex items-center gap-2 px-4 py-3 mt-2 border-t border-[#1a1a1a]">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span className="font-mono text-xs text-[#DDDDDD]/60">
-                open to opportunities
-              </span>
-            </div>
+            {openToWork && (
+              <div className="flex items-center gap-2 px-4 py-3 mt-2 border-t border-[#1a1a1a]">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                <span className="font-mono text-xs text-[#DDDDDD]/60">
+                  open to opportunities
+                </span>
+              </div>
+            )}
             <button
               onClick={toggleOperatorMode}
               className={`flex items-center gap-2 font-mono text-sm py-3 px-4 rounded transition-colors ${

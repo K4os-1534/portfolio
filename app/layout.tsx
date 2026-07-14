@@ -38,11 +38,25 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  let openToWork = true;
+  let footerTagline: string | null = null;
+  
+  try {
+    const { db } = await import("@/lib/db");
+    const settings = await db.siteSettings.findFirst();
+    if (settings) {
+      openToWork = settings.openToWork;
+      footerTagline = settings.footerTagline;
+    }
+  } catch (e) {
+    // Database might not be available during build
+  }
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -59,9 +73,9 @@ export default function RootLayout({
         <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml" />
       </head>
       <body className="bg-black text-[#DDDDDD] font-sans antialiased">
-        <Navbar />
+        <Navbar openToWork={openToWork} />
         <main>{children}</main>
-        <Footer />
+        <Footer tagline={footerTagline} />
       </body>
     </html>
   );

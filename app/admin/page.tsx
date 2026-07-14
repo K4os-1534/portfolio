@@ -1,10 +1,8 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import AdminDashboard from "./dashboard";
 
-export default async function AdminPage() {
+export default async function AdminRoot() {
   const session = await auth();
-  if (!session?.user) redirect("/admin/login");
-
-  return <AdminDashboard />;
+  if (!session) redirect("/admin/login");
+  redirect("/admin/blog");
 }

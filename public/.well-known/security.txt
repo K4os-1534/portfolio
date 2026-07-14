@@ -1,0 +1,6 @@
+Contact: mailto:your@email.com
+Expires: 2027-07-14T00:00:00.000Z
+Encryption: https://yourdomain.com/pgp.asc
+Preferred-Languages: en
+Canonical: https://yourdomain.com/.well-known/security.txt
+Policy: https://yourdomain.com/about

@@ -1,0 +1,95 @@
+// This is your Prisma schema file
+// https://www.prisma.io/docs/concepts/components/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model TimelineEntry {
+  id          String   @id @default(cuid())
+  date        DateTime
+  category    String   // cert | blog | ctf | internship | machine | milestone
+  title       String
+  description String
+  link        String?
+  issuer      String?
+  readTime    Int?
+  placement   String?
+  company     String?
+  duration    String?
+  difficulty  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Certificate {
+  id          String   @id @default(cuid())
+  name        String
+  issuer      String
+  dateEarned  DateTime
+  verifyUrl   String?
+  tab         String   // professional | course | ctf
+  imagePath   String?
+  goldBorder  Boolean  @default(false)
+  whatLearned String?
+  eventName   String?
+  placement   String?
+  categories  String[]
+  teamName    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Machine {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  os           String   // "linux" | "windows"
+  difficulty   String   // "easy" | "medium" | "hard" | "insane"
+  tags         String[]
+  description  String
+  creatorNotes String?
+  status       String   @default("coming_soon") // "active" | "retired" | "coming_soon"
+  downloadUrl  String?
+  userFlag     String   // hashed
+  rootFlag     String   // hashed
+  avgSolveMs   Int?
+  createdAt    DateTime @default(now())
+  hints        Hint[]
+  solves       Solve[]
+}
+
+model Hint {
+  id        String  @id @default(cuid())
+  machineId String
+  tier      Int     // 1, 2, or 3
+  content   String
+  machine   Machine @relation(fields: [machineId], references: [id])
+}
+
+model Solve {
+  id          String   @id @default(cuid())
+  machineId   String
+  username    String
+  solveTimeMs Int
+  solvedAt    DateTime @default(now())
+  machine     Machine  @relation(fields: [machineId], references: [id])
+}
+
+model SiteConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}

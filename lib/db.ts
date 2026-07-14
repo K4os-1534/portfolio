@@ -8,12 +8,15 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  const connectionString = process.env.DATABASE_URL;
+  let connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
     // Return a client without adapter for build-time type checking
     // This will fail at runtime if DB is actually needed
     return new PrismaClient();
   }
+
+  // Defensively clean trailing/leading quotes and whitespace from environment variables
+  connectionString = connectionString.trim().replace(/^["']|["']$/g, "");
 
   const config = parse(connectionString);
   if (connectionString.includes("sslmode=")) {

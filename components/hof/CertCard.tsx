@@ -41,11 +41,10 @@ export function CertCard({ cert }: { cert: Certificate }) {
       >
         {/* Front */}
         <div
-          className={`absolute inset-0 card p-6 flex flex-col justify-between ${
-            cert.isGold
-              ? "border-amber-400/40 shadow-[0_0_20px_rgba(251,191,36,0.1)]"
-              : ""
-          }`}
+          className={`absolute inset-0 card p-6 flex flex-col justify-between ${cert.isGold
+            ? "border-amber-400/40 shadow-[0_0_20px_rgba(251,191,36,0.1)]"
+            : ""
+            }`}
           style={{ backfaceVisibility: "hidden" }}
         >
           {cert.isGold && (
@@ -113,7 +112,7 @@ export function CertCard({ cert }: { cert: Certificate }) {
         >
           <div>
             <p className="font-mono text-xs text-[#CB2957] mb-2">
-              // What I learned
+              // My Comments on it
             </p>
             <p className="text-[#DDDDDD]/80 text-sm leading-relaxed">
               {cert.whatILearned ??

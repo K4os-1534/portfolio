@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { format } from "date-fns";
-import { ExternalLink, Calendar } from "lucide-react";
-import type { TimelineEntry } from "@prisma/client";
+import { Calendar } from "lucide-react";
+type TimelineEntry = any;
 
 const CATEGORIES = ["all", "cert", "blog", "ctf", "internship", "milestone"];
 
@@ -40,8 +40,22 @@ interface TimelineFeedProps {
   entries: TimelineEntry[];
 }
 
+import { useRouter } from "next/navigation";
+
 export default function TimelineFeed({ entries }: TimelineFeedProps) {
   const [active, setActive] = useState("all");
+  const router = useRouter();
+
+  const handleEntryClick = (entry: any) => {
+    const hash = entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    let url = '/about';
+    if (entry.category === 'cert' || entry.category === 'ctf') url = `/hall-of-fame#${hash}`;
+    else if (entry.category === 'blog') {
+      if (entry.linkLabel === 'Read Writeup') url = `/writeups#${hash}`;
+      else url = `/blog#${hash}`;
+    }
+    router.push(url);
+  };
 
   const filtered =
     active === "all" ? entries : entries.filter((e) => e.category === active);
@@ -94,7 +108,10 @@ export default function TimelineFeed({ entries }: TimelineFeedProps) {
                     className={`absolute -left-[2.35rem] top-3 w-3 h-3 rounded-full border-2 border-black ${style.dot} group-hover:scale-125 transition-transform`}
                   />
 
-                  <div className="card p-5 hover:translate-x-1 transition-transform">
+                  <div 
+                    className="card p-5 hover:translate-x-1 transition-transform cursor-pointer"
+                    onClick={() => handleEntryClick(entry)}
+                  >
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <span
                         className={`font-mono text-xs px-2 py-0.5 rounded border ${style.tag}`}
@@ -115,17 +132,6 @@ export default function TimelineFeed({ entries }: TimelineFeedProps) {
 
 
 
-                    {entry.link && (
-                      <a
-                        href={entry.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs text-[#CB2957] hover:underline"
-                      >
-                        <ExternalLink size={11} />
-                        {entry.linkLabel || "View details"}
-                      </a>
-                    )}
                   </div>
                 </div>
               );

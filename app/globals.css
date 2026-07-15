@@ -61,6 +61,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+button, [role="button"], a {
+  cursor: pointer;
+}
+
 /* Operator Mode */
 html.operator-mode body {
   font-family: 'JetBrains Mono', monospace;

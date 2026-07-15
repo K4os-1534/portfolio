@@ -1,11 +1,13 @@
-import { db } from "@/lib/db";
+import { getPayloadClient } from "@/lib/payload";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const allPosts = await db.post.findMany({
-    where: { status: "published" },
-    orderBy: { publishedAt: "desc" },
-    select: { title: true, slug: true, excerpt: true, publishedAt: true, type: true },
+  const payload = await getPayloadClient();
+  const { docs: allPosts } = await payload.find({
+    collection: "posts",
+    where: { status: { equals: "published" } },
+    sort: "-publishedAt",
+    limit: 1000,
   });
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yourdomain.com";
@@ -14,7 +16,7 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>0xismxil — Cybersecurity Blog</title>
+    <title>K4os — Cybersecurity Blog</title>
     <link>${siteUrl}</link>
     <description>Red team operator in training. Writing on pentesting, CTFs, security research, and career development.</description>
     <language>en-US</language>
@@ -23,7 +25,7 @@ export async function GET() {
     ${allPosts
       .map((post) => {
         const path = post.type === "writeup" ? "writeups" : "blog";
-        const pubDate = post.publishedAt ? post.publishedAt.toUTCString() : now;
+        const pubDate = post.publishedAt ? new Date(post.publishedAt).toUTCString() : now;
         return `
     <item>
       <title><![CDATA[${post.title}]]></title>

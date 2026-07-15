@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { ArrowRight, FileText, BookOpen, Shield, Target, Search } from "lucide-react";
 
 const TERMINAL_LINES = [
@@ -64,7 +63,7 @@ export default function HeroSection() {
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#EEEEEE] leading-tight">
               {process.env.NEXT_PUBLIC_OWNER_NAME ?? "Ismail"}
               <span className="block text-2xl sm:text-3xl lg:text-4xl font-mono font-semibold text-[#CB2957] mt-1">
-                {process.env.NEXT_PUBLIC_OWNER_HANDLE ?? "0xismxil"}
+                {process.env.NEXT_PUBLIC_OWNER_HANDLE ?? "K4os"}
               </span>
             </h1>
 
@@ -102,24 +101,16 @@ export default function HeroSection() {
                   className="group-hover:translate-x-1 transition-transform"
                 />
               </a>
-              <Link
-                href="/blog"
+              {/* TODO: Replace with your actual Medium profile URL */}
+              <a
+                href="https://medium.com"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-2 font-mono text-sm px-5 py-2.5 rounded border border-[#CB2957] text-[#CB2957] hover:bg-[#CB2957]/10 transition-all duration-200"
               >
                 <BookOpen size={14} />
                 $ read --blog
-              </Link>
-            </div>
-
-            {/* Open to opportunities */}
-            <div className="flex items-center gap-2 pt-1">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span className="font-mono text-xs text-[#DDDDDD]/60">
-                Open to internship opportunities
-              </span>
+              </a>
             </div>
           </div>
 
@@ -144,13 +135,12 @@ export default function HeroSection() {
                 {TERMINAL_LINES.map((line, i) => (
                   <div
                     key={i}
-                    className={`term-line leading-relaxed ${
-                      line.type === "cmd"
-                        ? "text-[#CB2957]"
-                        : line.type === "output"
+                    className={`term-line leading-relaxed ${line.type === "cmd"
+                      ? "text-[#CB2957]"
+                      : line.type === "output"
                         ? "text-[#DDDDDD]/80 pl-0"
                         : "h-3"
-                    }`}
+                      }`}
                   >
                     {line.text}
                   </div>

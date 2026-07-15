@@ -1,16 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { format } from "date-fns";
-import { Clock, Calendar, Search } from "lucide-react";
-import type { Post } from "@/lib/mdx";
+import { Calendar, Search, ExternalLink } from "lucide-react";
 import TagBadge from "@/components/shared/TagBadge";
 
 const TAG_FILTERS = ["red-team", "ctf", "writeup", "tool", "career", "learning"];
 
+interface PostData {
+  slug: string;
+  externalUrl: string;
+  frontmatter: {
+    title: string;
+    excerpt?: string;
+    date: string;
+    tags?: string[];
+  };
+}
+
 interface PostListProps {
-  posts: Post[];
+  posts: PostData[];
   type: "blog" | "writeups";
 }
 
@@ -81,10 +90,15 @@ export default function PostList({ posts, type }: PostListProps) {
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map((post, i) => (
-            <Link
+          {filtered.map((post, i) => {
+            const id = post.frontmatter.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+            return (
+            <a
+              id={id}
               key={post.slug}
-              href={`/${type}/${post.slug}`}
+              href={post.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="block card p-5 group hover:border-[#CB2957]/30 transition-all"
             >
               <div className="flex items-start justify-between gap-4">
@@ -93,14 +107,12 @@ export default function PostList({ posts, type }: PostListProps) {
                     <span className="font-mono text-xs text-[#DDDDDD]/30">
                       #{String(posts.length - i).padStart(2, "0")}
                     </span>
-                    <span className="flex items-center gap-1 font-mono text-xs text-[#DDDDDD]/40">
-                      <Calendar size={10} />
-                      {format(new Date(post.frontmatter.date), "MMM d, yyyy")}
-                    </span>
-                    <span className="flex items-center gap-1 font-mono text-xs text-[#DDDDDD]/40">
-                      <Clock size={10} />
-                      {post.readTime}
-                    </span>
+                    {post.frontmatter.date && (
+                      <span className="flex items-center gap-1 font-mono text-xs text-[#DDDDDD]/40">
+                        <Calendar size={10} />
+                        {format(new Date(post.frontmatter.date), "MMM d, yyyy")}
+                      </span>
+                    )}
                   </div>
                   <h2 className="text-[#EEEEEE] font-semibold group-hover:text-[#CB2957] transition-colors">
                     {post.frontmatter.title}
@@ -116,12 +128,13 @@ export default function PostList({ posts, type }: PostListProps) {
                     ))}
                   </div>
                 </div>
-                <span className="font-mono text-xs text-[#CB2957] opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mt-1">
-                  Read →
+                <span className="font-mono text-xs text-[#CB2957] opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mt-1 flex items-center gap-1">
+                  <ExternalLink size={10} /> Read →
                 </span>
               </div>
-            </Link>
-          ))}
+            </a>
+            );
+          })}
         </div>
       )}
     </div>

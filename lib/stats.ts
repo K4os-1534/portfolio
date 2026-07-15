@@ -8,7 +8,7 @@ export interface Stats {
   totalBlogPosts: number;
   totalWriteups: number;
   ctftimeRating: number;
-  ctftimeEvents: number;
+  ctfAwards?: number;
 }
 
 // Hardcoded fallback values shown when APIs are unavailable
@@ -19,7 +19,7 @@ const FALLBACK_STATS: Stats = {
   totalBlogPosts: 12,
   totalWriteups: 8,
   ctftimeRating: 1240,
-  ctftimeEvents: 14,
+  ctfAwards: 14,
 };
 
 let cached: { data: Stats; timestamp: number } | null = null;

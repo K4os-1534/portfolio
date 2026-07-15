@@ -1,5 +1,5 @@
 import { MetadataRoute } from "next";
-import { db } from "@/lib/db";
+
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yourdomain.com";
@@ -11,16 +11,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/hall-of-fame`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.8 },
     { url: `${siteUrl}/blog`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.9 },
     { url: `${siteUrl}/writeups`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.9 },
-    { url: `${siteUrl}/uses`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.6 },
   ];
 
   let blogPages: MetadataRoute.Sitemap = [];
   let writeupPages: MetadataRoute.Sitemap = [];
 
   try {
-    const posts = await db.post.findMany({
-      where: { status: "published" },
-      select: { slug: true, type: true, publishedAt: true, updatedAt: true },
+    const { getPayloadClient } = await import("@/lib/payload");
+    const payload = await getPayloadClient();
+    const { docs: posts } = await payload.find({
+      collection: 'posts',
+      where: { status: { equals: 'published' } },
+      limit: 1000,
     });
 
     blogPages = posts

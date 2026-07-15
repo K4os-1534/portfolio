@@ -38,8 +38,8 @@ const STAT_ITEMS = (stats: Stats) => [
   },
   {
     icon: Zap,
-    value: stats.ctftimeEvents,
-    label: "CTF Events",
+    value: stats.ctfAwards || 0,
+    label: "CTF Awards",
     mono: false,
   },
 ];

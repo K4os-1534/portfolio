@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
-import type { TimelineEntry } from "@prisma/client";
+type TimelineEntry = any;
 import { format } from "date-fns";
 
 const CATEGORY_STYLES: Record<string, string> = {

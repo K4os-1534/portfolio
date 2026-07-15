@@ -7,6 +7,20 @@ export const TimelineEntries: CollectionConfig = {
     defaultColumns: ['title', 'category', 'date'],
     group: 'Content',
   },
+  hooks: {
+    afterChange: [
+      () => {
+        const { revalidateCache } = require('./hooks')
+        revalidateCache()
+      }
+    ],
+    afterDelete: [
+      () => {
+        const { revalidateCache } = require('./hooks')
+        revalidateCache()
+      }
+    ]
+  },
   fields: [
     {
       name: 'date',

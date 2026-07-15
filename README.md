@@ -161,7 +161,7 @@ Use nginx as a reverse proxy pointing to port 3000.
 
 ## Security Notes
 
-- `/.well-known/security.txt` is included — update with your actual email and PGP key link
+- `/.well-known/security.txt` is included — update with your actual email
 - Admin panel is protected by NextAuth JWT sessions
 - Lab hints are served via API (not rendered in page source) to prevent cheating
 - Flag validation uses SHA-256 hashing

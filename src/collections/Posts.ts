@@ -20,6 +20,8 @@ export const Posts: CollectionConfig = {
             ],
           },
         })
+        const { revalidateCache } = require('./hooks')
+        revalidateCache()
       },
     ],
     afterChange: [
@@ -107,6 +109,8 @@ export const Posts: CollectionConfig = {
             }
           }
         }
+        const { revalidateCache } = require('./hooks')
+        revalidateCache()
       },
     ],
   },

@@ -5,6 +5,14 @@ export const SiteSettings: GlobalConfig = {
   admin: {
     group: 'System',
   },
+  hooks: {
+    afterChange: [
+      () => {
+        const { revalidateCache } = require('../collections/hooks')
+        revalidateCache()
+      }
+    ],
+  },
   fields: [
     {
       name: 'openToWork',
@@ -24,6 +32,27 @@ export const SiteSettings: GlobalConfig = {
     {
       name: 'footerTagline',
       type: 'text',
+    },
+    {
+      name: 'htbRank',
+      type: 'text',
+      admin: {
+        description: 'Manually set your HTB Rank for the homepage stats.',
+      }
+    },
+    {
+      name: 'htbAcademyRank',
+      type: 'text',
+      admin: {
+        description: 'Manually set your HTB Academy Rank for the homepage stats.',
+      }
+    },
+    {
+      name: 'thmRank',
+      type: 'text',
+      admin: {
+        description: 'Manually set your THM Rank for the homepage stats.',
+      }
     },
   ],
 }

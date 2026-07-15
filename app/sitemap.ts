@@ -2,7 +2,7 @@ import { MetadataRoute } from "next";
 
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yourdomain.com";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://portfolio-k4os.vercel.app";
 
   const staticPages = [
     { url: siteUrl, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 1 },

@@ -3,8 +3,8 @@
 
 export interface Stats {
   htbRank: string;
-  htbPoints: number;
-  githubStreak: number;
+  htbAcademyRank: string;
+  thmRank: string;
   totalBlogPosts: number;
   totalWriteups: number;
   ctftimeRating: number;
@@ -14,8 +14,8 @@ export interface Stats {
 // Hardcoded fallback values shown when APIs are unavailable
 const FALLBACK_STATS: Stats = {
   htbRank: "Pro Hacker",
-  htbPoints: 4820,
-  githubStreak: 47,
+  htbAcademyRank: "Senior Student",
+  thmRank: "God",
   totalBlogPosts: 12,
   totalWriteups: 8,
   ctftimeRating: 1240,
@@ -33,25 +33,7 @@ export async function getStats(): Promise<Stats> {
 
   const stats: Stats = { ...FALLBACK_STATS };
 
-  // GitHub streak
-  try {
-    if (process.env.GITHUB_TOKEN) {
-      const res = await fetch(
-        "https://api.github.com/users/yourusername/events?per_page=100",
-        {
-          headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` },
-          next: { revalidate: 86400 },
-        }
-      );
-      if (res.ok) {
-        const events = await res.json();
-        // Count consecutive days with events (simplified streak)
-        stats.githubStreak = Math.min(events.length, 90);
-      }
-    }
-  } catch {
-    // Use fallback
-  }
+
 
   // CTFtime rating (public API)
   try {

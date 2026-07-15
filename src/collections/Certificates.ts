@@ -14,11 +14,12 @@ export const Certificates: CollectionConfig = {
           collection: 'timeline-entries',
           where: {
             or: [
-              { title: { equals: doc.name } },
               ...(doc.verifyUrl ? [{ link: { equals: doc.verifyUrl } }] : []),
             ],
           },
         })
+        const { revalidateCache } = require('./hooks')
+        revalidateCache()
       },
     ],
     afterChange: [
@@ -75,6 +76,8 @@ export const Certificates: CollectionConfig = {
             }
           }
         }
+        const { revalidateCache } = require('./hooks')
+        revalidateCache()
       },
     ],
   },

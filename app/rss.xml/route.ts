@@ -10,7 +10,7 @@ export async function GET() {
     limit: 1000,
   });
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yourdomain.com";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://portfolio-k4os.vercel.app";
   const now = new Date().toUTCString();
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

@@ -8,7 +8,7 @@ import { getStats } from "@/lib/stats";
 import { getCachedCounts, getCachedTimeline, getCachedSiteSettings, getCachedRecentPosts } from "@/lib/queries";
 
 export const metadata: Metadata = {
-  title: "K4os — Red Team Operator in Training",
+  title: "Home",
   description:
     "Personal cybersecurity portfolio. Documenting the journey through certifications, CTF competitions, writeups, and security research.",
 };
@@ -32,6 +32,9 @@ export default async function HomePage() {
 
   const realStats = {
     ...stats,
+    htbRank: siteSettings?.htbRank || stats.htbRank,
+    htbAcademyRank: siteSettings?.htbAcademyRank || stats.htbAcademyRank,
+    thmRank: siteSettings?.thmRank || stats.thmRank,
     totalBlogPosts: counts.blogCount,
     totalWriteups: counts.writeupCount,
     ctfAwards: counts.ctfCount,

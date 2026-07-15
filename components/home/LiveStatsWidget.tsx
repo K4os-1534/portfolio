@@ -14,14 +14,14 @@ const STAT_ITEMS = (stats: Stats) => [
   },
   {
     icon: TrendingUp,
-    value: stats.htbPoints.toLocaleString(),
-    label: "HTB Points",
+    value: stats.htbAcademyRank,
+    label: "HTB Academy Rank",
     mono: false,
   },
   {
     icon: GitBranch,
-    value: `${stats.githubStreak}d`,
-    label: "GitHub Streak",
+    value: stats.thmRank,
+    label: "THM Rank",
     mono: false,
   },
   {
@@ -51,12 +51,13 @@ export default function LiveStatsWidget({ stats }: LiveStatsWidgetProps) {
     <section className="border-y border-[#1a1a1a] bg-[#0d0d0d]/50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.label}
-                className="flex flex-col items-center text-center p-3 rounded-lg hover:bg-[#1a1a1a] transition-colors group"
+                style={{ animationDelay: `${index * 100}ms` }}
+                className="flex flex-col items-center text-center p-3 rounded-lg hover:bg-[#1a1a1a] transition-colors group animate-slide-up opacity-0"
               >
                 <div className="flex items-center gap-1.5 mb-2">
                   <Icon

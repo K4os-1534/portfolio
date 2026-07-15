@@ -1,23 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GitFork, Mail, ExternalLink, ArrowRight } from "lucide-react";
+import { HTBIcon } from "@/components/icons/HTBIcon";
+import { THMIcon } from "@/components/icons/THMIcon";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Origin story, goals, security philosophy, and contact information for K4os — red team operator in training.",
+    "Origin story, goals, security philosophy, and contact information for K4os.",
 };
-
-const PGP_KEY = `-----BEGIN PGP PUBLIC KEY BLOCK-----
-
-[Add your PGP public key here]
-
------END PGP PUBLIC KEY BLOCK-----`;
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen pt-24 pb-20">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-12">
           <span className="font-mono text-xs text-[#CB2957] tracking-widest uppercase">
@@ -135,19 +131,40 @@ export default function AboutPage() {
           <h2 className="text-xl font-bold text-[#EEEEEE] mb-4">Contact</h2>
           <div className="space-y-3">
             <a
-              href="mailto:your@email.com"
+              href="mailto:k4os1534@gmail.com"
               className="flex items-center gap-3 p-3 rounded border border-[#1a1a1a] hover:border-[#CB2957]/30 transition-all group"
             >
               <Mail size={16} className="text-[#CB2957]" />
               <span className="font-mono text-sm text-[#DDDDDD]/80 group-hover:text-[#EEEEEE]">
-                your@email.com
-              </span>
-              <span className="font-mono text-xs text-[#DDDDDD]/30 ml-auto">
-                PGP preferred
+                k4os1534@gmail.com
               </span>
             </a>
             <a
-              href={process.env.NEXT_PUBLIC_GITHUB_URL ?? "#"}
+              href="https://profile.hackthebox.com/profile/019d3fda-c78a-727c-a3ad-7aaf95fcf908"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 p-3 rounded border border-[#1a1a1a] hover:border-[#CB2957]/30 transition-all group"
+            >
+              <HTBIcon className="w-4 h-4 text-[#CB2957] fill-current" />
+              <span className="font-mono text-sm text-[#DDDDDD]/80 group-hover:text-[#EEEEEE]">
+                HackTheBox Profile
+              </span>
+              <ExternalLink size={12} className="text-[#DDDDDD]/30 ml-auto" />
+            </a>
+            <a
+              href="https://tryhackme.com/p/K4os"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 p-3 rounded border border-[#1a1a1a] hover:border-[#CB2957]/30 transition-all group"
+            >
+              <THMIcon className="w-4 h-4 text-[#CB2957] fill-current" />
+              <span className="font-mono text-sm text-[#DDDDDD]/80 group-hover:text-[#EEEEEE]">
+                TryHackMe Profile
+              </span>
+              <ExternalLink size={12} className="text-[#DDDDDD]/30 ml-auto" />
+            </a>
+            <a
+              href="https://github.com/K4os-1534"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-3 rounded border border-[#1a1a1a] hover:border-[#CB2957]/30 transition-all group"
@@ -159,48 +176,22 @@ export default function AboutPage() {
               <ExternalLink size={12} className="text-[#DDDDDD]/30 ml-auto" />
             </a>
             <a
-              href={process.env.NEXT_PUBLIC_LINKEDIN_URL ?? "#"}
+              href="https://www.linkedin.com/in/ismail-shahzad-bb0520329/"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-3 rounded border border-[#1a1a1a] hover:border-[#CB2957]/30 transition-all group"
             >
-              <ExternalLink size={16} className="text-[#CB2957]" />
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-4 h-4 text-[#CB2957] fill-current">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+              </svg>
               <span className="font-mono text-sm text-[#DDDDDD]/80 group-hover:text-[#EEEEEE]">
                 LinkedIn
-              </span>
-              <ExternalLink size={12} className="text-[#DDDDDD]/30 ml-auto" />
-            </a>
-            <a
-              href={process.env.NEXT_PUBLIC_HTB_URL ?? "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 p-3 rounded border border-[#1a1a1a] hover:border-[#CB2957]/30 transition-all group"
-            >
-              <ExternalLink size={16} className="text-[#CB2957]" />
-              <span className="font-mono text-sm text-[#DDDDDD]/80 group-hover:text-[#EEEEEE]">
-                HackTheBox Profile
               </span>
               <ExternalLink size={12} className="text-[#DDDDDD]/30 ml-auto" />
             </a>
           </div>
         </section>
 
-        {/* PGP key */}
-        <section>
-          <h2 className="text-xl font-bold text-[#EEEEEE] mb-4">
-            PGP Public Key
-          </h2>
-          <pre className="card p-4 font-mono text-xs text-[#DDDDDD]/60 overflow-x-auto whitespace-pre leading-relaxed">
-            {PGP_KEY}
-          </pre>
-          <a
-            href="/pgp.asc"
-            download
-            className="mt-3 inline-flex items-center gap-1.5 font-mono text-sm text-[#CB2957] hover:underline"
-          >
-            Download PGP key
-          </a>
-        </section>
       </div>
     </div>
   );

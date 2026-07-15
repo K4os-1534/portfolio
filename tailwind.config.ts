@@ -20,8 +20,8 @@ const config: Config = {
         "tertiary-muted": "rgba(221, 221, 221, 0.4)",
       },
       fontFamily: {
-        mono: ["JetBrains Mono", "Fira Code", "IBM Plex Mono", "monospace"],
-        sans: ["Inter", "DM Sans", "system-ui", "sans-serif"],
+        mono: ["var(--font-jetbrains-mono)", "Fira Code", "IBM Plex Mono", "monospace"],
+        sans: ["var(--font-inter)", "var(--font-dm-sans)", "system-ui", "sans-serif"],
       },
       animation: {
         "pulse-dot": "pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
@@ -77,7 +77,7 @@ const config: Config = {
             strong: { color: "#EEEEEE" },
             code: {
               color: "#CB2957",
-              fontFamily: "JetBrains Mono, monospace",
+              fontFamily: "var(--font-jetbrains-mono), monospace",
               backgroundColor: "rgba(203, 41, 87, 0.1)",
               padding: "0.1em 0.3em",
               borderRadius: "3px",

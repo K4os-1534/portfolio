@@ -12,7 +12,7 @@ export const Media: CollectionConfig = {
   },
   upload: {
     disableLocalStorage: true,
-    staticDir: path.resolve(dirname, '../../public/media'),
+    staticDir: '/tmp',
     imageSizes: [
       {
         name: 'thumbnail',

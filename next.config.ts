@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   experimental: {
     mdxRs: false,
   },
+  serverExternalPackages: ['sharp', 'graphql'],
 };
 
 export default withPayload(nextConfig);

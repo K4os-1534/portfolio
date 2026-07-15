@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   experimental: {
     mdxRs: false,
   },
+  serverExternalPackages: ["sharp"],
 };
 
 export default withPayload(nextConfig);

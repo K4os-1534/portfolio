@@ -11,6 +11,7 @@ export const Media: CollectionConfig = {
     group: 'System',
   },
   upload: {
+    disableLocalStorage: true,
     staticDir: path.resolve(dirname, '../../public/media'),
     imageSizes: [
       {

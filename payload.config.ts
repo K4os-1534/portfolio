@@ -10,6 +10,7 @@ import { SiteSettings } from './src/globals/SiteSettings'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -41,4 +42,12 @@ export default buildConfig({
       fileSize: 5_000_000, // 5MB
     },
   },
+  plugins: [
+    vercelBlobStorage({
+      collections: {
+        media: true,
+      },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+    }),
+  ],
 })

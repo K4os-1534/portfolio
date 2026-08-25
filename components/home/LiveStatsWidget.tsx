@@ -20,7 +20,7 @@ const STAT_ITEMS = (stats: Stats) => [
     value: stats.htbAcademyRank,
     label: "HTB Academy Rank",
     mono: false,
-    href: "https://academy.hackthebox.com/",
+    href: "https://profile.hackthebox.com/profile/019d3fda-c78a-727c-a3ad-7aaf95fcf908",
     external: true,
   },
   {
@@ -75,9 +75,8 @@ export default function LiveStatsWidget({ stats }: LiveStatsWidgetProps) {
                   />
                 </div>
                 <span
-                  className={`text-xl font-bold text-[#EEEEEE] ${
-                    item.mono ? "font-mono text-sm" : ""
-                  }`}
+                  className={`text-xl font-bold text-[#EEEEEE] ${item.mono ? "font-mono text-sm" : ""
+                    }`}
                 >
                   {item.value}
                 </span>

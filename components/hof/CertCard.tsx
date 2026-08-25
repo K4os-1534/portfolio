@@ -120,7 +120,7 @@ export function CertCard({ cert }: { cert: Certificate }) {
         >
           <div>
             <p className="font-mono text-xs text-[#CB2957] mb-2">
-              // My Comments on it
+              // My Comments
             </p>
             <p className="text-[#DDDDDD]/80 text-sm leading-relaxed">
               {cert.whatILearned ??
@@ -160,7 +160,7 @@ export function CertCard({ cert }: { cert: Certificate }) {
         <CertLightbox
           imageUrl={imageUrl}
           certName={cert.name}
-          onClose={() => setLightboxOpen(false)}
+          onClose={() => { setLightboxOpen(false); setFlipped(false); }}
         />
       )}
     </div>

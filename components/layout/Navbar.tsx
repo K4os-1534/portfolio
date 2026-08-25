@@ -1,5 +1,5 @@
 "use client";
-
+//
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -40,8 +40,8 @@ export default function Navbar({ openToWork = true }: { openToWork?: boolean }) 
     <>
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
-            ? "bg-black/90 backdrop-blur-sm border-b border-[#1a1a1a]"
-            : "bg-transparent"
+          ? "bg-black/90 backdrop-blur-sm border-b border-[#1a1a1a]"
+          : "bg-transparent"
           }`}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -66,8 +66,8 @@ export default function Navbar({ openToWork = true }: { openToWork?: boolean }) 
                   key={link.href}
                   href={link.href}
                   className={`font-mono text-sm transition-colors duration-150 ${pathname.startsWith(link.href)
-                      ? "text-[#CB2957]"
-                      : "text-[#DDDDDD] hover:text-[#EEEEEE]"
+                    ? "text-[#CB2957]"
+                    : "text-[#DDDDDD] hover:text-[#EEEEEE]"
                     }`}
                 >
                   {link.label}
@@ -95,8 +95,8 @@ export default function Navbar({ openToWork = true }: { openToWork?: boolean }) 
                 onClick={toggleOperatorMode}
                 aria-label="Toggle operator mode"
                 className={`p-2 rounded border transition-all duration-200 ${operatorMode
-                    ? "border-[#CB2957] text-[#CB2957] bg-[#CB2957]/10"
-                    : "border-[#1a1a1a] text-[#DDDDDD]/40 hover:border-[#CB2957]/40 hover:text-[#DDDDDD]"
+                  ? "border-[#CB2957] text-[#CB2957] bg-[#CB2957]/10"
+                  : "border-[#1a1a1a] text-[#DDDDDD]/40 hover:border-[#CB2957]/40 hover:text-[#DDDDDD]"
                   }`}
               >
                 <Terminal size={14} />
@@ -135,8 +135,8 @@ export default function Navbar({ openToWork = true }: { openToWork?: boolean }) 
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
                 className={`font-mono text-sm py-3 px-4 rounded transition-colors ${pathname.startsWith(link.href)
-                    ? "text-[#CB2957] bg-[#CB2957]/10"
-                    : "text-[#DDDDDD] hover:text-[#EEEEEE] hover:bg-[#1a1a1a]"
+                  ? "text-[#CB2957] bg-[#CB2957]/10"
+                  : "text-[#DDDDDD] hover:text-[#EEEEEE] hover:bg-[#1a1a1a]"
                   }`}
               >
                 {link.label}

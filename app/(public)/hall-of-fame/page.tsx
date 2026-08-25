@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import CertTabs from "@/components/hof/CertTabs";
 
 export const metadata: Metadata = {
@@ -44,7 +45,9 @@ export default async function HallOfFamePage() {
           </p>
         </div>
 
-        <CertTabs certs={certs} />
+        <Suspense fallback={<div className="font-mono text-sm text-[#DDDDDD]/40">Loading...</div>}>
+          <CertTabs certs={certs} />
+        </Suspense>
       </div>
     </div>
   );

@@ -59,5 +59,18 @@ export const TimelineEntries: CollectionConfig = {
         description: 'Anchor text for the link. e.g. "View Certificate"',
       },
     },
+    {
+      name: 'certTab',
+      type: 'select',
+      admin: {
+        description: 'Which tab is this cert in? Required when category is "cert".',
+        condition: (data) => data.category === 'cert',
+      },
+      options: [
+        { label: 'Professional Cert', value: 'professional' },
+        { label: 'Course Completion', value: 'course' },
+        { label: 'CTF Award', value: 'ctf' },
+      ],
+    },
   ],
 }

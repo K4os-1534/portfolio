@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Award, BookOpen, Trophy } from "lucide-react";
 import { CertCard } from "./CertCard";
+import { useSearchParams } from "next/navigation";
 
 type Certificate = any;
 
@@ -12,12 +13,42 @@ const TABS = [
   { id: "ctf", label: "CTF Awards", icon: Trophy },
 ];
 
+// Map cert.tab values to URL query param names
+const TAB_MAP: Record<string, string> = {
+  professional: "professional",
+  course: "course",
+  ctf: "ctf",
+};
+
 interface CertTabsProps {
   certs: Certificate[];
 }
 
 export default function CertTabs({ certs }: CertTabsProps) {
+  const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState("professional");
+  const highlightedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam && TAB_MAP[tabParam]) {
+      setActiveTab(tabParam);
+    }
+    // After tab switches, scroll to hash and trigger blink
+    const hash = window.location.hash.slice(1);
+    if (hash) {
+      highlightedRef.current = hash;
+      // Give the DOM time to render the new tab's cards
+      setTimeout(() => {
+        const el = document.getElementById(hash);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("cert-highlight");
+          setTimeout(() => el.classList.remove("cert-highlight"), 2000);
+        }
+      }, 150);
+    }
+  }, [searchParams]);
 
   const filtered = certs.filter((c) => c.tab === activeTab);
 

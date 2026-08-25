@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
+import { useRouter } from "next/navigation";
 type TimelineEntry = any;
 import { format } from "date-fns";
 
@@ -16,7 +19,24 @@ interface TimelinePreviewProps {
   entries: TimelineEntry[];
 }
 
+function getEntryUrl(entry: any): string {
+  const hash = entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+  if (entry.category === 'cert') {
+    const tab = entry.certTab ?? 'professional';
+    return `/hall-of-fame?tab=${tab}#${hash}`;
+  } else if (entry.category === 'ctf') {
+    return `/hall-of-fame?tab=ctf#${hash}`;
+  } else if (entry.category === 'blog') {
+    if (entry.linkLabel === 'Read Writeup') return `/writeups#${hash}`;
+    return `/blog#${hash}`;
+  }
+  return '/timeline';
+}
+
 export default function TimelinePreview({ entries }: TimelinePreviewProps) {
+  const router = useRouter();
+
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
       <div className="flex items-end justify-between mb-10">
@@ -51,12 +71,16 @@ export default function TimelinePreview({ entries }: TimelinePreviewProps) {
             </p>
           ) : (
             entries.map((entry) => (
-              <div key={entry.id} className="relative group">
+              <div
+                key={entry.id}
+                className="relative group cursor-pointer"
+                onClick={() => router.push(getEntryUrl(entry))}
+              >
                 {/* Dot */}
                 <div
                   className={`absolute -left-[2.35rem] top-1.5 w-3 h-3 rounded-full border-2 border-black ${
                     CATEGORY_STYLES[entry.category] ?? "bg-gray-500"
-                  }`}
+                  } group-hover:scale-125 transition-transform`}
                 />
 
                 <div className="card p-4 hover:translate-x-1 transition-transform">
@@ -79,16 +103,6 @@ export default function TimelinePreview({ entries }: TimelinePreviewProps) {
                   <p className="text-[#DDDDDD]/60 text-xs mt-1 line-clamp-2">
                     {entry.description}
                   </p>
-                  {entry.link && (
-                    <a
-                      href={entry.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono text-xs text-[#CB2957] hover:underline mt-2 inline-block"
-                    >
-                      View →
-                    </a>
-                  )}
                 </div>
               </div>
             ))

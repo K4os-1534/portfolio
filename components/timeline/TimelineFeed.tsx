@@ -48,12 +48,20 @@ export default function TimelineFeed({ entries }: TimelineFeedProps) {
 
   const handleEntryClick = (entry: any) => {
     const hash = entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    let url = '/about';
-    if (entry.category === 'cert' || entry.category === 'ctf') url = `/hall-of-fame#${hash}`;
-    else if (entry.category === 'blog') {
+    let url = '/timeline';
+
+    if (entry.category === 'cert') {
+      // Certs can be professional, course, or ctf — stored in entry.certTab or derive from type
+      // The cert tab is stored separately; default to 'professional' if unknown
+      const tab = entry.certTab ?? 'professional';
+      url = `/hall-of-fame?tab=${tab}#${hash}`;
+    } else if (entry.category === 'ctf') {
+      url = `/hall-of-fame?tab=ctf#${hash}`;
+    } else if (entry.category === 'blog') {
       if (entry.linkLabel === 'Read Writeup') url = `/writeups#${hash}`;
       else url = `/blog#${hash}`;
     }
+
     router.push(url);
   };
 
@@ -92,7 +100,7 @@ export default function TimelineFeed({ entries }: TimelineFeedProps) {
       ) : (
         <div className="relative">
           {/* Vertical line */}
-          <div className="absolute left-4 top-0 bottom-0 w-px bg-gradient-to-b from-[#CB2957]/60 via-[#1a1a1a] to-transparent" />
+          <div className="absolute left-4 top-0 bottom-0 w-px bg-[#1a1a1a]" />
 
           <div className="space-y-6 pl-12">
             {filtered.map((entry, i) => {

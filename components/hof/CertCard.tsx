@@ -11,12 +11,20 @@ export function CertCard({ cert }: { cert: Certificate }) {
   const [flipped, setFlipped] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  // Correctly resolve image URL from Payload's string | Media union type
+  // Resolve image URL — handles full CDN URLs and relative /api/media/file/... paths
   function getImageUrl(img: any): string | null {
-    if (!img) return null
-    if (typeof img === 'string') return null
-    if (typeof img === 'object' && 'url' in img && img.url) return img.url
-    return null
+    if (!img) return null;
+    // If the populated object has a url field, use it
+    if (typeof img === 'object' && 'url' in img && img.url) {
+      const url: string = img.url;
+      // If the URL is relative (starts with /), prepend the site origin
+      if (url.startsWith('/')) {
+        const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? '';
+        return `${siteUrl}${url}`;
+      }
+      return url;
+    }
+    return null;
   }
 
   const imageUrl = getImageUrl(cert.image);

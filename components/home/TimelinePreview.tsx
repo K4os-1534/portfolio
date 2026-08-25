@@ -62,7 +62,7 @@ export default function TimelinePreview({ entries }: TimelinePreviewProps) {
 
       <div className="relative">
         {/* Vertical line */}
-        <div className="absolute left-4 top-0 bottom-0 w-px bg-[#1a1a1a]" />
+        <div className="absolute left-4 top-0 bottom-0 w-px bg-[#CB2957]/40" />
 
         <div className="space-y-6 pl-12">
           {entries.length === 0 ? (

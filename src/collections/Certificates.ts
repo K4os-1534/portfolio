@@ -38,6 +38,7 @@ export const Certificates: CollectionConfig = {
               data: {
                 date: doc.dateEarned,
                 category: 'cert',
+                certTab: doc.tab, // 'professional' | 'course' | 'ctf'
                 title: doc.name,
                 description: doc.issuer,
                 link: doc.verifyUrl || '',
@@ -70,6 +71,7 @@ export const Certificates: CollectionConfig = {
                 id: entry.id,
                 data: {
                   title: doc.name,
+                  certTab: doc.tab, // keep in sync if tab changes
                   ...(doc.verifyUrl ? { link: doc.verifyUrl } : {}),
                 },
               })

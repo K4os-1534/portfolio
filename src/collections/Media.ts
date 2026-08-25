@@ -10,6 +10,10 @@ export const Media: CollectionConfig = {
   admin: {
     group: 'System',
   },
+  // Allow anyone to read/view media files (images are public portfolio content)
+  access: {
+    read: () => true,
+  },
   upload: {
     disableLocalStorage: true,
     staticDir: path.resolve(dirname, '../../public/media'),

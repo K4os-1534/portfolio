@@ -1,12 +1,14 @@
+"use client";
+import { usePathname } from "next/navigation";
+import { useActiveSection } from "./scroll-spy";
 import { cn } from "@/lib/cn";
 import { SECTIONS, sectionHref, sectionNumber } from "@/lib/site/sections";
 
 /**
  * The report's table of contents: the twelve home sections, in order.
  *
- * This is the static version (no scroll-spy). The active link is passed in by
- * the caller, so the same markup serves the desktop sidebar and the mobile
- * menu and the two can never drift apart.
+ * The homepage observer supplies the active section to all three navigations.
+ * The development gallery can also preview a particular active link.
  */
 export type SectionNavProps = {
   readonly className?: string;
@@ -17,15 +19,17 @@ export type SectionNavProps = {
 };
 
 export function SectionNav({ className, activeId, onNavigate }: SectionNavProps) {
+  const current = useActiveSection();
+  const pathname = usePathname();
   return (
     <nav aria-label="Report sections" className={className}>
       <ol className="flex flex-col gap-0.5">
         {SECTIONS.map((section, index) => {
-          const active = activeId === section.id;
+          const active = (activeId ?? current) === section.id;
           return (
             <li key={section.id}>
               <a
-                href={sectionHref(section.id)}
+                href={pathname === "/" ? sectionHref(section.id) : "/" + sectionHref(section.id)}
                 aria-current={active ? "location" : undefined}
                 onClick={onNavigate}
                 className={cn(

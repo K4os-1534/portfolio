@@ -177,6 +177,12 @@ test.describe("navigation", () => {
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
 
+    await page.getByRole("dialog", { name: "Menu" }).evaluate(async (dialog) => {
+      await Promise.all(
+        dialog.getAnimations({ subtree: true }).map((animation) => animation.finished),
+      );
+    });
+
     const offenders = await page.evaluate(() => {
       const MIN = 44;
       const selector =

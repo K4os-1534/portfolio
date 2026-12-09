@@ -256,6 +256,8 @@ test.describe("without JavaScript", () => {
     expect(response?.status()).toBe(200);
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("K4os: Red Team Operator");
+    await expect(page.locator("main section[id]")).toHaveCount(12);
+    await expect(page.locator("#footer")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.classList.contains("js"))).toBe(
       false,
     );

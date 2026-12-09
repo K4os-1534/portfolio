@@ -196,17 +196,17 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 
 **Checklist**
 
-- [ ] All 13 sections present in config order; nav, scroll-spy and ids cannot disagree (unit test)
-- [ ] Screenshot review at 360 / 768 / 1024 / 1440 / 1920 × light / dark
-- [ ] List states: 0, 1 and 100 items for every list and grid render sanely, no overflow
-- [ ] Keyboard-only pass of every interactive element
-- [ ] Logical heading order; landmarks; skip link works
-- [ ] axe: 0 violations, all widths, both themes
-- [ ] Content visible with JavaScript disabled
-- [ ] Recruiter path: CV, contact, CPTS verification and best project reachable in ≤ 2 clicks from the first screen
-- [ ] Every `SAMPLE` datum visibly marked as sample
+- [x] All 13 sections present in config order; nav, scroll-spy and ids cannot disagree (unit test)
+- [x] Screenshot review at 360 / 768 / 1024 / 1440 / 1920 × light / dark
+- [x] List states: 0, 1 and 100 items for every list and grid render sanely, no overflow
+- [x] Keyboard-only pass of every interactive element
+- [x] Logical heading order; landmarks; skip link works
+- [x] axe: 0 violations, all widths, both themes
+- [x] Content visible with JavaScript disabled
+- [x] Recruiter path: CV, contact, CPTS verification and best project reachable in ≤ 2 clicks from the first screen
+- [x] Every `SAMPLE` datum visibly marked as sample
 
-**Report:** `docs/reports/phase-02-static-homepage.md`
+**Report:** [Phase 2 verification](docs/reports/phase-02-static-homepage.md)
 
 ---
 
@@ -415,8 +415,9 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 
 ## 7. Status log
 
-| Date       | Phase          | State       | Notes                                                            |
-| ---------- | -------------- | ----------- | ---------------------------------------------------------------- |
-| 2026-12-05 | Planning       | complete    | Environment probed; `PLAN.md` and `DECISIONS.md` written         |
-| 2026-12-05 | 1 — Foundation | in progress |                                                                  |
-| 2026-12-09 | 1 — Foundation | complete    | [Local verification report](docs/reports/phase-01-foundation.md) |
+| Date       | Phase               | State       | Notes                                                                  |
+| ---------- | ------------------- | ----------- | ---------------------------------------------------------------------- |
+| 2026-12-05 | Planning            | complete    | Environment probed; `PLAN.md` and `DECISIONS.md` written               |
+| 2026-12-05 | 1 — Foundation      | in progress |                                                                        |
+| 2026-12-09 | 1 — Foundation      | complete    | [Local verification report](docs/reports/phase-01-foundation.md)       |
+| 2026-12-10 | 2 — Static homepage | complete    | [Static sample verification](docs/reports/phase-02-static-homepage.md) |

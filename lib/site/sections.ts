@@ -44,3 +44,6 @@ export function sectionNumber(index: number): string {
 
 /** The main content landmark every "skip to content" link targets. */
 export const MAIN_CONTENT_ID = "main-content";
+
+export const FOOTER = { id: "footer", label: "End of report", title: "End of dossier" } as const;
+export const REPORT_ORDER = [...SECTIONS, FOOTER] as const;

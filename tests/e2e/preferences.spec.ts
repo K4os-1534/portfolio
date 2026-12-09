@@ -249,7 +249,7 @@ test.describe("animations toggle", () => {
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
-    const button = page.getByRole("button", { name: "Primary", exact: true }).first();
+    const button = page.getByRole("link", { name: /Download Full Dossier/ });
 
     const duration = () => button.evaluate((el) => getComputedStyle(el).transitionDuration);
     expect(await duration()).not.toBe("0s");

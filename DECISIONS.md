@@ -324,6 +324,17 @@ The shared layout previously preloaded both body and heading fonts on every rout
 sometimes warned about unused preloads during the 404 accessibility check. All four families
 now load through the self-hosted stylesheet. Browser checks verify the faces used by the homepage.
 
+### D-032 — Serve evidence alongside the static dossier · `decided`
+
+Phase 2 serves a one-page, alias-only sample PDF at `/cv`. Each sample tool, campaign and report
+has a readable page. An absent repository URL or certificate image gets an explicit publication
+status. The GitHub account, existing public blog and its Atom feed are linked from the supplied
+blog repository. New public handles and an individual credential URL require owner-supplied values.
+While the individual URL is pending, the credentials section offers the official HTB verifier.
+
+The navigation observes the twelve report sections in the shared configuration. The thirteenth
+entry is the footer landmark. Ambient movement of the hillside, cup and cat belongs to Phase 7.
+
 ## Facts relied on from official docs (read 2026-12-05)
 
 Kept here so later phases do not have to re-derive them. All from nextjs.org, doc version 16.5.0.

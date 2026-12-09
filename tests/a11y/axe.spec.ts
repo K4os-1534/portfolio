@@ -50,8 +50,45 @@ test("open mobile menu: no violations", async ({ page }) => {
 
 test("focused and hovered states keep enough contrast", async ({ page }) => {
   await page.goto("/");
-  const button = page.getByRole("button", { name: "Primary", exact: true }).first();
+  const button = page.getByRole("link", { name: /Download Full Dossier/ });
   await button.hover();
   await button.focus();
   expect(await violations(page)).toEqual([]);
 });
+
+test.describe("dossier viewport matrix", () => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    for (const width of [320, 360, 390, 768, 1024, 1280, 1440, 1920]) {
+      test(`${width}px in ${colorScheme}`, async ({ page, browserName }) => {
+        test.skip(
+          browserName !== "chromium",
+          "The baseline axe suite covers all three engines. The full width matrix runs in Chromium.",
+        );
+        await page.emulateMedia({ colorScheme });
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/");
+        expect(await violations(page)).toEqual([]);
+      });
+    }
+  }
+});
+
+for (const route of [
+  "/credentials",
+  "/blog",
+  "/security",
+  "/tools/field-index",
+  "/tools/contact-sheet",
+  "/campaigns/paper-trail",
+  "/blog/reading-contact-sheets",
+  "/blog/notes-that-travel",
+  "/blog/after-the-ctf",
+]) {
+  test(`linked page ${route} has accessible content in both themes`, async ({ page }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto(route);
+      expect(await violations(page)).toEqual([]);
+    }
+  });
+}

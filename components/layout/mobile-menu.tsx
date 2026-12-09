@@ -36,6 +36,7 @@ export function MobileMenu() {
     <>
       <button
         type="button"
+        data-needs-js
         aria-expanded={open}
         aria-controls={MOBILE_MENU_ID}
         aria-haspopup="dialog"

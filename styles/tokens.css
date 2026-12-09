@@ -1,0 +1,201 @@
+/*
+ * DESIGN TOKENS — "Matcha & Sand" (light) and "Matcha Night" (dark).
+ *
+ * This file is the ONLY place in the codebase where a colour value may be
+ * written. Components consume the variables (through Tailwind utilities such
+ * as `bg-sage` and `text-muted`); they never contain a colour literal.
+ * A unit test enforces that.
+ *
+ * `lib/design/tokens.generated.ts` is generated from this file by
+ * `pnpm design:sync`. Edit here, never there.
+ *
+ * Contrast: every text/background pair the site uses is listed in
+ * `lib/design/contrast-pairs.ts` and verified by `pnpm design:contrast`.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Theme-independent tokens                                            */
+/* ------------------------------------------------------------------ */
+
+:root {
+  /* Type scale: fluid. Ratio 1.2 at 360px growing to 1.25 at 1440px; every
+     step interpolates linearly between those two widths. tests/unit/design
+     checks that each clamp() is continuous and that the steps never cross. */
+  --text-xs: 0.75rem; /* 12 — mono labels only */
+  --text-sm: 0.875rem; /* 14 */
+  --text-base: clamp(1rem, 0.9688rem + 0.1389vw, 1.0938rem); /* 16 → 17.5 */
+  --text-lg: clamp(1.1875rem, 1.125rem + 0.2778vw, 1.375rem); /* 19 → 22 */
+  --text-xl: clamp(1.4375rem, 1.3542rem + 0.3704vw, 1.6875rem); /* 23 → 27 */
+  --text-2xl: clamp(1.75rem, 1.625rem + 0.5556vw, 2.125rem); /* 28 → 34 */
+  --text-3xl: clamp(2.0625rem, 1.8542rem + 0.9259vw, 2.6875rem); /* 33 → 43 */
+  --text-4xl: clamp(2.5rem, 2.2292rem + 1.2037vw, 3.3125rem); /* 40 → 53 */
+  --text-display: clamp(3rem, 2.625rem + 1.6667vw, 4.125rem); /* 48 → 66 */
+
+  /* Semantic type settings. The mechanical leading/tracking steps that only
+     Tailwind utilities use live in the @theme block of globals.css. */
+  --leading-body: 1.65;
+  --tracking-label: 0.14em; /* mono, uppercase report labels */
+
+  /* Radius: exactly three steps, plus a pill for avatars and round buttons */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows are always tinted warm brown; never grey, never black */
+  --shadow-sm: 0 1px 2px rgb(var(--shadow-rgb) / 0.08), 0 1px 1px rgb(var(--shadow-rgb) / 0.04);
+  --shadow-md:
+    0 4px 12px -2px rgb(var(--shadow-rgb) / 0.1), 0 2px 4px -2px rgb(var(--shadow-rgb) / 0.06);
+  --shadow-lg:
+    0 16px 32px -8px rgb(var(--shadow-rgb) / 0.16), 0 4px 8px -4px rgb(var(--shadow-rgb) / 0.06);
+
+  /* Stacking order */
+  --z-raised: 10;
+  --z-sticky: 30;
+  --z-header: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* Layout */
+  --container-max: 1120px;
+  --prose-width: 680px;
+  --gutter: clamp(1.25rem, 0.8333rem + 1.8519vw, 2.5rem); /* 20 → 40 */
+  --section-padding: clamp(4rem, 2rem + 8.8889vw, 10rem); /* 64 → 160 */
+  --tap-target: 44px;
+}
+
+/* ------------------------------------------------------------------ */
+/* LIGHT — Matcha & Sand (the default; also the no-JavaScript fallback) */
+/* ------------------------------------------------------------------ */
+
+:root {
+  color-scheme: light;
+
+  /* Core palette — the nine values named in the brief */
+  --bg: #e6d9c3; /* warm sand */
+  --surface: #efe5d2; /* cards, panels */
+  --surface-raised: #f6efdf; /* hover, popovers */
+  --border: #cbbba1; /* thin 1px borders */
+  --text: #2f2a24;
+  --text-muted: #5e5548;
+  --sage: #7a8b6a; /* fills, bars, chips */
+  --sage-ink: #4f6043; /* links and sage text */
+  --clay: #b8836a; /* secondary accent, highlights */
+
+  /* Derived from the core nine. Each exists because a core colour cannot do
+     the job at AA contrast on its own (see DESIGN.md for the numbers). */
+  --border-strong: #81745c; /* form controls: needs 3:1 against both bg and surface */
+  --sage-ink-hover: #58694b; /* primary fill, hovered: stays dark enough for its cream label */
+  --sage-ink-pressed: #43523a; /* primary fill, pressed */
+  --sage-subtle: #d9dfc6; /* soft sage fill for chips and tracks */
+  --on-sage-ink: #f6efdf; /* text on the deep-sage primary button */
+  --clay-hover: #ad775e;
+  --clay-subtle: #ecd6c4; /* soft clay fill for highlights */
+  --clay-ink: #7a4e36; /* clay as text: the accent itself is only 2.3:1 on sand */
+  --focus-ring: #4f6043;
+
+  /* Report / callout status colours, kept inside the warm muted family */
+  --info: #465a6b;
+  --info-subtle: #d8e0e4;
+  --success: #44633a;
+  --success-subtle: #dce6cf;
+  --warning: #75521a;
+  --warning-subtle: #f0dfb6;
+  --danger: #943f35;
+  --danger-subtle: #f0d3ca;
+
+  /* Effects */
+  --shadow-rgb: 62 48 34;
+  --overlay: rgb(47 42 36 / 0.5); /* scrim behind menus, dialogs, lightbox */
+  --selection-bg: #c9d4b4;
+  --selection-text: #2f2a24;
+  --grain-opacity: 0.05;
+  --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.243 0 0 0 0 0.188 0 0 0 0 0.133 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --cursor-light: rgb(255 244 214 / 0.16);
+}
+
+/* ------------------------------------------------------------------ */
+/* DARK — Matcha Night                                                 */
+/* ------------------------------------------------------------------ */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #24231f;
+  --surface: #2e2c27;
+  --surface-raised: #38352f;
+  --border: #45413a;
+  --text: #eae0cf;
+  --text-muted: #bcb1a0;
+  --sage: #9caf8a;
+  --sage-ink: #b6c6a2;
+  --clay: #d0a088;
+
+  --border-strong: #8a8375;
+  --sage-ink-hover: #c4d3b1;
+  --sage-ink-pressed: #a3b58f;
+  --sage-subtle: #3a4232;
+  --on-sage-ink: #1f2a19;
+  --clay-hover: #dbb09a;
+  --clay-subtle: #4a3830;
+  --clay-ink: #e2b79f;
+  --focus-ring: #b6c6a2;
+
+  --info: #a9c0cf;
+  --info-subtle: #2f3a42;
+  --success: #adc79c;
+  --success-subtle: #33402c;
+  --warning: #dcbd7e;
+  --warning-subtle: #443a26;
+  --danger: #e0a096;
+  --danger-subtle: #48312d;
+
+  --shadow-rgb: 8 6 3;
+  --overlay: rgb(12 10 7 / 0.62);
+  --selection-bg: #4a5a40;
+  --selection-text: #eae0cf;
+  --grain-opacity: 0.06;
+  --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.851 0 0 0 0 0.796 0 0 0 0 0.694 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --cursor-light: rgb(255 226 180 / 0.07);
+}
+
+/* Without JavaScript the theme attribute is never set, so follow the system. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #24231f;
+    --surface: #2e2c27;
+    --surface-raised: #38352f;
+    --border: #45413a;
+    --text: #eae0cf;
+    --text-muted: #bcb1a0;
+    --sage: #9caf8a;
+    --sage-ink: #b6c6a2;
+    --clay: #d0a088;
+    --border-strong: #8a8375;
+    --sage-ink-hover: #c4d3b1;
+    --sage-ink-pressed: #a3b58f;
+    --sage-subtle: #3a4232;
+    --on-sage-ink: #1f2a19;
+    --clay-hover: #dbb09a;
+    --clay-subtle: #4a3830;
+    --clay-ink: #e2b79f;
+    --focus-ring: #b6c6a2;
+    --info: #a9c0cf;
+    --info-subtle: #2f3a42;
+    --success: #adc79c;
+    --success-subtle: #33402c;
+    --warning: #dcbd7e;
+    --warning-subtle: #443a26;
+    --danger: #e0a096;
+    --danger-subtle: #48312d;
+    --shadow-rgb: 8 6 3;
+    --overlay: rgb(12 10 7 / 0.62);
+    --selection-bg: #4a5a40;
+    --selection-text: #eae0cf;
+    --grain-opacity: 0.06;
+    --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.851 0 0 0 0 0.796 0 0 0 0 0.694 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    --cursor-light: rgb(255 226 180 / 0.07);
+  }
+}

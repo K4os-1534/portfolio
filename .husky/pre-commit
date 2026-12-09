@@ -1,0 +1,2 @@
+# Runs the linters and formatter on staged files only.
+pnpm exec lint-staged

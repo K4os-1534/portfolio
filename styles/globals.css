@@ -1,0 +1,516 @@
+/*
+ * TAILWIND CSS ENTRY POINT
+ *
+ * Composed from Tailwind's reset and its utilities engine only. The default
+ * stylesheet is deliberately NOT imported: it carries a 220-colour palette and
+ * a second radius/shadow/type scale that this design system does not use.
+ * The only colours that exist here are the tokens in `tokens.css`.
+ */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@import "./tokens.css";
+@import "./motion.css";
+@import "./prose.css";
+
+/*
+ * Hover and pressed variants.
+ *
+ * `hover:` keeps Tailwind's guard so touch devices never get a sticky hover
+ * style, and both variants also match inside an element marked
+ * `data-force-hover` / `data-force-active`. That lets the design gallery and
+ * screenshot tests show those states with the real classes instead of keeping
+ * a second copy of them. On devices without hover the forced state is ignored
+ * along with the real one, so the two can never disagree.
+ */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover,
+    [data-force-hover] & {
+      @slot;
+    }
+  }
+}
+
+@custom-variant active {
+  &:active,
+  [data-force-active] & {
+    @slot;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme: what the utilities may draw from                              */
+/* ------------------------------------------------------------------ */
+
+@layer theme {
+  /* Non-colour defaults the engine needs. Everything is declared here, so
+     nothing unused is emitted into the stylesheet. */
+  @theme {
+    --spacing: 0.25rem; /* one unit = 4px: the single spacing scale */
+
+    --breakpoint-sm: 30rem; /* 480 */
+    --breakpoint-md: 48rem; /* 768 */
+    --breakpoint-lg: 64rem; /* 1024 */
+    --breakpoint-xl: 80rem; /* 1280 */
+    --breakpoint-2xl: 96rem; /* 1536 */
+
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    --tracking-tight: -0.02em;
+    --tracking-normal: 0em;
+    --tracking-wide: 0.03em;
+
+    --leading-none: 1;
+    --leading-tight: 1.15;
+    --leading-snug: 1.3;
+
+    --ease-linear: linear;
+
+    --animate-spin: spin 0.8s linear infinite;
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    --blur-sm: 8px;
+    --blur-md: 14px;
+
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+  }
+
+  /*
+   * Design tokens, exposed as utilities. `inline` makes a utility such as
+   * `bg-surface` compile to `background-color: var(--surface)`, so the
+   * utilities resolve to the runtime token that flips with the theme.
+   *
+   * Three utilities get friendlier names than their tokens; everything else
+   * is named exactly like the token it maps to:
+   *   text-ink        → --text        border-line  → --border
+   *   text-ink-muted  → --text-muted
+   */
+  @theme inline {
+    /* Colour — core */
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-surface-raised: var(--surface-raised);
+    --color-ink: var(--text);
+    --color-ink-muted: var(--text-muted);
+    --color-line: var(--border);
+    --color-line-strong: var(--border-strong);
+    --color-sage: var(--sage);
+    --color-sage-ink: var(--sage-ink);
+    --color-clay: var(--clay);
+
+    /* Colour — derived */
+    --color-sage-ink-hover: var(--sage-ink-hover);
+    --color-sage-ink-pressed: var(--sage-ink-pressed);
+    --color-on-sage-ink: var(--on-sage-ink);
+    --color-sage-subtle: var(--sage-subtle);
+    --color-clay-subtle: var(--clay-subtle);
+    --color-clay-ink: var(--clay-ink);
+    --color-focus-ring: var(--focus-ring);
+
+    /* Colour — status */
+    --color-info: var(--info);
+    --color-info-subtle: var(--info-subtle);
+    --color-success: var(--success);
+    --color-success-subtle: var(--success-subtle);
+    --color-warning: var(--warning);
+    --color-warning-subtle: var(--warning-subtle);
+    --color-danger: var(--danger);
+    --color-danger-subtle: var(--danger-subtle);
+
+    /* Effects */
+    --color-overlay: var(--overlay);
+    --shadow-sm: var(--shadow-sm);
+    --shadow-md: var(--shadow-md);
+    --shadow-lg: var(--shadow-lg);
+
+    /* Radius: exactly 12 / 16 / 24, plus a pill */
+    --radius-sm: var(--radius-sm);
+    --radius-md: var(--radius-md);
+    --radius-lg: var(--radius-lg);
+    --radius-full: var(--radius-full);
+
+    /* Type families */
+    --font-sans: var(--font-dm-sans);
+    --font-serif: var(--font-fraunces);
+    --font-mono: var(--font-jetbrains-mono);
+    --font-hand: var(--font-caveat);
+
+    /* Type scale, paired with its line height */
+    --text-xs: var(--text-xs);
+    --text-xs--line-height: 1.5;
+    --text-sm: var(--text-sm);
+    --text-sm--line-height: 1.6;
+    --text-base: var(--text-base);
+    --text-base--line-height: var(--leading-body);
+    --text-lg: var(--text-lg);
+    --text-lg--line-height: 1.5;
+    --text-xl: var(--text-xl);
+    --text-xl--line-height: 1.3;
+    --text-2xl: var(--text-2xl);
+    --text-2xl--line-height: 1.25;
+    --text-3xl: var(--text-3xl);
+    --text-3xl--line-height: 1.2;
+    --text-4xl: var(--text-4xl);
+    --text-4xl--line-height: 1.15;
+    --text-display: var(--text-display);
+    --text-display--line-height: 1.1;
+
+    /* Semantic type settings */
+    --leading-body: var(--leading-body);
+    --tracking-label: var(--tracking-label);
+
+    /* Motion */
+    --ease-out-soft: var(--ease-out-soft);
+    --ease-in-out-soft: var(--ease-in-out-soft);
+    --ease-gentle: var(--ease-gentle);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Base: element defaults                                               */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    /* Keeps anchored section headings clear of the sticky header. */
+    scroll-padding-top: 5rem;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:not([data-motion="off"]) {
+        scroll-behavior: smooth;
+      }
+    }
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Unstyled borders default to the token rather than to the text colour. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  /* One focus treatment for the whole site: a sage ring with a gap. It is
+     never removed; components may add to it. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-optical-sizing: auto;
+    font-variation-settings:
+      "SOFT" 60,
+      "WONK" 0;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+
+  img,
+  picture,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* Headings, form fields and buttons inherit type unless told otherwise. */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  /* One icon weight everywhere, whatever a default says. */
+  .lucide {
+    stroke-width: 1.5;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Custom utilities                                                    */
+/*                                                                     */
+/* Single-class helpers are declared with @utility, so they behave like */
+/* built-ins (they accept variants) and the lint rule that rejects      */
+/* classes Tailwind cannot produce knows about them. Anything that is   */
+/* not a utility but a styling hook is a data-* attribute, never a      */
+/* class, so that "is this class real?" always has one answer.         */
+/* ------------------------------------------------------------------ */
+
+/* Small uppercase-spaced monospace label: section ids, report fields. */
+@utility mono-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* The page-width container. */
+@utility container-page {
+  width: 100%;
+  max-width: calc(var(--container-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ------------------------------------------------------------------ */
+/* Preference controls                                                 */
+/*                                                                     */
+/* The server cannot know a visitor's stored choice, so the selected   */
+/* look of these two controls is driven by the <html> attributes the   */
+/* pre-paint script writes. That keeps the first paint correct and     */
+/* keeps hydration exact.                                             */
+/* ------------------------------------------------------------------ */
+
+/* Controls that need JavaScript are hidden when scripts do not run.
+   Unlayered on purpose: it must win over any display utility. */
+html:not(.js) [data-needs-js] {
+  display: none;
+}
+
+@layer components {
+  [data-theme-option] {
+    color: var(--text-muted);
+    transition:
+      color var(--duration-fast) var(--ease-gentle),
+      background-color var(--duration-fast) var(--ease-gentle),
+      box-shadow var(--duration-fast) var(--ease-gentle);
+  }
+
+  @media (hover: hover) {
+    [data-theme-option]:hover,
+    [data-force-hover] [data-theme-option] {
+      color: var(--text);
+      background-color: var(--sage-subtle);
+    }
+  }
+
+  :is(
+    html[data-theme-choice="light"] [data-theme-option="light"],
+    html[data-theme-choice="dark"] [data-theme-option="dark"],
+    html[data-theme-choice="system"] [data-theme-option="system"]
+  ) {
+    color: var(--text);
+    background-color: var(--surface-raised);
+    box-shadow: var(--shadow-sm);
+  }
+
+  [data-motion-track] {
+    background-color: var(--sage-subtle);
+    transition: background-color var(--duration-base) var(--ease-out-soft);
+  }
+
+  [data-motion-knob] {
+    background-color: var(--text);
+    transform: translateX(0);
+    transition: transform var(--duration-base) var(--ease-out-soft);
+  }
+
+  html[data-motion="on"] [data-motion-track] {
+    background-color: var(--sage-ink);
+  }
+
+  html[data-motion="on"] [data-motion-knob] {
+    background-color: var(--on-sage-ink);
+    transform: translateX(16px);
+  }
+
+  [data-motion-state="on"] {
+    display: none;
+  }
+
+  html[data-motion="on"] [data-motion-state="on"] {
+    display: inline;
+  }
+
+  html[data-motion="on"] [data-motion-state="off"] {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Slide-in menu                                                       */
+/*                                                                     */
+/* A native modal <dialog> styled as a right-hand sheet. The browser    */
+/* supplies the focus trap, inertness behind the panel, Escape and the  */
+/* focus return. The slide and fade need @starting-style; without it    */
+/* the sheet simply appears, and with animations off the durations are  */
+/* zero because they come from the motion tokens.                      */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  dialog[data-sheet] {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(20rem, 88vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(100%);
+    transition:
+      transform var(--duration-slow) var(--ease-out-soft),
+      display var(--duration-slow) allow-discrete,
+      overlay var(--duration-slow) allow-discrete;
+  }
+
+  dialog[data-sheet][open] {
+    transform: translateX(0);
+  }
+
+  @starting-style {
+    dialog[data-sheet][open] {
+      transform: translateX(100%);
+    }
+  }
+
+  dialog[data-sheet]::backdrop {
+    background-color: var(--overlay);
+    transition:
+      display var(--duration-slow) allow-discrete,
+      overlay var(--duration-slow) allow-discrete,
+      background-color var(--duration-slow) var(--ease-gentle);
+  }
+
+  @starting-style {
+    dialog[data-sheet]::backdrop {
+      background-color: transparent;
+    }
+  }
+}
+
+/* Keep the page behind an open dialog still. Browsers without :has()
+   simply allow the page to scroll under the overlay. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* Paper grain                                                         */
+/* ------------------------------------------------------------------ */
+
+/*
+ * A tiny static noise tile over the whole viewport. It is a separate,
+ * pointer-transparent layer with plain alpha, so it composites cheaply and
+ * costs nothing while scrolling. `html[data-grain="off"]` removes it.
+ */
+@layer components {
+  [data-paper-grain] {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-toast);
+    pointer-events: none;
+    user-select: none;
+    background-image: var(--grain-url);
+    background-size: 180px 180px;
+    opacity: var(--grain-opacity);
+  }
+
+  html[data-grain="off"] [data-paper-grain] {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilities that must come from tokens rather than bare numbers        */
+/* ------------------------------------------------------------------ */
+
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+
+@utility z-raised {
+  z-index: var(--z-raised);
+}
+
+@utility z-sticky {
+  z-index: var(--z-sticky);
+}
+
+@utility z-header {
+  z-index: var(--z-header);
+}
+
+@utility z-overlay {
+  z-index: var(--z-overlay);
+}
+
+@utility z-modal {
+  z-index: var(--z-modal);
+}
+
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+
+@utility tab-target {
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+}

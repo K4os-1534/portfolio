@@ -1,0 +1,2 @@
+# Conventional commit messages only.
+pnpm exec commitlint --edit "$1"

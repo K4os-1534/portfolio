@@ -1,0 +1,8 @@
+/* prose is filled in during the blog phase (Phase 6); this file is the
+ * single home for long-form reading styles. */
+
+@layer components {
+  .prose {
+    max-width: var(--prose-width);
+  }
+}

@@ -15,6 +15,7 @@ pnpm-lock.yaml
 
 # The owner's own documents are formatted by the owner, not by us
 K4os Portfolio Master Build Prompt for AI Agent.md
+K4os Portfolio Redesign and Refactor Prompt (v2).md
 
 # Never format secrets or local-only files
 .env

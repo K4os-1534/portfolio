@@ -48,3 +48,6 @@ supabase/.temp
 
 # Local-only list of strings that must never appear in the public site
 .privacy-blocklist
+
+# Private local database snapshots taken before refactors
+/archive/pre-redesign/

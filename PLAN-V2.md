@@ -1,0 +1,53 @@
+# Portfolio redesign plan
+
+The [v2 brief](K4os%20Portfolio%20Redesign%20and%20Refactor%20Prompt%20%28v2%29.md)
+changes the public design and replaces the on-site blog with external writeup cards.
+The original requirements for the stack, privacy, authentication, accessibility and
+verification continue to apply wherever v2 leaves them in place. Use the
+[baseline audit](AUDIT.md) and [decisions log](DECISIONS.md) to resolve dependencies.
+
+## Milestones
+
+| Phase                 | Work                                                                                                                                                                                                                                                                                         | Exit evidence                                                                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R0 Safety net         | Tag Phase 7, create the redesign branch, capture the local database, inventory the existing site, preserve the supplied avatar source and record the baseline.                                                                                                                               | [R0 verification](docs/reports/redesign-r0-baseline.md), checksum manifest, audit and this plan.                                                         |
+| R1 Design foundation  | Replace highlighted sage with Ember and use surface or border for neutral cases. Establish shared design tokens, component kit, original icons and development gallery. Faithfully trace the supplied cat into transparent SVG layers and derive the favicon, Apple icon and preview assets. | Reviewed screenshots of the component kit, icons and avatar against the owner reference, AA contrast matrix in `DESIGN.md` and raw-color guard.          |
+| R2 Structure and data | Add public routes, shared nav and compatibility handlers. Introduce `blog_cards`, the optional dry-run converter and replacement relations. Switch routes and reads, remove retired features in separate commits and tighten CSP.                                                            | Forward and reversal migrations tested on a database copy, role and integrity tests, documented data counts, routing tests and dead-code checks.         |
+| R3 Illustrations      | Assemble the golden-hour room, portrait composition, avatar, window, desk, lamp, cup, plant and depth layers. Build separate replaceable SVG components for props, tool and project covers, skills, CPTS and Writeup motifs.                                                                 | Playwright captures and critique for each piece and the combined composition. Measure compressed home scene assets against about 150 KB.                 |
+| R4 Public pages       | Complete Home, Work and details, Credentials, Writeups, About, Contact, 404, error, loading and empty states. Connect live stats, correct outbound links, CV and sample badges, then verify portrait layout and print.                                                                       | Route, screenshot, keyboard, axe, no-JS and print checks. Keep `SAMPLES-REPORT.md` current and verify access to recruiter actions in at most two clicks. |
+| R5 Motion             | Add shared wind, petals in depth planes, lighting, dust, branch, steam, avatar breathing and blink, hover effects, fine-pointer parallax and scroll reveals.                                                                                                                                 | Toggle, OS reduction, offscreen/hidden pause, no-JS, slow-frame degradation and frame-budget evidence. Review animated frames against text and controls. |
+| R6 Admin              | Complete Writeups CRUD, preview, counters, reorder, publication, drafts and unsaved changes. Keep existing MFA, roles, audit and other editors; add sample filtering and transactional hide-all.                                                                                             | Admin tests in Chromium, Firefox and WebKit, policy matrix, replacement backup round trip and visual review.                                             |
+| R7 Hardening and QA   | Review headers, role boundaries, dependencies, privacy, copy, visual consistency, responsive and accessible states, broken links and active controls. Run Lighthouse, secret scan and defensive verification of configured access controls and ordinary authorized flows.                    | Evidence against each v1/v2 quality gate, with precise records for anything still unverified.                                                            |
+| R8 Launch kit         | Document deployment, smoke tests, social previews, announcement and rollback. Assemble final evidence, samples list and illustration handoff where needed.                                                                                                                                   | Launch checklist and final report, including any remaining verification requiring a deployment or owner-supplied content.                                |
+
+## Migration checkpoints
+
+1. Verify archive checksums. Add card schema and policies to a copy of the baseline and
+   dry-run the converter before enabling writes. Accept only explicit HTTPS article URLs
+   on the configured host allowlist. Record converted, rejected and skipped rows.
+2. Preserve eligible project and CTF references by converting them to card references.
+   Surface unresolved relationships in the dry run. Compare data, access policy and
+   backup behavior before removing the old foreign keys and tables.
+3. Land existing-URL compatibility before removing legacy page code. Verify exact status
+   and destination, including descendants of `/blog`. Return HTTP 410 at `/feed.xml`.
+4. Remove orphaned dependencies, environment names, CSS and CSP permissions in narrow
+   commits. Record tests retired with their features and keep coverage for surviving behavior.
+5. Rehearse the down migration with archived data. The `pre-redesign` tag restores code.
+   Recovery of dropped records uses the verified archive and the documented database restore
+   procedure.
+
+Each checkpoint uses conventional commits. Run source, integration and Playwright checks
+before and after each change. Keep changes local until the user authorizes publication.
+
+## Visual verification
+
+For each visual piece, capture 390, 768, 1440 and 1920 px in both themes. For page and
+state regression baselines, include reduced motion on and off. Review several frames of
+moving visuals. Record screenshots, the weakest detail, the improvement and the verdict
+in `VISUAL-REVIEW.md`. Perform at least one revision and stop at five rounds with specific
+handoff notes if the visual quality remains below the brief.
+
+Keep the provided avatar's proportions, eye color, brows, blush, stripes and line wobble.
+Review the transparent trace on light and dark surfaces. Isolate pose transforms and
+reserve an invisible Home slot for a future chat bubble. Use the owner-provided image
+as the reference when comparing both the trace and its derived assets.

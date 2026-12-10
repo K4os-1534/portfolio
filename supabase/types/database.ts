@@ -328,9 +328,11 @@ export type Database = {
           is_public: boolean;
           is_sample: boolean;
           legacy_url: string | null;
+          pinned: boolean | null;
           published_at: string | null;
           reading_time: number;
           slug: string;
+          source_date: string | null;
           status: Database["public"]["Enums"]["post_status"];
           tags: string[];
           title: string;
@@ -345,9 +347,11 @@ export type Database = {
           is_public?: boolean;
           is_sample?: boolean;
           legacy_url?: string | null;
+          pinned?: boolean | null;
           published_at?: string | null;
           reading_time: number;
           slug: string;
+          source_date?: string | null;
           status?: Database["public"]["Enums"]["post_status"];
           tags?: string[];
           title: string;
@@ -361,9 +365,11 @@ export type Database = {
           is_public?: boolean;
           is_sample?: boolean;
           legacy_url?: string | null;
+          pinned?: boolean | null;
           published_at?: string | null;
           reading_time?: number;
           slug?: string;
+          source_date?: string | null;
           status?: Database["public"]["Enums"]["post_status"];
           tags?: string[];
           title?: string;

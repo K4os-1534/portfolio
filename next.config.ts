@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   reactStrictMode: true,
+  skipTrailingSlashRedirect: true,
 
   async rewrites() {
     return {

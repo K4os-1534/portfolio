@@ -99,3 +99,55 @@ empty content tables and Storage buckets. Run `node --import tsx scripts/restore
 with the target's Supabase URL and server key in the environment. Restore uploads
 files and inserts the content rows in a database transaction. The owner account,
 Auth settings and audit history need their own provisioning and retention.
+
+## Intel reports and Chirpy migration
+
+The public blog uses the same Supabase publication policy as the rest of the site.
+A scheduled report becomes available at its publication time. Public reports
+also appear in RSS and the sitemap. Records marked as sample stay out of both.
+
+Run a report-only conversion from the local Chirpy checkout.
+
+```sh
+node --import tsx scripts/migrate-chirpy.ts ../K4os-1534.github.io --dry-run
+```
+
+Use `--output /tmp/portfolio-chirpy-review` in place of `--dry-run` to write a
+new review directory. It contains `posts.json`, `redirects.json`, `report.json`
+and normalized WebP assets under `assets/chirpy/`. Converted rows start as
+private drafts. The report records unresolved syntax or assets and counts images
+with empty alt text. Review those images before publication and supply descriptions
+for images that carry information. The importer preserves each dated post's
+local calendar day and the equivalent UTC publication instant.
+
+Import the approved rows into the `posts` table as drafts. Keep each Storage path
+relative to the export's `assets/` directory. Put the reviewed files in the
+`portfolio-public` bucket when publishing the associated report. Keep the
+`legacy_url` on each report to activate the app's exact 301 redirects for the
+old `/posts/<slug>/` URLs once the report is public.
+
+Keep the old GitHub Pages blog live until the new URLs appear in search results.
+Add a banner inside the old theme's post template. Replace the example origin
+and use the destination in `redirects.json` for posts with a changed slug.
+
+```liquid
+{% if page.layout == 'post' %}
+  <aside aria-label="Report moved">
+    <a href="https://portfolio.example/blog/{{ page.slug | uri_escape }}">
+      Read this report on the K4os portfolio
+    </a>
+  </aside>
+{% endif %}
+```
+
+For an old custom hostname backed by a redirect-capable host, configure a
+permanent HTTP 301 for each source in `redirects.json` with its absolute new
+destination. Keep the mapping one-to-one and verify the response and its
+`Location` before retiring an old page. GitHub Pages on its default hostname
+serves the banner as static HTML. The portfolio handles exact legacy paths
+that are requested on its own host.
+
+For comments, set `GISCUS_REPOSITORY`, `GISCUS_REPOSITORY_ID` and
+`GISCUS_CATEGORY_ID` for a Discussions-enabled repository with the giscus
+app installed. The embed loads near the comments section and follows the
+resolved site theme. [Configure giscus](https://giscus.app/)

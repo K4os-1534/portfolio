@@ -199,3 +199,10 @@
     --cursor-light: rgb(255 226 180 / 0.07);
   }
 }
+
+@media print {
+  html {
+    --report-print-ink: CanvasText;
+    --report-print-paper: Canvas;
+  }
+}

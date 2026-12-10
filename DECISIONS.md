@@ -399,3 +399,26 @@ Kept here so later phases do not have to re-derive them. All from nextjs.org, do
 | Turbopack is the default bundler for dev and build                                                             | `/docs/app/guides/upgrading/version-16`                                                          |
 | `headers()` in `next.config` run before the filesystem, so they cover `public/` files                          | `/docs/app/api-reference/config/next-config-js/headers`                                          |
 | `ImageResponse` supports only `ttf`/`otf`/`woff`                                                               | `/docs/app/api-reference/functions/image-response`                                               |
+
+### D-037 — Publish reports at the database boundary · `decided`
+
+Blog, tag, feed, sitemap and preview routes use the public Supabase client. RLS
+checks `published_at` at query time. The blog source bypasses the portfolio
+summary cache, so an eligible scheduled report can open on the next request.
+The imported calendar date is stored separately from the UTC publication time.
+Pinning changes archive ordering while adjacent articles follow publication time.
+
+### D-038 — Render report markup without raw HTML · `decided`
+
+GFM, callouts, MathML and simple Mermaid flowcharts use React output. Shiki's
+server-side tokens mix with the existing theme foreground to retain contrast.
+Markdown images use local raster paths. Theme-synced Giscus frames are allowed
+only on report paths when a repository is configured. Both Markdown adapters
+use the same patched KaTeX release through targeted package overrides.
+
+### D-039 — Stage Chirpy drafts and match redirects exactly · `decided`
+
+The migration produces private drafts, local WebP assets and one 301 destination
+per source. A dry run reports unsupported syntax, missing assets and empty
+descriptions. Exact legacy redirects activate when a matching report is public.
+The old static site keeps its banner until its replacement is ready.

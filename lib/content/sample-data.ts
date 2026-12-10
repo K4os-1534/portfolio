@@ -72,6 +72,8 @@ interface Post {
   cover_path: string | null;
   status: "published" | "draft" | "scheduled";
   published_at: string;
+  source_date?: string | null;
+  pinned?: boolean | null;
   reading_time: number;
   legacy_url: string | null;
 }

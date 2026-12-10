@@ -328,18 +328,18 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 
 **Checklist**
 
-- [ ] Markdown pipeline unit tests: GFM, callouts, code, math, mermaid, footnotes, images
-- [ ] XSS suite: script tags, event handlers, `javascript:` URLs, data URIs, SVG, CSS injection, nested payloads → all neutralised
-- [ ] Migration: dry run on the real posts + a fixture set covering every Chirpy feature; report clean; dates preserved
-- [ ] Redirect map: every legacy URL → exactly one new URL; validated by test
-- [ ] RSS validates (XML well-formed, required elements, links absolute)
-- [ ] TOC scroll-spy, progress bar, copy buttons, image zoom work by keyboard and pointer
-- [ ] Search: finds by title, tag and text; empty query; no results state
-- [ ] Scheduled posts publish on schedule (tested with a time fixture)
-- [ ] axe clean on blog index, a post, tag page; long-code blocks scroll horizontally without breaking layout
-- [ ] Print stylesheet for posts
+- [x] Markdown pipeline unit tests: GFM, callouts, code, math, mermaid, footnotes, images
+- [x] XSS suite: script tags, event handlers, `javascript:` URLs, data URIs, SVG, CSS injection, nested payloads → all neutralised
+- [x] Migration: dry run on the real posts + a fixture set covering every Chirpy feature; report clean; dates preserved
+- [x] Redirect map: every legacy URL → exactly one new URL; validated by test
+- [x] RSS validates (XML well-formed, required elements, links absolute)
+- [x] TOC scroll-spy, progress bar, copy buttons, image zoom work by keyboard and pointer
+- [x] Search: finds by title, tag and text; empty query; no results state
+- [x] Scheduled posts publish on schedule (tested with a time fixture)
+- [x] axe clean on blog index, a post, tag page; long-code blocks scroll horizontally without breaking layout
+- [x] Print stylesheet for posts
 
-**Report:** `docs/reports/phase-06-blog.md`
+**Report:** [Local blog and migration verification](docs/reports/phase-06-blog.md)
 
 ---
 
@@ -424,3 +424,4 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 | 2026-12-10 | 3 — Database, RLS, seed             | complete    | [Local database verification](docs/reports/phase-03-database.md)       |
 | 2026-12-10 | 4 — Public data and secondary pages | complete    | [Public site verification](docs/reports/phase-04-public-pages.md)      |
 | 2026-12-10 | 5 — Auth and admin                  | complete    | [Local admin verification](docs/reports/phase-05-auth-admin.md)        |
+| 2026-12-10 | 6 — Blog and Chirpy migration       | complete    | [Local blog verification](docs/reports/phase-06-blog.md)               |

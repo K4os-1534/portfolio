@@ -1,6 +1,6 @@
 import { SECTIONS } from "@/lib/site/sections";
 
-import { addScrollRoom, expect, jumpTo, test } from "./fixtures";
+import { expect, jumpTo, test } from "./fixtures";
 
 const sectionsNav = (page: import("@playwright/test").Page) =>
   page.getByRole("navigation", { name: "Report sections" });
@@ -26,10 +26,9 @@ test.describe("navigation", () => {
     await expect(sectionsNav(page).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeHidden();
 
-    // Sticky positioning only shows on a page that scrolls, and this page's
-    // height is whatever its content makes it.
-    await addScrollRoom(page, 2400);
+    // Use the dossier's own scroll height so the test leaves React's tree intact.
     const panel = page.locator("aside > div");
+    await expect(panel).toBeVisible();
     const before = (await panel.boundingBox())!;
     expect(Math.abs(before.y)).toBeLessThan(1);
 
@@ -72,7 +71,6 @@ test.describe("navigation", () => {
     await expect(page.getByRole("button", { name: "Close", exact: true })).toBeHidden();
 
     // The bar stays at the top of the viewport, menu button in it, after scrolling.
-    await addScrollRoom(page, 2400);
     await jumpTo(page, 600);
     expect(Math.abs((await bar.boundingBox())!.y)).toBeLessThan(1);
     await expect(menu).toBeInViewport();

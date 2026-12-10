@@ -1,7 +1,5 @@
 import { expect, test as base, type Page } from "@playwright/test";
 
-import { MAIN_CONTENT_ID } from "@/lib/site/sections";
-
 /**
  * Test fixtures and helpers shared by the browser suite.
  */
@@ -120,24 +118,6 @@ export { expect };
 export function addressOf(path: string, baseURL: string | undefined): string {
   if (!baseURL) throw new Error("playwright.config.ts must set a baseURL");
   return new URL(path, baseURL).href;
-}
-
-/**
- * Makes the document `height` pixels taller, so that there is room to scroll.
- * How tall a page is depends on its content, while the shell's sticky
- * positioning is only observable on a page that scrolls; this keeps those
- * tests true whatever the home page happens to contain.
- */
-export async function addScrollRoom(page: Page, height: number): Promise<void> {
-  await page.evaluate(
-    ({ px, mainId }) => {
-      const spacer = document.createElement("div");
-      spacer.setAttribute("aria-hidden", "true");
-      spacer.style.height = `${px}px`;
-      document.getElementById(mainId)!.append(spacer);
-    },
-    { px: height, mainId: MAIN_CONTENT_ID },
-  );
 }
 
 /** Scrolls straight to `top`, past the page's smooth scrolling, and waits for it. */

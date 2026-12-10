@@ -15,3 +15,9 @@ allowBuilds:
 # `strict` makes a violation fail the install instead of silently exempting it.
 minimumReleaseAge: 2880
 minimumReleaseAgeStrict: true
+
+# The Markdown math adapters still request KaTeX 0.16.x. Use the patched renderer
+# for both entry points until their declared dependency ranges are updated.
+overrides:
+  rehype-katex>katex: 0.19.1
+  micromark-extension-math>katex: 0.19.1

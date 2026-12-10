@@ -1,4 +1,4 @@
-import { getPortfolio } from "@/lib/supabase/public";
+import { publicPosts } from "@/lib/blog/source";
 import { absoluteUrl, SITE } from "@/lib/site/config";
 import { checkQuery } from "@/lib/site/request";
 function xml(value: string) {
@@ -11,8 +11,8 @@ function xml(value: string) {
 export async function GET(request: Request) {
   const invalid = checkQuery(request);
   if (invalid) return invalid;
-  const { data } = await getPortfolio();
-  const items = data.posts
+  const posts = await publicPosts();
+  const items = posts
     .filter((post) => post.is_sample === false)
     .slice(0, 20)
     .map((post) => {

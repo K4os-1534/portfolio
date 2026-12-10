@@ -8,6 +8,8 @@ import { routeSlug } from "@/lib/site/request";
 import { createPortfolioClient } from "@/lib/supabase/client";
 import { statusResponse } from "@/lib/site/status-response";
 import { buildCsp } from "@/lib/security/csp";
+import { legacyPostPath } from "@/lib/blog/legacy";
+import { commentConfig } from "@/lib/blog/comments";
 
 const detailTables = { blog: "posts", tools: "tools", campaigns: "campaigns" } as const;
 
@@ -51,6 +53,36 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   requestHeaders.delete("x-portfolio-admin-route");
 
   const pathname = request.nextUrl.pathname;
+  const legacy = legacyPostPath(pathname);
+  if (legacy && (request.method === "GET" || request.method === "HEAD")) {
+    try {
+      const matches =
+        process.env.PORTFOLIO_SAMPLE_DATA === "1"
+          ? sampleData.posts.filter(
+              (post) => post.legacy_url === legacy && post.status === "published",
+            )
+          : await createPortfolioClient()
+              .from("posts")
+              .select("slug")
+              .in("legacy_url", [legacy, legacy.slice(0, -1)])
+              .limit(2)
+              .then(({ data, error }) => {
+                if (error) throw error;
+                return data;
+              });
+      const slug = routeSlug.safeParse(matches.length === 1 ? matches[0]?.slug : null);
+      if (slug.success)
+        return NextResponse.redirect(new URL("/blog/" + slug.data, getSiteUrl()), 301);
+    } catch {
+      return new NextResponse("Reports unavailable.", { status: 503 });
+    }
+  }
+  if (pathname !== "/" && pathname.endsWith("/")) {
+    const target = new URL(getSiteUrl());
+    target.pathname = pathname.slice(0, -1);
+    target.search = request.nextUrl.search;
+    return NextResponse.redirect(target, 308);
+  }
   const area = adminArea();
   let response: NextResponse;
   if (pathname === "/admin") {
@@ -86,7 +118,12 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   }
   response.headers.set(
     "Content-Security-Policy",
-    buildCsp({ nonce, development: process.env.NODE_ENV === "development" }),
+    buildCsp({
+      nonce,
+      development: process.env.NODE_ENV === "development",
+      frameSources:
+        /^\/blog\/[a-z0-9-]+$/.test(pathname) && commentConfig() ? ["https://giscus.app"] : [],
+    }),
   );
 
   return response;

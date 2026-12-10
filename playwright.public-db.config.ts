@@ -32,6 +32,9 @@ export default defineConfig({
         .update(readFileSync("app/cv/sample-dossier.pdf"))
         .digest("hex"),
       ADMIN_PATH: "editor-area",
+      GISCUS_REPOSITORY: "fixture/discussions",
+      GISCUS_REPOSITORY_ID: "fixture-repo",
+      GISCUS_CATEGORY_ID: "fixture-category",
     },
   },
 });

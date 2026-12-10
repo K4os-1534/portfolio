@@ -121,6 +121,8 @@ export const forms = {
       cover_path: asset,
       status: z.enum(["draft", "published", "scheduled"]),
       published_at: dateTime,
+      source_date: day.nullable().optional(),
+      pinned: z.boolean().optional(),
       reading_time: z.number().int().min(1).max(10000),
       legacy_url: z
         .string()
@@ -226,7 +228,7 @@ export const numberFields = new Set([
   "semester",
   "reading_time",
 ]);
-export const dateFields = new Set(["issued_on", "first_seen", "last_seen"]);
+export const dateFields = new Set(["issued_on", "first_seen", "last_seen", "source_date"]);
 export const listFields = new Set([
   "features",
   "requirements",
@@ -242,7 +244,7 @@ export const assetFields = new Set([
   "demo_media_path",
   "cover_path",
 ]);
-export const booleanFields = new Set(["is_public", "is_sample"]);
+export const booleanFields = new Set(["is_public", "is_sample", "pinned"]);
 export const selectFields: Record<string, readonly string[]> = {
   status: ["draft", "published", "scheduled"],
   impact: ["low", "medium", "high"],

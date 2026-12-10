@@ -1,0 +1,94 @@
+-- Run on the local seeded database as postgres. Every change is rolled back.
+\set ON_ERROR_STOP on
+begin;
+set local search_path = public,pg_catalog;
+insert into auth.users(id) values ('dec00000-0000-0000-0000-000000000001');
+delete from private.admin_allowlist;
+insert into private.admin_allowlist values ('dec00000-0000-0000-0000-000000000001');
+
+create function pg_temp.rows_are(stmt text, expected integer, allow_denied boolean default false)
+returns void language plpgsql as $$
+declare n bigint;
+begin
+  begin
+    execute stmt;
+    get diagnostics n = row_count;
+  exception when insufficient_privilege then
+    if allow_denied and expected = 0 then return; end if;
+    raise;
+  end;
+  if n <> expected then raise exception 'Expected % rows, got % for %',expected,n,stmt; end if;
+end $$;
+
+do $$
+declare
+  t text; persona text; db_role text; uid text; aal text;
+  can_edit boolean; row_data jsonb; n integer; predicate text; source text;
+  content_tables text[] := array['profile','skills','certifications','ctf_events','tools','campaigns','posts','timeline_events','links','campaign_tools','campaign_posts'];
+begin
+  -- Fail closed if a new application table is added without a role test.
+  if (select count(*) from pg_tables where schemaname in ('public','private')) <> cardinality(content_tables)+3 then
+    raise exception 'Review table coverage'; end if;
+  if exists(select from pg_tables where schemaname in ('public','private') and not rowsecurity)
+    then raise exception 'RLS disabled'; end if;
+  foreach persona in array array['anon','user','admin-aal1','admin-aal2','service_role'] loop
+    db_role := case when persona in ('anon','service_role') then persona else 'authenticated' end;
+    uid := case when persona like 'admin-%' then 'dec00000-0000-0000-0000-000000000001'
+                when persona='user' then 'dec00000-0000-0000-0000-000000000002' end;
+    -- Even an ordinary user who completed MFA is not an administrator.
+    aal := case when persona in ('admin-aal2','user') then 'aal2' else 'aal1' end;
+    perform set_config('request.jwt.claims',jsonb_strip_nulls(jsonb_build_object('sub',uid,'aal',aal,'role',db_role))::text,true);
+    can_edit := persona in ('admin-aal2','service_role');
+    foreach t in array content_tables loop
+      select case t when 'campaign_tools' then 'campaign_id,tool_id' when 'campaign_posts' then 'campaign_id,post_id' else 'id' end into source;
+      execute format('select to_jsonb(r) from public.%I r order by %s limit 1',t,source) into strict row_data;
+      select string_agg(format('%I=%L',key,row_data->>key),' and ') into predicate from unnest(string_to_array(source,',')) key;
+      begin
+        execute format('set local role %I',db_role);
+        perform pg_temp.rows_are(format('select 1 from public.%I where %s',t,predicate),1);
+        perform pg_temp.rows_are(format('update public.%I set updated_at=updated_at where %s',t,predicate),can_edit::int,true);
+        perform pg_temp.rows_are(format('delete from public.%I where %s',t,predicate),can_edit::int,true);
+        perform pg_temp.rows_are(format('insert into public.%I select * from jsonb_populate_record(null::public.%I,%L)',t,t,row_data),can_edit::int,true);
+        reset role;
+        if t in ('campaign_tools','campaign_posts') then
+          update public.campaigns set is_public=false;
+        else
+          execute format('update public.%I set is_public=false',t);
+        end if;
+        execute format('set local role %I',db_role);
+        perform pg_temp.rows_are(format('select 1 from public.%I where %s',t,predicate),can_edit::int);
+        raise sqlstate 'P0901' using message='rollback role case';
+      exception when sqlstate 'P0901' then null;
+      end;
+    end loop;
+
+    -- Operational tables are writable only through their privileged functions or provisioning SQL.
+    execute format('set local role %I',db_role);
+    foreach t in array array['private.admin_allowlist','private.rate_limits','public.audit_log'] loop
+      perform pg_temp.rows_are(format('select 1 from %s limit 1',t),(can_edit and t='public.audit_log')::int,true);
+      perform pg_temp.rows_are(format('delete from %s',t),0,true);
+      begin
+        execute format('insert into %s default values',t);
+        raise exception 'Unexpected insert on %',t;
+      exception when insufficient_privilege then null; end;
+      begin
+        execute case t when 'private.admin_allowlist' then 'update private.admin_allowlist set user_id=user_id'
+          when 'private.rate_limits' then 'update private.rate_limits set hits=hits'
+          else 'update public.audit_log set operation=operation' end;
+        raise exception 'Unexpected update on %',t;
+      exception when insufficient_privilege then null; end;
+    end loop;
+    if persona='service_role' then
+      if not public.consume_rate_limit(repeat('a',64),1,60) or public.consume_rate_limit(repeat('a',64),1,60)
+        then raise exception 'Rate limit boundary failed'; end if;
+    else
+      begin
+        perform public.consume_rate_limit(repeat('a',64),1,60);
+        raise exception 'Rate limit RPC exposed';
+      exception when insufficient_privilege then null; end;
+    end if;
+    reset role;
+    raise notice 'PASS %: 11 content and relationship tables, 3 operational tables and RPC',persona;
+  end loop;
+end $$;
+rollback;

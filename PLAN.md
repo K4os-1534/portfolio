@@ -225,18 +225,18 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 
 **Checklist**
 
-- [ ] Migrations apply from scratch on an empty database, in order, with no errors
-- [ ] Policy tests for **every** table and bucket, each as: anon, authenticated non-admin,
+- [x] Migrations apply from scratch on an empty database, in order, with no errors
+- [x] Policy tests for **every** table and bucket, each as: anon, authenticated non-admin,
       admin without MFA (`aal1`), admin with MFA (`aal2`), service role
-- [ ] Anon reads only published / public rows; cannot write anything
-- [ ] Non-admin authenticated user: no reads of drafts, no writes
-- [ ] Admin without MFA: no writes (MFA is mandatory)
-- [ ] Constraints: invalid enums, negative confidence, bad URLs, oversized arrays rejected by the database
-- [ ] `updated_at` triggers fire; no dangling references (cascade / set-null rules tested)
-- [ ] Seed is deterministic (two runs → identical data) and idempotent
-- [ ] Generated types match the schema (regenerate → no diff)
+- [x] Anon reads only published / public rows; cannot write anything
+- [x] Non-admin authenticated user: no reads of drafts, no writes
+- [x] Admin without MFA: no writes (MFA is mandatory)
+- [x] Constraints: invalid enums, negative confidence, bad URLs, oversized arrays rejected by the database
+- [x] `updated_at` triggers fire; no dangling references (cascade / set-null rules tested)
+- [x] Seed is deterministic (two runs → identical data) and idempotent
+- [x] Generated types match the schema (regenerate → no diff)
 
-**Report:** `docs/reports/phase-03-database.md`
+**Report:** [Phase 3 verification](docs/reports/phase-03-database.md)
 
 ---
 
@@ -415,9 +415,10 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 
 ## 7. Status log
 
-| Date       | Phase               | State       | Notes                                                                  |
-| ---------- | ------------------- | ----------- | ---------------------------------------------------------------------- |
-| 2026-12-05 | Planning            | complete    | Environment probed; `PLAN.md` and `DECISIONS.md` written               |
-| 2026-12-05 | 1 — Foundation      | in progress |                                                                        |
-| 2026-12-09 | 1 — Foundation      | complete    | [Local verification report](docs/reports/phase-01-foundation.md)       |
-| 2026-12-10 | 2 — Static homepage | complete    | [Static sample verification](docs/reports/phase-02-static-homepage.md) |
+| Date       | Phase                   | State       | Notes                                                                  |
+| ---------- | ----------------------- | ----------- | ---------------------------------------------------------------------- |
+| 2026-12-05 | Planning                | complete    | Environment probed; `PLAN.md` and `DECISIONS.md` written               |
+| 2026-12-05 | 1 — Foundation          | in progress |                                                                        |
+| 2026-12-09 | 1 — Foundation          | complete    | [Local verification report](docs/reports/phase-01-foundation.md)       |
+| 2026-12-10 | 2 — Static homepage     | complete    | [Static sample verification](docs/reports/phase-02-static-homepage.md) |
+| 2026-12-10 | 3 — Database, RLS, seed | complete    | [Local database verification](docs/reports/phase-03-database.md)       |

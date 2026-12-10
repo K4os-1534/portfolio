@@ -244,6 +244,23 @@ A decision is only "decided" once its verification exists in a phase report.
 
 ---
 
+## Supabase implementation
+
+### D-033 — Public content and storage visibility · `decided`
+
+Content and relationship tables allow writes only from the MFA-verified allowlisted session and
+the service role. The application requires an explicit public flag before a row can be read
+anonymously. Due scheduled posts become visible through the read policy when their publication
+time arrives. Campaign links use a validated HTTPS array. Two foreign-key junction tables link to
+tools and posts. The private schema holds the allowlist and rate counters. The audit log records
+identifiers and changed field names with access limited to administrators at AAL2 and the service
+role.
+
+Storage separates published media, draft media and CV versions into three buckets. The public
+bucket is for objects ready to publish. The two other buckets use private downloads. The sample
+seed comes from the Phase 2 fixture, uses stable identifiers and preserves existing records when
+replayed. Seed audit timestamps describe when a fresh database was actually seeded.
+
 ## Blog and rendering
 
 ### D-022 — `react-markdown`, never MDX, never `rehype-raw` · `planned`

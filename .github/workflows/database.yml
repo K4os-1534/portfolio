@@ -1,0 +1,24 @@
+name: Database
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.5.0
+      - run: docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 k4os-phase3-local
+      - run: supabase start --network-id k4os-phase3-local -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > /dev/null
+      - run: supabase db reset
+      - run: pnpm db:check
+      - run: pnpm test:db
+      - if: always()
+        run: supabase stop

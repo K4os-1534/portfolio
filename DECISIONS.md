@@ -261,6 +261,19 @@ bucket is for objects ready to publish. The two other buckets use private downlo
 seed comes from the Phase 2 fixture, uses stable identifiers and preserves existing records when
 replayed. Seed audit timestamps describe when a fresh database was actually seeded.
 
+### D-034 — Cache anonymous public data behind one publication tag · `decided`
+
+The server queries Supabase with the publishable key. Next caches the typed result while the
+document uses per-request CSP. A bearer-protected endpoint expires the tag after publication
+changes. Standalone preview mode uses the existing labeled fixtures when explicitly enabled.
+The live integration suite verifies revalidation through the same public origin.
+
+Public certificate and tool media use a same-origin route constrained to the public bucket.
+The CV route reads a single configured private object using server credentials. Its SHA-256
+digest must match the owner-approved version. The bundled sample PDF remains the default
+while the owner’s reviewed PDF is pending. The certificate migration allows existing image rows to
+survive the rollout. New and updated image records require descriptive alternate text.
+
 ## Blog and rendering
 
 ### D-022 — `react-markdown`, never MDX, never `rehype-raw` · `planned`

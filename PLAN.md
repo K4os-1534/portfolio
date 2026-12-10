@@ -259,17 +259,17 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 
 **Checklist**
 
-- [ ] Integration tests for each route handler: valid, invalid, oversized input
-- [ ] Filters, search and sort: unit + Playwright tests; combined filters; empty-result state
-- [ ] Lightbox: focus trap, Escape, arrows, swipe, captions, deep link, returns focus to the opener
-- [ ] Empty and large states (0 / 1 / 100 items) for every grid
-- [ ] `security.txt` validates against RFC 9116; expiry reminder noted in README
-- [ ] Sitemap / robots correct; admin and `/design` excluded
-- [ ] 404 and 500 pages designed, linked home, work for unknown routes
-- [ ] Stat chips and `Last updated` reflect database changes after revalidation
-- [ ] axe clean on every new route
+- [x] Integration tests for each route handler: valid, invalid, oversized input
+- [x] Filters, search and sort: unit + Playwright tests; combined filters; empty-result state
+- [x] Lightbox: focus trap, Escape, arrows, swipe, captions, deep link, returns focus to the opener
+- [x] Empty and large states (0 / 1 / 100 items) for every grid
+- [x] `security.txt` validates against RFC 9116; expiry reminder noted in README
+- [x] Sitemap / robots correct; admin and `/design` excluded
+- [x] 404 and 500 pages designed, linked home, work for unknown routes
+- [x] Stat chips and `Last updated` reflect database changes after revalidation
+- [x] axe clean on every new route
 
-**Report:** `docs/reports/phase-04-public-pages.md`
+**Report:** [Phase 4 verification](docs/reports/phase-04-public-pages.md)
 
 ---
 
@@ -415,10 +415,11 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 
 ## 7. Status log
 
-| Date       | Phase                   | State       | Notes                                                                  |
-| ---------- | ----------------------- | ----------- | ---------------------------------------------------------------------- |
-| 2026-12-05 | Planning                | complete    | Environment probed; `PLAN.md` and `DECISIONS.md` written               |
-| 2026-12-05 | 1 — Foundation          | in progress |                                                                        |
-| 2026-12-09 | 1 — Foundation          | complete    | [Local verification report](docs/reports/phase-01-foundation.md)       |
-| 2026-12-10 | 2 — Static homepage     | complete    | [Static sample verification](docs/reports/phase-02-static-homepage.md) |
-| 2026-12-10 | 3 — Database, RLS, seed | complete    | [Local database verification](docs/reports/phase-03-database.md)       |
+| Date       | Phase                               | State       | Notes                                                                  |
+| ---------- | ----------------------------------- | ----------- | ---------------------------------------------------------------------- |
+| 2026-12-05 | Planning                            | complete    | Environment probed; `PLAN.md` and `DECISIONS.md` written               |
+| 2026-12-05 | 1 — Foundation                      | in progress |                                                                        |
+| 2026-12-09 | 1 — Foundation                      | complete    | [Local verification report](docs/reports/phase-01-foundation.md)       |
+| 2026-12-10 | 2 — Static homepage                 | complete    | [Static sample verification](docs/reports/phase-02-static-homepage.md) |
+| 2026-12-10 | 3 — Database, RLS, seed             | complete    | [Local database verification](docs/reports/phase-03-database.md)       |
+| 2026-12-10 | 4 — Public data and secondary pages | complete    | [Public site verification](docs/reports/phase-04-public-pages.md)      |

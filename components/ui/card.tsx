@@ -61,9 +61,13 @@ Card.Footer = function CardFooter({ className, ...rest }: ComponentProps<"footer
 };
 
 /** The serif card title. */
-export function CardTitle({ className, ...rest }: ComponentProps<"h3">) {
+export function CardTitle({
+  as: Heading = "h3",
+  className,
+  ...rest
+}: ComponentProps<"h3"> & { as?: "h2" | "h3" }) {
   return (
-    <h3
+    <Heading
       className={cn("font-serif text-lg leading-snug font-medium text-ink", className)}
       {...rest}
     />

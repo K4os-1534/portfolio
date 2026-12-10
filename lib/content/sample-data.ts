@@ -1,5 +1,12 @@
 // Phase 2 fixtures. Sample findings and dates are editorial examples.
-export const profile = {
+export const profile: {
+  tagline: string;
+  summary: string;
+  motivation: string;
+  origin: string;
+  avatar_path: string | null;
+  last_updated: string;
+} = {
   tagline: "Red team student in Pakistan",
   summary:
     "K4os is a fifth-semester cybersecurity student in Pakistan with the HTB CPTS certification, seeking a red team internship or junior role.",
@@ -19,6 +26,7 @@ export const channels = {
 };
 
 interface Skill {
+  is_sample?: boolean;
   name: string;
   tactic: string;
   confidence: 1 | 2 | 3 | 4 | 5;
@@ -26,6 +34,10 @@ interface Skill {
   sort_order: number;
 }
 interface Tool {
+  is_sample?: boolean;
+  usage_example?: string | null;
+  requirements?: string[];
+  changelog?: string[];
   slug: string;
   name: string;
   purpose: string;
@@ -37,6 +49,10 @@ interface Tool {
   long_description_md: string;
 }
 interface Campaign {
+  is_sample?: boolean;
+  lessons?: string | null;
+  related_posts?: { slug: string; title: string }[];
+  tool_records?: { slug: string; name: string }[];
   slug: string;
   title: string;
   objective: string;
@@ -47,6 +63,7 @@ interface Campaign {
   links: string[];
 }
 interface Post {
+  is_sample?: boolean;
   slug: string;
   title: string;
   excerpt: string;
@@ -59,6 +76,7 @@ interface Post {
   legacy_url: string | null;
 }
 interface Certificate {
+  is_sample?: boolean;
   name: string;
   issuer: string;
   kind: "professional" | "ctf";
@@ -67,7 +85,18 @@ interface Certificate {
   image_path: string | null;
   sort_order: number;
 }
+export const cpts: Certificate = {
+  name: "Certified Penetration Testing Specialist",
+  issuer: "Hack The Box",
+  kind: "professional",
+  issued_on: null,
+  verify_url: null,
+  image_path: null,
+  sort_order: 0,
+};
+
 interface TimelineEvent {
+  is_sample?: boolean;
   semester: number;
   title: string;
   description: string;
@@ -120,6 +149,9 @@ export const sampleData: Dossier = {
       purpose: "Keep observations from a scoped assessment attached to their evidence.",
       language: "Python",
       features: ["Evidence tags", "Markdown export"],
+      usage_example: "field-index notes.json --format markdown",
+      requirements: ["Python 3"],
+      changelog: ["Preview format for annotated notes."],
       repo_url: null,
       demo_media_path: null,
       status: "Prototype",
@@ -132,6 +164,9 @@ export const sampleData: Dossier = {
       purpose: "Compare an image with the copies produced by resizing or exporting it.",
       language: "Python",
       features: ["Thumbnail sheets", "Metadata comparison"],
+      usage_example: "contact-sheet original.png export.png",
+      requirements: ["Python 3"],
+      changelog: ["Preview format for comparing image exports."],
       repo_url: null,
       demo_media_path: null,
       status: "Prototype",
@@ -147,6 +182,10 @@ export const sampleData: Dossier = {
       approach: "Build a contact sheet, compare metadata and keep a record of each transformation.",
       outcome: "A reviewer can follow each comparison back to the original file.",
       impact: "medium",
+      lessons:
+        "Keep the original file separate from working copies and record the settings used for each export.",
+      tool_records: [{ slug: "contact-sheet", name: "Contact Sheet" }],
+      related_posts: [{ slug: "reading-contact-sheets", title: "Reading a contact sheet" }],
       tools: ["Contact Sheet"],
       links: [],
     },

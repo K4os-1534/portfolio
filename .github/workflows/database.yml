@@ -20,5 +20,7 @@ jobs:
       - run: supabase db reset
       - run: pnpm db:check
       - run: pnpm test:db
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test -c playwright.public-db.config.ts
       - if: always()
         run: supabase stop

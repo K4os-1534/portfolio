@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { profile, sampleData, channels } from "../lib/content/sample-data";
+import { profile, sampleData, channels, cpts } from "../lib/content/sample-data";
 
 const stamp = "2026-12-09T00:00:00Z";
 type Value = string | number | boolean | null | string[];
@@ -40,8 +40,15 @@ content("profile", "singleton", { ...profile, tagline: label(profile.tagline) })
 for (const r of sampleData.skills) content("skills", r.name, { ...r, name: label(r.name) });
 for (const r of sampleData.tools) content("tools", r.slug, { ...r, name: label(r.name) });
 for (const r of sampleData.posts) content("posts", r.slug, { ...r, title: label(r.title) });
+content("certifications", cpts.name, { ...cpts, name: label(cpts.name) });
 for (const r of sampleData.certifications)
-  content("certifications", r.name, { ...r, name: label(r.name) });
+  content("certifications", r.name, {
+    ...r,
+    name: label(r.name),
+    event: r.name,
+    event_year: 2026,
+    platform: "Practice event",
+  });
 for (const r of sampleData.ctf_events) content("ctf_events", r.name, { ...r, name: label(r.name) });
 for (const r of sampleData.timeline_events)
   content("timeline_events", r.title, {
@@ -50,9 +57,18 @@ for (const r of sampleData.timeline_events)
     first_seen: r.first_seen + "-01",
     last_seen: r.last_seen + "-01",
   });
-for (const { tools, ...r } of sampleData.campaigns) {
-  content("campaigns", r.slug, { ...r, title: label(r.title) });
-  for (const name of tools) {
+for (const r of sampleData.campaigns) {
+  content("campaigns", r.slug, {
+    slug: r.slug,
+    title: label(r.title),
+    objective: r.objective,
+    approach: r.approach,
+    outcome: r.outcome,
+    impact: r.impact,
+    links: r.links,
+    lessons: r.lessons ?? null,
+  });
+  for (const name of r.tools) {
     const tool = sampleData.tools.find((t) => t.name === name);
     if (!tool) throw new Error("Unknown sample campaign tool: " + name);
     insert("campaign_tools", {

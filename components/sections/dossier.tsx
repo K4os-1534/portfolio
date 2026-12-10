@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { type ReactNode } from "react";
 import { Download, Send, BookOpen, Fingerprint, Award } from "lucide-react";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
@@ -5,6 +6,7 @@ import { Card, CardTitle, CardMeta } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { SectionHeader } from "@/components/ui/section-header";
 import { channels, profile, latestReports, type Dossier } from "@/lib/content/sample-data";
+import type { Portfolio } from "@/lib/supabase/public";
 import { SECTIONS, type SectionId } from "@/lib/site/sections";
 import { Hillside, TeaCup } from "./scenes";
 
@@ -18,8 +20,7 @@ const summaries: Record<SectionId, string> = {
     "K4os is seeking a red team internship or junior role and welcomes collaboration on tools and CTFs.",
   capabilities:
     "Each skill is grouped by the stage of an assessment where it helps. Evidence explains the confidence rating.",
-  toolset:
-    "Two sample tool profiles illustrate how field notes and image evidence can be easier to review.",
+  toolset: "Tools for organizing assessment notes and reviewing image evidence.",
   campaigns: "Case studies follow a question from the first observation through the result.",
   credentials: "Professional training and practice events are recorded separately.",
   intel: "Short reports on the decisions and evidence behind a piece of work.",
@@ -52,11 +53,24 @@ function Records<T>({
   );
 }
 
-function Entry({ meta, title, children }: { meta: string; title: string; children: ReactNode }) {
+function Entry({
+  meta,
+  title,
+  children,
+  sample = true,
+}: {
+  meta: string;
+  title: string;
+  children: ReactNode;
+  sample?: boolean;
+}) {
   return (
     <Card>
       <Card.Header>
-        <CardMeta>SAMPLE · {meta}</CardMeta>
+        <CardMeta>
+          {sample ? "SAMPLE · " : ""}
+          {meta}
+        </CardMeta>
         <CardTitle>{title}</CardTitle>
       </Card.Header>
       <Card.Body className="pb-5">{children}</Card.Body>
@@ -71,8 +85,11 @@ export function CertificateWall({ data }: { data: Dossier }) {
       identify={(c) => c.name}
       empty="No CTF certificates yet."
       render={(c) => (
-        <Entry title={c.name} meta="CTF certificate">
-          <p>{c.issuer} · Certificate image pending.</p>
+        <Entry title={c.name} meta="CTF certificate" sample={c.is_sample}>
+          <p>
+            {c.issuer} ·{" "}
+            {c.image_path ? "Open the wall to view the certificate." : "Certificate image pending."}
+          </p>
           {c.verify_url && <ButtonLink href={c.verify_url}>Verify certificate</ButtonLink>}
         </Entry>
       )}
@@ -90,7 +107,7 @@ export function ReportCards({ data, all = false }: { data: Dossier; all?: boolea
       identify={(p) => p.slug}
       empty="No reports published yet."
       render={(p) => (
-        <Entry meta={p.tags.join(" · ")} title={p.title}>
+        <Entry meta={p.tags.join(" · ")} title={p.title} sample={p.is_sample}>
           <p>{p.excerpt}</p>
           <p className="text-sm text-ink-muted">
             {p.published_at} · {p.reading_time} min read
@@ -104,7 +121,13 @@ export function ReportCards({ data, all = false }: { data: Dossier; all?: boolea
   );
 }
 
-export function DossierSections({ data }: { data: Dossier }) {
+export function DossierSections({ data, portfolio }: { data: Dossier; portfolio?: Portfolio }) {
+  const info = portfolio?.profile ?? profile;
+  const sample = portfolio?.sample ?? true;
+  const links = portfolio?.links ?? [{ label: "GitHub", kind: "github", url: channels.github }];
+  const github = links.find((link) => link.kind === "github")?.url;
+  const credential = data.certifications.find((row) => row.kind === "professional");
+  const verify = credential?.verify_url ?? channels.credential;
   const skills = new Map<string, Dossier["skills"]>();
   for (const skill of data.skills) {
     const group = skills.get(skill.tactic);
@@ -118,7 +141,8 @@ export function DossierSections({ data }: { data: Dossier }) {
         <div className="flex flex-wrap gap-3">
           <a href="/cv" download className={buttonClasses("primary")}>
             <Download aria-hidden="true" size={18} />
-            Download Full Dossier <span className="text-xs">SAMPLE PDF</span>
+            Download Full Dossier{" "}
+            {!process.env.PORTFOLIO_PUBLIC_CV_PATH && <span className="text-xs">SAMPLE PDF</span>}
           </a>
           <ButtonLink
             href="#contact"
@@ -139,7 +163,7 @@ export function DossierSections({ data }: { data: Dossier }) {
               variant="link"
               className="min-h-11"
             >
-              Featured project · SAMPLE
+              Featured project{(featured.is_sample ?? sample) ? " · SAMPLE" : ""}
             </ButtonLink>
           )}
         </div>
@@ -152,7 +176,8 @@ export function DossierSections({ data }: { data: Dossier }) {
             [data.posts.filter((p) => p.status === "published").length, "writeup"],
           ].map(([n, label]) => (
             <Chip key={label}>
-              SAMPLE · {n} {label}
+              {sample ? "SAMPLE · " : ""}
+              {n} {label}
               {n === 1 ? "" : "s"}
             </Chip>
           ))}
@@ -173,14 +198,27 @@ export function DossierSections({ data }: { data: Dossier }) {
           aria-hidden="true"
           className="grid size-20 place-items-center rounded-lg border border-line-strong bg-sage-subtle text-sage-ink"
         >
-          <Fingerprint size={42} strokeWidth={1.5} />
+          {info.avatar_path ? (
+            <Image
+              src={"/media/" + info.avatar_path.split("/").map(encodeURIComponent).join("/")}
+              alt=""
+              width={80}
+              height={80}
+              className="size-20 rounded-lg object-cover"
+              unoptimized
+            />
+          ) : (
+            <Fingerprint size={42} strokeWidth={1.5} />
+          )}
         </div>
         <div>
           <p className="font-serif text-xl">K4os</p>
-          <p>Origin · {profile.origin}</p>
-          <ButtonLink href={channels.github} size="sm" variant="link" className="min-h-11">
-            GitHub · K4os-1534
-          </ButtonLink>
+          <p>Origin · {info.origin || "Pending"}</p>
+          {github && (
+            <ButtonLink href={github} size="sm" variant="link" className="min-h-11">
+              GitHub · K4os-1534
+            </ButtonLink>
+          )}
         </div>
         <p className="basis-full text-sm text-ink-muted">
           HTB, THM and LinkedIn handles await publication.
@@ -189,7 +227,7 @@ export function DossierSections({ data }: { data: Dossier }) {
     ),
     motivation: (
       <Entry meta="Collaboration note" title="A place on the team">
-        <p>{profile.motivation}</p>
+        <p>{info.motivation}</p>
         <p>Collaborate on a practice event, review a writeup or help refine an evidence tool.</p>
       </Entry>
     ),
@@ -201,7 +239,9 @@ export function DossierSections({ data }: { data: Dossier }) {
         render={([tactic, rows]) => (
           <Card>
             <Card.Header>
-              <CardMeta>SAMPLE · Tactic</CardMeta>
+              <CardMeta>
+                {rows.some((row) => row.is_sample ?? true) ? "SAMPLE · " : ""}Tactic
+              </CardMeta>
               <CardTitle>{tactic}</CardTitle>
             </Card.Header>
             <Card.Body className="pb-5">
@@ -230,21 +270,26 @@ export function DossierSections({ data }: { data: Dossier }) {
       />
     ),
     toolset: (
-      <Records
-        rows={data.tools}
-        identify={(t) => t.slug}
-        empty="No tools published yet."
-        render={(t) => (
-          <Entry meta={t.language + " · " + t.status} title={t.name}>
-            <p>{t.purpose}</p>
-            <p className="text-sm text-ink-muted">{t.features.join(" · ")}</p>
-            <ButtonLink variant="secondary" size="sm" href={`/tools/${t.slug}`}>
-              Inspect {t.name}
-            </ButtonLink>
-            {t.repo_url && <ButtonLink href={t.repo_url}>Repository</ButtonLink>}
-          </Entry>
-        )}
-      />
+      <>
+        <Records
+          rows={data.tools}
+          identify={(t) => t.slug}
+          empty="No tools published yet."
+          render={(t) => (
+            <Entry meta={t.language + " · " + t.status} title={t.name} sample={t.is_sample}>
+              <p>{t.purpose}</p>
+              <p className="text-sm text-ink-muted">{t.features.join(" · ")}</p>
+              <ButtonLink variant="secondary" size="sm" href={`/tools/${t.slug}`}>
+                Inspect {t.name}
+              </ButtonLink>
+              {t.repo_url && <ButtonLink href={t.repo_url}>Repository</ButtonLink>}
+            </Entry>
+          )}
+        />
+        <ButtonLink variant="link" href="/tools">
+          All tools
+        </ButtonLink>
+      </>
     ),
     campaigns: (
       <Records
@@ -252,7 +297,7 @@ export function DossierSections({ data }: { data: Dossier }) {
         identify={(c) => c.slug}
         empty="No campaigns published yet."
         render={(c) => (
-          <Entry meta={"Impact · " + c.impact} title={c.title}>
+          <Entry meta={"Impact · " + c.impact} title={c.title} sample={c.is_sample}>
             <p>{c.objective}</p>
             <p>
               <strong>Approach</strong> · {c.approach}
@@ -272,21 +317,24 @@ export function DossierSections({ data }: { data: Dossier }) {
       <>
         <Card>
           <Card.Header>
-            <CardMeta>Hack The Box · Professional</CardMeta>
-            <CardTitle>Certified Penetration Testing Specialist</CardTitle>
+            <CardMeta>
+              {credential?.is_sample ? "SAMPLE · " : ""}
+              {credential?.issuer ?? "Hack The Box"} · Professional
+            </CardMeta>
+            <CardTitle>{credential?.name ?? "Certified Penetration Testing Specialist"}</CardTitle>
           </Card.Header>
           <Card.Body>
             <Award aria-hidden="true" className="text-sage-ink" />
             <p>HTB CPTS · Practical penetration testing and reporting.</p>
-            {!channels.credential && (
+            {!verify && (
               <p className="text-sm text-ink-muted">
                 Individual verification link pending. HTB’s verifier requires a certificate ID.
               </p>
             )}
           </Card.Body>
           <Card.Footer>
-            <ButtonLink href={channels.credential ?? channels.verifier} variant="secondary">
-              {channels.credential ? "Verify CPTS" : "Open HTB verifier"}
+            <ButtonLink href={verify ?? channels.verifier} variant="secondary">
+              {verify ? "Verify CPTS" : "Open HTB verifier"}
             </ButtonLink>
           </Card.Footer>
         </Card>
@@ -310,7 +358,7 @@ export function DossierSections({ data }: { data: Dossier }) {
         identify={(t) => String(t.sort_order)}
         empty="No timeline entries yet."
         render={(t) => (
-          <Entry meta={`Semester ${t.semester}`} title={t.title}>
+          <Entry meta={`Semester ${t.semester}`} title={t.title} sample={t.is_sample}>
             <p>{t.description}</p>
             <p className="text-sm text-ink-muted">
               First seen {t.first_seen} · Last seen {t.last_seen}
@@ -331,13 +379,17 @@ export function DossierSections({ data }: { data: Dossier }) {
     contact: (
       <>
         <div className="flex flex-wrap gap-3">
-          <ButtonLink href={channels.github}>GitHub profile</ButtonLink>
+          {links.map((link) => (
+            <ButtonLink key={link.url} href={link.url}>
+              {link.kind === "github" ? "GitHub profile" : link.label}
+            </ButtonLink>
+          ))}
           <ButtonLink variant="secondary" href={channels.blog}>
             Read the public blog
           </ButtonLink>
-          <ButtonLink variant="secondary" href={channels.feed}>
+          <a className={buttonClasses("secondary")} href="/feed.xml">
             Subscribe by RSS
-          </ButtonLink>
+          </a>
         </div>
         <p className="text-sm text-ink-muted">
           Email, LinkedIn, HTB, THM and Discord contact details await publication.
@@ -363,9 +415,16 @@ export function DossierSections({ data }: { data: Dossier }) {
               >
                 K4os: Red Team Operator
               </h1>
-              <p className="max-w-[60ch] text-lg">{summaries.summary}</p>
+              <p className="max-w-[60ch] text-lg">{info.summary}</p>
               <p className="mono-label text-ink-muted">
-                Active · High confidence · Updated {profile.last_updated}
+                Active
+                {info.last_updated ? (
+                  <>
+                    {" "}
+                    · High confidence · Updated{" "}
+                    <time dateTime={info.last_updated}>{info.last_updated}</time>
+                  </>
+                ) : null}
               </p>
             </header>
           ) : (

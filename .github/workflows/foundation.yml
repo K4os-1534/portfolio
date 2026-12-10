@@ -27,6 +27,8 @@ jobs:
           docker run --rm -v "$PWD:/src:ro" zricethezav/gitleaks:v8.24.3 git /src --redact
           docker run --rm -v "$PWD/.next/static:/assets:ro" zricethezav/gitleaks:v8.24.3 dir /assets --redact
       - uses: treosh/lighthouse-ci-action@v12
+        env:
+          PORTFOLIO_SAMPLE_DATA: "1"
         with:
           configPath: .github/lighthouserc.json
           uploadArtifacts: true

@@ -109,6 +109,7 @@ export type Database = {
           impact: Database["public"]["Enums"]["impact_level"];
           is_public: boolean;
           is_sample: boolean;
+          lessons: string | null;
           links: string[];
           objective: string;
           outcome: string;
@@ -123,6 +124,7 @@ export type Database = {
           impact: Database["public"]["Enums"]["impact_level"];
           is_public?: boolean;
           is_sample?: boolean;
+          lessons?: string | null;
           links?: string[];
           objective: string;
           outcome: string;
@@ -136,6 +138,7 @@ export type Database = {
           impact?: Database["public"]["Enums"]["impact_level"];
           is_public?: boolean;
           is_sample?: boolean;
+          lessons?: string | null;
           links?: string[];
           objective?: string;
           outcome?: string;
@@ -147,7 +150,10 @@ export type Database = {
       };
       certifications: {
         Row: {
+          event: string | null;
+          event_year: number | null;
           id: string;
+          image_alt: string | null;
           image_path: string | null;
           is_public: boolean;
           is_sample: boolean;
@@ -155,13 +161,18 @@ export type Database = {
           issuer: string;
           kind: Database["public"]["Enums"]["certificate_kind"];
           name: string;
+          platform: string | null;
+          rank: number | null;
           sort_order: number;
           updated_at: string;
           verify_url: string | null;
         };
         ComputedFields: never;
         Insert: {
+          event?: string | null;
+          event_year?: number | null;
           id?: string;
+          image_alt?: string | null;
           image_path?: string | null;
           is_public?: boolean;
           is_sample?: boolean;
@@ -169,12 +180,17 @@ export type Database = {
           issuer: string;
           kind: Database["public"]["Enums"]["certificate_kind"];
           name: string;
+          platform?: string | null;
+          rank?: number | null;
           sort_order?: number;
           updated_at?: string;
           verify_url?: string | null;
         };
         Update: {
+          event?: string | null;
+          event_year?: number | null;
           id?: string;
+          image_alt?: string | null;
           image_path?: string | null;
           is_public?: boolean;
           is_sample?: boolean;
@@ -182,6 +198,8 @@ export type Database = {
           issuer?: string;
           kind?: Database["public"]["Enums"]["certificate_kind"];
           name?: string;
+          platform?: string | null;
+          rank?: number | null;
           sort_order?: number;
           updated_at?: string;
           verify_url?: string | null;
@@ -444,6 +462,7 @@ export type Database = {
       };
       tools: {
         Row: {
+          changelog: string[];
           demo_media_path: string | null;
           features: string[];
           id: string;
@@ -454,12 +473,15 @@ export type Database = {
           name: string;
           purpose: string;
           repo_url: string | null;
+          requirements: string[];
           slug: string;
           status: string;
           updated_at: string;
+          usage_example: string | null;
         };
         ComputedFields: never;
         Insert: {
+          changelog?: string[];
           demo_media_path?: string | null;
           features?: string[];
           id?: string;
@@ -470,11 +492,14 @@ export type Database = {
           name: string;
           purpose: string;
           repo_url?: string | null;
+          requirements?: string[];
           slug: string;
           status: string;
           updated_at?: string;
+          usage_example?: string | null;
         };
         Update: {
+          changelog?: string[];
           demo_media_path?: string | null;
           features?: string[];
           id?: string;
@@ -485,9 +510,11 @@ export type Database = {
           name?: string;
           purpose?: string;
           repo_url?: string | null;
+          requirements?: string[];
           slug?: string;
           status?: string;
           updated_at?: string;
+          usage_example?: string | null;
         };
         Relationships: [];
       };

@@ -9,7 +9,7 @@ Run `pnpm check` for types, lint, formatting and unit tests. Install browser dep
 the app over local HTTPS. The [foundation report](docs/reports/phase-01-foundation.md) records
 the WebKit setup used on this workstation.
 
-The static homepage reads its sample rows from `lib/content/sample-data.ts`. Keep the published
+The sample preview and development seed read their rows from `lib/content/sample-data.ts`. Keep the published
 portfolio alias-only. Supply a public credential verification URL and approved contact handles
 before enabling their individual links. The PDF in `app/cv/` is a labeled sample.
 
@@ -40,3 +40,31 @@ After editing migrations, run `pnpm db:types` against the migrated schema. Keep 
 in migrations whose names end in `_access.sql`, and regenerate the review copy with
 `pnpm db:export-policies`. Run `pnpm db:seed` after editing the shared sample fixtures.
 The [Phase 3 verification report](docs/reports/phase-03-database.md) describes permissions and evidence.
+
+## Public content and cache
+
+The public site reads Supabase using `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. For a standalone preview, set
+`PORTFOLIO_SAMPLE_DATA=1` to use the explicitly labeled fixtures. A Supabase failure
+in live mode displays the error boundary.
+
+Set `NEXT_PUBLIC_SITE_URL` to the deployed HTTPS origin so the sitemap and the
+RFC 9116 Canonical and Policy fields match the published URLs. External deployments
+should configure the security contact before launch.
+
+Next caches the anonymous result for 60 seconds before starting background refresh.
+After publishing or removing records, call the server-only revalidation endpoint
+with an empty POST and an Authorization bearer value matching
+`PORTFOLIO_REVALIDATE_SECRET`. Use a randomly generated secret and keep it in server
+configuration. An accepted request returns HTTP 204 and expires the public data tag.
+
+The public CV defaults to the bundled sample. To publish a reviewed, metadata-stripped
+version, upload it to the private `portfolio-cv` bucket and configure
+`PORTFOLIO_PUBLIC_CV_PATH` and `PORTFOLIO_PUBLIC_CV_SHA256` for that exact object.
+Set `SUPABASE_SECRET_KEY` in server configuration. The route verifies the digest before
+serving any bytes. Publish certificate and demo media through the `portfolio-public`
+bucket. Certificate image paths require descriptive alternate text.
+
+Run `pnpm exec playwright test -c playwright.public-db.config.ts` against the dedicated,
+seeded local Supabase stack to verify the public pages and endpoints. The suite
+creates and removes temporary sample rows and media.

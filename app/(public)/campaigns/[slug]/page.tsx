@@ -1,20 +1,74 @@
+import { routeSlug } from "@/lib/site/request";
 import { notFound } from "next/navigation";
-import { sampleData } from "@/lib/content/sample-data";
+import { getPortfolio } from "@/lib/supabase/public";
 import { RecordPage } from "@/components/sections/record-page";
-export const metadata = { title: "Case study", robots: { index: false } };
-export default async function Page({ params }: PageProps<"/campaigns/[slug]">) {
+async function lookup(slug: string) {
+  if (!routeSlug.safeParse(slug).success) return;
+  const { data } = await getPortfolio();
+  return data.campaigns.find((row) => row.slug === slug);
+}
+
+export async function generateMetadata({ params }: PageProps<"/campaigns/[slug]">) {
   const { slug } = await params;
-  const row = sampleData.campaigns.find((r) => r.slug === slug);
+  const row = await lookup(slug);
+  if (!row) return { title: "Case study", robots: { index: false } };
+  return {
+    title: row.title,
+    robots: { index: row.is_sample === false },
+    alternates: { canonical: `/campaigns/${slug}` },
+  };
+}
+export default async function Page({ params }: PageProps<"/campaigns/[slug]">) {
+  const row = await lookup((await params).slug);
   if (!row) notFound();
   return (
-    <RecordPage label="SAMPLE · Case study" title={row.title} back="campaigns">
+    <RecordPage
+      label={row.is_sample === false ? "Case study" : "SAMPLE · Case study"}
+      title={row.title}
+      back="campaigns"
+    >
       <h2 className="font-serif text-xl">Objective</h2>
       <p>{row.objective}</p>
       <h2 className="font-serif text-xl">Approach</h2>
       <p>{row.approach}</p>
       <h2 className="font-serif text-xl">Outcome</h2>
       <p>{row.outcome}</p>
-      <p>Tools · {row.tools.join(", ")}</p>
+      <h2 className="font-serif text-xl">Tools</h2>
+      {row.tool_records?.length ? (
+        <ul>
+          {row.tool_records.map((tool) => (
+            <li key={tool.slug}>
+              <a
+                className="inline-flex tab-target items-center text-sage-ink underline"
+                href={`/tools/${tool.slug}`}
+              >
+                {tool.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{row.tools.join(", ") || "No tools are listed."}</p>
+      )}
+      <h2 className="font-serif text-xl">Lessons</h2>
+      <p>{row.lessons ?? "No lessons have been published for this operation."}</p>
+      <h2 className="font-serif text-xl">Related writeups</h2>
+      {row.related_posts?.length ? (
+        <ul>
+          {row.related_posts.map((post) => (
+            <li key={post.slug}>
+              <a
+                className="inline-flex tab-target items-center text-sage-ink underline"
+                href={`/blog/${post.slug}`}
+              >
+                {post.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No related writeups have been published.</p>
+      )}
       <p>Impact · {row.impact}</p>
     </RecordPage>
   );

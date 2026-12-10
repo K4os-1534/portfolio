@@ -1,11 +1,12 @@
 import { ReportCards } from "@/components/sections/dossier";
-import { sampleData } from "@/lib/content/sample-data";
+import { getPortfolio } from "@/lib/supabase/public";
 import { RecordPage } from "@/components/sections/record-page";
 export const metadata = { title: "Intel reports", robots: { index: false } };
-export default function Page() {
+export default async function Page() {
+  const { data } = await getPortfolio();
   return (
     <RecordPage label="Dossier archive" title="Intel reports" back="intel">
-      <ReportCards data={sampleData} all />
+      <ReportCards data={data} all />
     </RecordPage>
   );
 }

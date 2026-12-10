@@ -6,6 +6,7 @@ begin
   raise exception 'Accepted invalid input: %',stmt;
 exception when check_violation or invalid_text_representation or foreign_key_violation or unique_violation then null;
 end $$;
+select pg_temp.reject('update public.certifications set image_path=''missing-alt.png'', image_alt=null');
 select pg_temp.reject('update public.skills set confidence=-1');
 select pg_temp.reject('update public.skills set confidence=6');
 select pg_temp.reject('update public.campaigns set impact=''unknown''');

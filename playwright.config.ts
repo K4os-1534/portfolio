@@ -38,6 +38,7 @@ export default defineConfig({
   webServer: {
     command: "next build && tsx tests/support/serve-https.ts",
     url: baseURL,
+    env: { PORTFOLIO_SAMPLE_DATA: process.env.PORTFOLIO_SAMPLE_DATA ?? "1" },
     ignoreHTTPSErrors: true,
     reuseExistingServer: !isCI,
     timeout: 300_000,

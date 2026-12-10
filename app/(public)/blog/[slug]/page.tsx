@@ -1,13 +1,20 @@
+import { routeSlug } from "@/lib/site/request";
 import { notFound } from "next/navigation";
-import { sampleData } from "@/lib/content/sample-data";
+import { getPortfolio } from "@/lib/supabase/public";
 import { RecordPage } from "@/components/sections/record-page";
 export const metadata = { title: "Intel report", robots: { index: false } };
 export default async function Page({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
-  const row = sampleData.posts.find((r) => r.slug === slug && r.status === "published");
+  if (!routeSlug.safeParse(slug).success) notFound();
+  const { data } = await getPortfolio();
+  const row = data.posts.find((r) => r.slug === slug && r.status === "published");
   if (!row) notFound();
   return (
-    <RecordPage label="SAMPLE · Intel report" title={row.title} back="intel">
+    <RecordPage
+      label={row.is_sample === false ? "Intel report" : "SAMPLE · Intel report"}
+      title={row.title}
+      back="intel"
+    >
       <p>{row.excerpt}</p>
       <p>{row.content_md}</p>
       <p>

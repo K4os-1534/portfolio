@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 
 import { ScrollSpy } from "@/components/layout/scroll-spy";
 import { SleepingCat } from "@/components/sections/scenes";
-import { channels, profile } from "@/lib/content/sample-data";
+import { getPortfolio } from "@/lib/supabase/public";
+import { Suspense } from "react";
 import { FOOTER } from "@/lib/site/sections";
 import { Brand } from "@/components/layout/brand";
 import { MobileMenu } from "@/components/layout/mobile-menu";
@@ -52,14 +53,14 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
                 <p className="mono-label text-clay-ink">{FOOTER.label}</p>
                 <p className="mt-3 font-serif text-xl text-ink">{FOOTER.title}</p>
                 <SleepingCat />
-                <p className="text-sm text-ink-muted">
-                  Updated <time>{profile.last_updated}</time>
-                </p>
+                <Suspense>
+                  <FooterUpdated />
+                </Suspense>
                 <div className="flex flex-wrap gap-x-4">
                   {[
                     ["Security", "/security"],
                     ["security.txt", "/.well-known/security.txt"],
-                    ["RSS", channels.feed],
+                    ["RSS", "/feed.xml"],
                   ].map(([label, href]) => (
                     <a
                       className="inline-flex tab-target items-center text-sage-ink underline"
@@ -83,4 +84,13 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
       </div>
     </ScrollSpy>
   );
+}
+
+async function FooterUpdated() {
+  const { profile } = await getPortfolio().catch(() => ({ profile: null }));
+  return profile?.last_updated ? (
+    <p className="text-sm text-ink-muted">
+      Updated <time dateTime={profile.last_updated}>{profile.last_updated}</time>
+    </p>
+  ) : null;
 }

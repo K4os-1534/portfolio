@@ -15,6 +15,20 @@ const nextConfig: NextConfig = {
 
   reactStrictMode: true,
 
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/:area",
+          has: [{ type: "header", key: "x-portfolio-admin-route", value: "1" }],
+          destination: "/admin",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+
   turbopack: {
     rules: {
       "*.css": {

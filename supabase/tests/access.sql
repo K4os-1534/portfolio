@@ -3,6 +3,7 @@
 begin;
 set local search_path = public,pg_catalog;
 insert into auth.users(id) values ('dec00000-0000-0000-0000-000000000001');
+insert into auth.sessions(id,user_id) values ('dec00000-0000-0000-0000-000000000003','dec00000-0000-0000-0000-000000000001');
 delete from private.admin_allowlist;
 insert into private.admin_allowlist values ('dec00000-0000-0000-0000-000000000001');
 
@@ -27,7 +28,7 @@ declare
   content_tables text[] := array['profile','skills','certifications','ctf_events','tools','campaigns','posts','timeline_events','links','campaign_tools','campaign_posts'];
 begin
   -- Fail closed if a new application table is added without a role test.
-  if (select count(*) from pg_tables where schemaname in ('public','private')) <> cardinality(content_tables)+3 then
+  if (select count(*) from pg_tables where schemaname in ('public','private')) <> cardinality(content_tables)+4 then
     raise exception 'Review table coverage'; end if;
   if exists(select from pg_tables where schemaname in ('public','private') and not rowsecurity)
     then raise exception 'RLS disabled'; end if;
@@ -37,7 +38,7 @@ begin
                 when persona='user' then 'dec00000-0000-0000-0000-000000000002' end;
     -- Even an ordinary user who completed MFA is not an administrator.
     aal := case when persona in ('admin-aal2','user') then 'aal2' else 'aal1' end;
-    perform set_config('request.jwt.claims',jsonb_strip_nulls(jsonb_build_object('sub',uid,'aal',aal,'role',db_role))::text,true);
+    perform set_config('request.jwt.claims',jsonb_strip_nulls(jsonb_build_object('sub',uid,'aal',aal,'role',db_role,'session_id','dec00000-0000-0000-0000-000000000003'))::text,true);
     can_edit := persona in ('admin-aal2','service_role');
     foreach t in array content_tables loop
       select case t when 'campaign_tools' then 'campaign_id,tool_id' when 'campaign_posts' then 'campaign_id,post_id' else 'id' end into source;
@@ -61,6 +62,19 @@ begin
       exception when sqlstate 'P0901' then null;
       end;
     end loop;
+
+    execute format('set local role %I',db_role);
+    begin
+      perform pg_temp.rows_are(
+        'insert into public.cv_versions(label,object_path,sha256) values (''SAMPLE CV'',''sample.pdf'',repeat(''a'',64))',
+        can_edit::int,true);
+      perform pg_temp.rows_are('select 1 from public.cv_versions',can_edit::int,true);
+      perform pg_temp.rows_are('update public.cv_versions set label=label',can_edit::int,true);
+      perform pg_temp.rows_are('delete from public.cv_versions',can_edit::int,true);
+      raise sqlstate 'P0901' using message='rollback CV check';
+    exception when sqlstate 'P0901' then null;
+    end;
+    reset role;
 
     -- Operational tables are writable only through their privileged functions or provisioning SQL.
     execute format('set local role %I',db_role);

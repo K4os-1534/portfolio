@@ -22,5 +22,10 @@ jobs:
       - run: pnpm test:db
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test -c playwright.public-db.config.ts
+      - run: pnpm exec playwright test -c playwright.admin.config.ts
+        env:
+          PHASE5_BACKUP_PROOF: ${{ runner.temp }}/portfolio-admin-proof.zip
+      - run: supabase db reset --no-seed
+      - run: node --import tsx tests/support/verify-backup-restore.ts "${{ runner.temp }}/portfolio-admin-proof.zip"
       - if: always()
         run: supabase stop

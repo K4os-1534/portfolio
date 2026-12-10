@@ -274,6 +274,23 @@ digest must match the owner-approved version. The bundled sample PDF remains the
 while the owner’s reviewed PDF is pending. The certificate migration allows existing image rows to
 survive the rollout. New and updated image records require descriptive alternate text.
 
+### D-035 — Verify active Auth sessions at the admin boundaries · `decided`
+
+Admin pages and mutations verify the allowlist in Supabase. Content and Storage writes require
+AAL2 and an active Auth session row. The server encrypts the session cookie and limits it to
+the access-token expiry or one hour. Supabase global sign-out removes the Auth session rows.
+Mutations require the configured same origin. Login attempts use keyed identifier and global
+limits without storing the submitted email or client address. Proxy verifies the configured
+entry path before authorizing an internal rewrite. This preserves the public 404 for missing files.
+
+### D-036 — Publish approved CV versions and export portable content · `decided`
+
+PDF uploads are rebuilt from their pages with document metadata and annotations removed.
+The public route serves the explicitly selected private version after a SHA-256 check.
+Portfolio backups package row data and Storage files in a ZIP. The in-memory export accepts up
+to 1,000 files and 64 MiB of Storage data. A service-only restore writes to empty content tables
+in one transaction. Auth configuration and audit history are retained separately.
+
 ## Blog and rendering
 
 ### D-022 — `react-markdown`, never MDX, never `rehype-raw` · `planned`

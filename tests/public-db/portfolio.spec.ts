@@ -230,7 +230,8 @@ test("route handlers validate requests and publish only expected output", async 
   }
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /design");
-  expect(robots).toContain("Disallow: /editor-area");
+  expect(robots).not.toContain("editor-area");
+  expect(robots).toContain("Disallow: /admin");
   expect(robots).toContain("Sitemap: https://127.0.0.1:3100/sitemap.xml");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("/credentials");

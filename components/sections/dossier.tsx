@@ -121,7 +121,15 @@ export function ReportCards({ data, all = false }: { data: Dossier; all?: boolea
   );
 }
 
-export function DossierSections({ data, portfolio }: { data: Dossier; portfolio?: Portfolio }) {
+export function DossierSections({
+  data,
+  portfolio,
+  sampleCv = true,
+}: {
+  data: Dossier;
+  portfolio?: Portfolio;
+  sampleCv?: boolean;
+}) {
   const info = portfolio?.profile ?? profile;
   const sample = portfolio?.sample ?? true;
   const links = portfolio?.links ?? [{ label: "GitHub", kind: "github", url: channels.github }];
@@ -141,8 +149,7 @@ export function DossierSections({ data, portfolio }: { data: Dossier; portfolio?
         <div className="flex flex-wrap gap-3">
           <a href="/cv" download className={buttonClasses("primary")}>
             <Download aria-hidden="true" size={18} />
-            Download Full Dossier{" "}
-            {!process.env.PORTFOLIO_PUBLIC_CV_PATH && <span className="text-xs">SAMPLE PDF</span>}
+            Download Full Dossier {sampleCv && <span className="text-xs">SAMPLE PDF</span>}
           </a>
           <ButtonLink
             href="#contact"

@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { adminArea, adminLink, adminScreens } from "@/lib/admin/config";
+import { adminSession, SESSION_COOKIE } from "@/lib/admin/session";
+import { getSiteUrl } from "@/lib/site/config";
 import { sampleData } from "@/lib/content/sample-data";
 import { routeSlug } from "@/lib/site/request";
 import { createPortfolioClient } from "@/lib/supabase/client";
@@ -45,11 +48,42 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   // Forwarded to the renderer only. Never set it on the response: that would
   // expose the nonce to scripts reading response headers.
   requestHeaders.set("x-nonce", nonce);
+  requestHeaders.delete("x-portfolio-admin-route");
 
-  const status = await checkDetail(request.nextUrl.pathname);
-  const response = status
-    ? statusResponse(status, nonce)
-    : NextResponse.next({ request: { headers: requestHeaders } });
+  const pathname = request.nextUrl.pathname;
+  const area = adminArea();
+  let response: NextResponse;
+  if (pathname === "/admin") {
+    response = statusResponse(404, nonce);
+  } else if (area && pathname === "/" + area) {
+    const screen = request.nextUrl.searchParams.get("screen");
+    const session = await adminSession(request.cookies.get(SESSION_COOKIE)?.value ?? "").catch(
+      () => null,
+    );
+    const target =
+      !session && screen !== "login"
+        ? "login"
+        : session && !session.elevated && screen !== "mfa"
+          ? "mfa"
+          : session?.elevated && (screen === "login" || screen === "mfa")
+            ? "dashboard"
+            : null;
+    if (target) {
+      response = NextResponse.redirect(new URL(adminLink(area, target), getSiteUrl()));
+    } else if (screen && !adminScreens.some((value) => value === screen)) {
+      response = statusResponse(404, nonce);
+    } else {
+      requestHeaders.set("x-portfolio-admin-route", "1");
+      response = NextResponse.next({ request: { headers: requestHeaders } });
+    }
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("X-Robots-Tag", "noindex");
+  } else {
+    const status = await checkDetail(pathname);
+    response = status
+      ? statusResponse(status, nonce)
+      : NextResponse.next({ request: { headers: requestHeaders } });
+  }
   response.headers.set(
     "Content-Security-Policy",
     buildCsp({ nonce, development: process.env.NODE_ENV === "development" }),
@@ -62,9 +96,10 @@ export const config = {
   matcher: [
     /*
      * Every request except Next's build output and any path that ends in a
-     * file extension (`/robots.txt`, `/feed.xml`, images, fonts). Those are
-     * not documents and need no policy.
+     * file extension (`/robots.txt`, `/feed.xml`, images, fonts) and the admin
+     * API. Admin handlers validate their own sessions and stream bounded uploads.
+     * Those paths are not documents and need no policy.
      */
-    "/((?!_next/static|_next/image|[^/]+\\.[^/]+$).*)",
+    "/((?!_next/static|_next/image|api/admin/|[^/]+\\.[^/]+$).*)",
   ],
 };

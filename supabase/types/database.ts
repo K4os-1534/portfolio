@@ -257,6 +257,34 @@ export type Database = {
           },
         ];
       };
+      cv_versions: {
+        Row: {
+          active: boolean;
+          id: string;
+          label: string;
+          object_path: string;
+          sha256: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          id?: string;
+          label: string;
+          object_path: string;
+          sha256: string;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          id?: string;
+          label?: string;
+          object_path?: string;
+          sha256?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       links: {
         Row: {
           email_fragments: string[] | null;
@@ -528,6 +556,14 @@ export type Database = {
         Returns: boolean;
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_admin_identity: { Args: Record<PropertyKey, never>; Returns: boolean };
+      publish_cv: { Args: { version: string }; Returns: undefined };
+      reorder_certificates: { Args: { ordered: string[] }; Returns: undefined };
+      replace_campaign_links: {
+        Args: { campaign: string; posts: string[]; tools: string[] };
+        Returns: undefined;
+      };
+      restore_portfolio: { Args: { content: Json }; Returns: undefined };
     };
     Enums: {
       certificate_kind: "professional" | "ctf";

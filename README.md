@@ -68,3 +68,34 @@ bucket. Certificate image paths require descriptive alternate text.
 Run `pnpm exec playwright test -c playwright.public-db.config.ts` against the dedicated,
 seeded local Supabase stack to verify the public pages and endpoints. The suite
 creates and removes temporary sample rows and media.
+
+## Administration
+
+Set `ADMIN_PATH` to a unique lowercase path segment and `ADMIN_SESSION_KEY` to a
+random 32-byte hex value. Set `SUPABASE_SECRET_KEY` on the server and
+`NEXT_PUBLIC_SITE_URL` to the exact HTTPS origin used to access the deployed site.
+The admin entry uses the configured path and stays out of public navigation,
+robots.txt and the sitemap.
+
+Create the owner account in Supabase Auth with signups disabled. Provision the one
+allowed user from an elevated database console with
+`insert into private.admin_allowlist(user_id) values ('OWNER_AUTH_UUID');`.
+Sign in and add the displayed setup key to a time-based authenticator. The browser
+needs a new sign-in when its one-hour session expires. Signing out everywhere
+revokes each Auth session immediately for this site's admin policies.
+
+An image uploaded for a draft remains in the private bucket. Explicitly select
+public media and upload the approved image before publishing a record that uses it.
+CV uploads are staged privately and stripped of document metadata. Review them and
+select a version to publish. The selected database version takes precedence over the
+Phase 4 environment-based CV pointer.
+
+Run `pnpm exec playwright test -c playwright.admin.config.ts` against the dedicated
+seeded local Supabase project. The suite provisions temporary accounts, so the
+local allowlist slot needs to be empty. Use the Backup screen to export
+content and Storage files. The export accepts up to 1,000 files and 64 MiB of
+Storage data. To restore, use a target with the same migrations and
+empty content tables and Storage buckets. Run `node --import tsx scripts/restore-backup.ts <archive.zip>`
+with the target's Supabase URL and server key in the environment. Restore uploads
+files and inserts the content rows in a database transaction. The owner account,
+Auth settings and audit history need their own provisioning and retention.

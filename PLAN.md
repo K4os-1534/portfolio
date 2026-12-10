@@ -294,20 +294,20 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 
 **Checklist**
 
-- [ ] Unauthenticated → redirected to login on every admin route (enumerated by test)
-- [ ] Non-admin authenticated user → refused
-- [ ] Admin with `aal1` → forced into the MFA flow; cannot mutate via UI, direct server-action call or direct PostgREST call
-- [ ] TOTP enroll → challenge → verify works; wrong code rejected; replay rejected
-- [ ] Login rate limit and lockout: threshold, window, reset; generic error messages (no user enumeration)
-- [ ] CSRF: cross-origin mutation attempts rejected; missing/wrong `Origin` rejected
-- [ ] Session expiry enforced; "logout everywhere" invalidates other sessions
-- [ ] Upload abuse: wrong MIME, spoofed magic bytes, oversized, SVG with script, path traversal, EXIF present → all rejected or stripped (tested)
-- [ ] Every form: invalid input → inline error; loading; success; destructive action behind confirmation
-- [ ] Audit log has an entry for every mutation type with before/after
-- [ ] Backup export restores equivalent data (round-trip test)
-- [ ] e2e CRUD flows for every entity; full keyboard + screen-reader notes
+- [x] Unauthenticated → redirected to login on every admin route (enumerated by test)
+- [x] Non-admin authenticated user → refused
+- [x] Admin with `aal1` → forced into the MFA flow; cannot mutate via UI, direct server-action call or direct PostgREST call
+- [x] TOTP enroll → challenge → verify works; wrong code rejected; replay rejected
+- [x] Login rate limit and lockout: threshold, window, reset; generic error messages (no user enumeration)
+- [x] CSRF: cross-origin mutation attempts rejected; missing/wrong `Origin` rejected
+- [x] Session expiry enforced; "logout everywhere" invalidates other sessions
+- [x] Upload abuse: wrong MIME, spoofed magic bytes, oversized, SVG with script, path traversal, EXIF present → all rejected or stripped (tested)
+- [x] Every form: invalid input → inline error; loading; success; destructive action behind confirmation
+- [x] Audit log has an entry for every mutation type with before/after
+- [x] Backup export restores equivalent data (round-trip test)
+- [x] e2e CRUD flows for every entity; full keyboard + screen-reader notes
 
-**Report:** `docs/reports/phase-05-auth-admin.md`
+**Report:** [Local auth and admin verification](docs/reports/phase-05-auth-admin.md)
 
 ---
 
@@ -423,3 +423,4 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 | 2026-12-10 | 2 — Static homepage                 | complete    | [Static sample verification](docs/reports/phase-02-static-homepage.md) |
 | 2026-12-10 | 3 — Database, RLS, seed             | complete    | [Local database verification](docs/reports/phase-03-database.md)       |
 | 2026-12-10 | 4 — Public data and secondary pages | complete    | [Public site verification](docs/reports/phase-04-public-pages.md)      |
+| 2026-12-10 | 5 — Auth and admin                  | complete    | [Local admin verification](docs/reports/phase-05-auth-admin.md)        |

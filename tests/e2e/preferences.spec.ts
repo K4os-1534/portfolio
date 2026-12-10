@@ -111,20 +111,29 @@ test.describe("theme", () => {
     const context = await browser.newContext({ colorScheme: "light" });
     await context.addInitScript((key) => window.localStorage.setItem(key, "dark"), THEME_KEY);
     await recordBackground(context);
-    await context.addInitScript(() => {
-      document.addEventListener("DOMContentLoaded", () => {
-        document.documentElement.setAttribute("data-theme", "light");
-        requestAnimationFrame(() => {
-          document.documentElement.setAttribute("data-theme", "dark");
-        });
-      });
-    });
     const page = await context.newPage();
     await page.goto("/");
+    await expect(page.locator("[data-motion-visible]")).toHaveAttribute(
+      "data-motion-visible",
+      "true",
+    );
+
+    // Inject one frame after hydration so startup effects cannot overwrite the control.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            document.documentElement.setAttribute("data-theme", "light");
+            requestAnimationFrame(() => {
+              document.documentElement.setAttribute("data-theme", "dark");
+              resolve();
+            });
+          });
+        }),
+    );
 
     const { backgrounds } = await readRecording(page);
-    expect(backgrounds).toContain(LIGHT_BACKGROUND);
-    expect(backgrounds.length).toBeGreaterThan(1);
+    expect(backgrounds).toEqual([DARK_BACKGROUND, LIGHT_BACKGROUND, DARK_BACKGROUND]);
     await context.close();
   });
 

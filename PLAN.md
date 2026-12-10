@@ -361,14 +361,14 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 
 **Checklist** (for **every** effect)
 
-- [ ] On / off / reduced-motion / hidden-tab pause + resume / off-screen pause / mobile reduction / light + dark
-- [ ] Frame-timing check: no long tasks or dropped frames beyond budget (trace or recorded timings)
-- [ ] No layout shift attributable to motion; no content hidden by a failed animation
-- [ ] Title card: once per session, skipped under reduced motion, does not delay LCP
-- [ ] Sky logic unit tests at every boundary hour; dev override works for all four states
-- [ ] Reduced motion and toggle states confirmed in Playwright at all widths
+- [x] On / off / reduced-motion / hidden-tab pause + resume / off-screen pause / mobile reduction / light + dark
+- [x] Frame-timing check: no long tasks or dropped frames beyond budget (trace or recorded timings)
+- [x] No layout shift attributable to motion; no content hidden by a failed animation
+- [x] Title card: once per session, skipped under reduced motion, does not delay LCP
+- [x] Sky logic unit tests at every boundary hour; dev override works for all four states
+- [x] Reduced motion and toggle states confirmed in Playwright at all widths
 
-**Report:** `docs/reports/phase-07-animation.md`
+**Report:** [Local motion verification](docs/reports/phase-07-animation.md)
 
 ---
 
@@ -425,3 +425,4 @@ Data in this phase comes from a typed in-code fixture shaped exactly like the da
 | 2026-12-10 | 4 — Public data and secondary pages | complete    | [Public site verification](docs/reports/phase-04-public-pages.md)      |
 | 2026-12-10 | 5 — Auth and admin                  | complete    | [Local admin verification](docs/reports/phase-05-auth-admin.md)        |
 | 2026-12-10 | 6 — Blog and Chirpy migration       | complete    | [Local blog verification](docs/reports/phase-06-blog.md)               |
+| 2026-12-10 | 7 — Animation pass                  | complete    | [Local motion verification](docs/reports/phase-07-animation.md)        |

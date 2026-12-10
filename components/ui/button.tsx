@@ -150,7 +150,13 @@ export function ButtonLink({
 
   if (isInternalHref(href)) {
     return (
-      <Link href={href} className={classes} aria-busy={loading || undefined} {...rest}>
+      <Link
+        href={href}
+        data-ink-link={variant === "link" ? "" : undefined}
+        className={classes}
+        aria-busy={loading || undefined}
+        {...rest}
+      >
         {content}
       </Link>
     );
@@ -160,6 +166,7 @@ export function ButtonLink({
   return (
     <a
       href={href}
+      data-ink-link={variant === "link" ? "" : undefined}
       target={target}
       rel={openInNewTab ? (rel ?? "noopener noreferrer") : rel}
       className={classes}

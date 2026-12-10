@@ -154,6 +154,16 @@ Rules:
 - Content is never hidden by an animation: reveal states are applied by
   JavaScript after hydration, so the server-rendered page is already complete.
 - Ambient animation pauses when the tab is hidden or the element is off-screen.
+- One observer tracks the public scenes. Motion runs one-shot section and card
+  reveals after hydration, with small offsets and capped stagger. The title card
+  is a separate pointer-transparent overlay and leaves the main heading in place.
+- The scene uses original vector art and one transparent canvas. The pool holds
+  up to 17 particles on desktop or eight on compact and touch layouts. Fireflies
+  and rain share that cap and only run in dark theme. The canvas paints at about
+  30 frames per second while the document targets 60. Sustained slow frames
+  reduce the pool and cadence and disable parallax for that scene instance.
+- The hero uses the viewer's clock. Morning runs from 06:00 to 14:59, golden hour
+  from 15:00 to 17:59, dusk from 18:00 to 19:59 and night from 20:00 to 05:59.
 
 ## 7. Iconography
 

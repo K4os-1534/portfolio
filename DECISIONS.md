@@ -422,3 +422,18 @@ The migration produces private drafts, local WebP assets and one 301 destination
 per source. A dry run reports unsupported syntax, missing assets and empty
 descriptions. Exact legacy redirects activate when a matching report is public.
 The old static site keeps its banner until its replacement is ready.
+
+### D-040 — Pause ambient work at the scene boundary · `decided`
+
+Public scenes share the stored animation setting and document visibility.
+Intersection observers pause each scene when it leaves the viewport. The
+single pooled canvas caps work by viewport and pointer type, and lowers paint
+cadence and particle count after sustained slow frames. Content is present on
+the server and remains readable throughout optional one-shot reveals.
+
+### D-041 — Separate painted sky, colour theme and first paint · `decided`
+
+The sky chooses its palette from the viewer's local hour. Development overrides
+exercise the four palettes. The selected theme controls dark-only rain and
+fireflies. The SVG title card starts after the initial render, uses session
+storage to play once, and reserves no space in the document.

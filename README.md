@@ -151,3 +151,22 @@ For comments, set `GISCUS_REPOSITORY`, `GISCUS_REPOSITORY_ID` and
 `GISCUS_CATEGORY_ID` for a Discussions-enabled repository with the giscus
 app installed. The embed loads near the comments section and follows the
 resolved site theme. [Configure giscus](https://giscus.app/)
+
+## Motion and illustration
+
+The **Animations** switch is available in the desktop sidebar, mobile menu and
+footer. The site initially follows the system motion preference and remembers
+an explicit switch choice. The sky follows the viewer's local clock separately
+from the chosen colour theme.
+
+Use `?sky=morning`, `?sky=golden-hour`, `?sky=dusk` or `?sky=night` while
+running `pnpm dev` to inspect a palette. These overrides are development-only.
+The development console reports frame timings while the sky is visible and
+animations are on.
+
+Run `pnpm exec playwright test -c playwright.motion.config.ts` for the
+production effect matrix and recorded Chromium measurements. Run
+`pnpm exec playwright test -c playwright.motion-dev.config.ts` to check the
+clock overrides and automatic degradation with deliberately slowed frames.
+The SVG illustration slots live in `components/sections/scenes.tsx`.
+`AvatarFrame` accepts an optional separately drawn blink layer.

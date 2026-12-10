@@ -1,5 +1,6 @@
 import type { ComponentProps, ElementType, ReactNode } from "react";
 
+import { MotionTarget } from "@/components/motion/target";
 import { cn } from "@/lib/cn";
 
 /**
@@ -25,16 +26,18 @@ export type CardProps = {
 const CARD_CLASSES = cn(
   "flex flex-col gap-4 overflow-hidden rounded-md border border-line bg-surface shadow-sm",
 );
-const CARD_INTERACTIVE_CLASSES = cn(
-  "transition-[transform,box-shadow] duration-base ease-out-soft",
-  "hover:-translate-y-0.5 hover:shadow-md",
-);
-
 export function Card({ as: Tag = "article", interactive = false, className, children }: CardProps) {
+  const classes = cn(CARD_CLASSES, className);
+  if (typeof Tag !== "string") return <Tag className={classes}>{children}</Tag>;
   return (
-    <Tag className={cn(CARD_CLASSES, interactive && CARD_INTERACTIVE_CLASSES, className)}>
+    <MotionTarget
+      as={Tag}
+      data-reveal
+      data-hover-card={interactive ? "primary" : ""}
+      className={classes}
+    >
       {children}
-    </Tag>
+    </MotionTarget>
   );
 }
 

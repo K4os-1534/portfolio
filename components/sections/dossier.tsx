@@ -8,6 +8,9 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { channels, profile, latestReports, type Dossier } from "@/lib/content/sample-data";
 import type { Portfolio } from "@/lib/supabase/public";
 import { SECTIONS, type SectionId } from "@/lib/site/sections";
+import { AvatarFrame } from "@/components/motion/avatar-frame";
+import { MotionTarget } from "@/components/motion/target";
+import { SkyBand } from "@/components/motion/sky-band";
 import { Hillside, TeaCup } from "./scenes";
 
 const summaries: Record<SectionId, string> = {
@@ -147,17 +150,20 @@ export function DossierSections({
     summary: (
       <>
         <div className="flex flex-wrap gap-3">
-          <a href="/cv" download className={buttonClasses("primary")}>
+          <MotionTarget
+            as="a"
+            href="/cv"
+            data-sparkle
+            download
+            className={buttonClasses("primary")}
+          >
             <Download aria-hidden="true" size={18} />
             Download Full Dossier {sampleCv && <span className="text-xs">SAMPLE PDF</span>}
-          </a>
-          <ButtonLink
-            href="#contact"
-            variant="secondary"
-            icon={<Send aria-hidden="true" size={16} />}
-          >
+          </MotionTarget>
+          <MotionTarget as="a" data-sparkle href="#contact" className={buttonClasses("secondary")}>
+            <Send aria-hidden="true" size={16} />
             Establish Contact
-          </ButtonLink>
+          </MotionTarget>
         </div>
         <div className="flex flex-wrap gap-x-4">
           <ButtonLink href="#credentials" size="sm" variant="link" className="min-h-11">
@@ -174,7 +180,9 @@ export function DossierSections({
             </ButtonLink>
           )}
         </div>
-        <Hillside />
+        <SkyBand>
+          <Hillside />
+        </SkyBand>
         <div className="flex flex-wrap gap-2">
           <Chip tone="sage">HTB CPTS</Chip>
           {[
@@ -201,10 +209,7 @@ export function DossierSections({
     ),
     attribution: (
       <div className="flex flex-wrap items-center gap-5">
-        <div
-          aria-hidden="true"
-          className="grid size-20 place-items-center rounded-lg border border-line-strong bg-sage-subtle text-sage-ink"
-        >
+        <AvatarFrame>
           {info.avatar_path ? (
             <Image
               src={"/media/" + info.avatar_path.split("/").map(encodeURIComponent).join("/")}
@@ -217,7 +222,7 @@ export function DossierSections({
           ) : (
             <Fingerprint size={42} strokeWidth={1.5} />
           )}
-        </div>
+        </AvatarFrame>
         <div>
           <p className="font-serif text-xl">K4os</p>
           <p>Origin · {info.origin || "Pending"}</p>

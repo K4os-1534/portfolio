@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { MotionTarget } from "@/components/motion/target";
 import { cn } from "@/lib/cn";
 
 /**
@@ -46,18 +47,19 @@ export function SectionHeader({
   className,
 }: SectionHeaderProps) {
   return (
-    <header className={cn("flex flex-col gap-3", className)}>
+    <MotionTarget as="header" data-reveal className={cn("flex flex-col gap-3", className)}>
       <p className="flex items-center gap-3 mono-label text-clay-ink">
         <span aria-hidden="true" className="inline-block h-px w-8 bg-clay" />
         Section {formatSectionNumber(index)} / {label}
       </p>
       <Heading
+        data-heading-ink
         id={headingId}
         className="font-serif text-2xl leading-tight font-medium text-ink sm:text-3xl"
       >
         {title ?? label}
       </Heading>
       <p className="max-w-[60ch] text-ink-muted">{summary}</p>
-    </header>
+    </MotionTarget>
   );
 }

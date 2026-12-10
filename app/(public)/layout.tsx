@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { MotionScope } from "@/components/motion/scope";
+import { CursorLight } from "@/components/motion/cursor-light";
 import { ScrollSpy } from "@/components/layout/scroll-spy";
 import { SleepingCat } from "@/components/sections/scenes";
 import { getPortfolio } from "@/lib/supabase/public";
@@ -20,7 +22,8 @@ import { MAIN_CONTENT_ID } from "@/lib/site/sections";
 export default function PublicLayout({ children }: { readonly children: ReactNode }) {
   return (
     <ScrollSpy>
-      <div className="flex flex-1 flex-col">
+      <MotionScope>
+        <CursorLight />
         <header className="sticky top-0 z-header border-b border-line bg-bg/90 backdrop-blur-sm lg:hidden">
           <div className="container-page flex h-14 items-center justify-between">
             <Brand />
@@ -81,7 +84,7 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
             </div>
           </div>
         </footer>
-      </div>
+      </MotionScope>
     </ScrollSpy>
   );
 }

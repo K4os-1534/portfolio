@@ -9,7 +9,7 @@ Run `pnpm check` for types, lint, formatting and unit tests. Install browser dep
 the app over local HTTPS. The [foundation report](docs/reports/phase-01-foundation.md) records
 the WebKit setup used on this workstation.
 
-The sample preview and development seed read their rows from `lib/content/sample-data.ts`. Keep the published
+The sample preview and development seed share the fixtures in `lib/content/`. Keep the published
 portfolio alias-only. Supply a public credential verification URL and approved contact handles
 before enabling their individual links. The PDF in `app/cv/` is a labeled sample.
 
@@ -49,7 +49,7 @@ The public site reads Supabase using `NEXT_PUBLIC_SUPABASE_URL` and
 in live mode displays the error boundary.
 
 Set `NEXT_PUBLIC_SITE_URL` to the deployed HTTPS origin so the sitemap and the
-RFC 9116 Canonical and Policy fields match the published URLs. External deployments
+RFC 9116 Canonical field match the published URLs. External deployments
 should configure the security contact before launch.
 
 Next caches the anonymous result for 60 seconds before starting background refresh.
@@ -92,81 +92,37 @@ Phase 4 environment-based CV pointer.
 
 Run `pnpm exec playwright test -c playwright.admin.config.ts` against the dedicated
 seeded local Supabase project. The suite provisions temporary accounts, so the
-local allowlist slot needs to be empty. Use the Backup screen to export
+local allowlist slot needs to be empty. Use the Backup screen to export a version 2 archive of
 content and Storage files. The export accepts up to 1,000 files and 64 MiB of
 Storage data. To restore, use a target with the same migrations and
 empty content tables and Storage buckets. Run `node --import tsx scripts/restore-backup.ts <archive.zip>`
 with the target's Supabase URL and server key in the environment. Restore uploads
-files and inserts the content rows in a database transaction. The owner account,
+files and inserts the content rows in a database transaction. Restore version 1 archives against the pre-redesign schema. The owner account,
 Auth settings and audit history need their own provisioning and retention.
 
-## Intel reports and Chirpy migration
+## Writeups
 
-The public blog uses the same Supabase publication policy as the rest of the site.
-A scheduled report becomes available at its publication time. Public reports
-also appear in RSS and the sitemap. Records marked as sample stay out of both.
+Use **Writeups** in the admin panel to edit external cards. The title is limited
+to 80 characters, description to 160 and optional tag to 40. Set an integer
+sort order to place published cards in the catalog. The catalog links to the
+original articles. Use `BLOG_ALLOWED_HOSTS` to set a comma-separated list of
+exact host names. A missing configuration uses the existing GitHub Pages blog.
+Set `SHOW_SAMPLE_BADGES=0` to hide the catalog’s sample badges.
 
-Run a report-only conversion from the local Chirpy checkout.
+`/blog` and its descendants redirect to `/writeups` with 301. `/security`
+redirects to Home with 301. `/feed.xml` returns 410.
+
+Run the legacy archive converter as a dry run before retiring the old tables.
 
 ```sh
-node --import tsx scripts/migrate-chirpy.ts ../K4os-1534.github.io --dry-run
+node --import tsx scripts/convert-writeups.ts archive/pre-redesign
 ```
 
-Use `--output /tmp/portfolio-chirpy-review` in place of `--dry-run` to write a
-new review directory. It contains `posts.json`, `redirects.json`, `report.json`
-and normalized WebP assets under `assets/chirpy/`. Converted rows start as
-private drafts. The report records unresolved syntax or assets and counts images
-with empty alt text. Review those images before publication and supply descriptions
-for images that carry information. The importer preserves each dated post's
-local calendar day and the equivalent UTC publication instant.
-
-Import the approved rows into the `posts` table as drafts. Keep each Storage path
-relative to the export's `assets/` directory. Put the reviewed files in the
-`portfolio-public` bucket when publishing the associated report. Keep the
-`legacy_url` on each report to activate the app's exact 301 redirects for the
-old `/posts/<slug>/` URLs once the report is public.
-
-Keep the old GitHub Pages blog live until the new URLs appear in search results.
-Add a banner inside the old theme's post template. Replace the example origin
-and use the destination in `redirects.json` for posts with a changed slug.
-
-```liquid
-{% if page.layout == 'post' %}
-  <aside aria-label="Report moved">
-    <a href="https://portfolio.example/blog/{{ page.slug | uri_escape }}">
-      Read this report on the K4os portfolio
-    </a>
-  </aside>
-{% endif %}
-```
-
-For an old custom hostname backed by a redirect-capable host, configure a
-permanent HTTP 301 for each source in `redirects.json` with its absolute new
-destination. Keep the mapping one-to-one and verify the response and its
-`Location` before retiring an old page. GitHub Pages on its default hostname
-serves the banner as static HTML. The portfolio handles exact legacy paths
-that are requested on its own host.
-
-For comments, set `GISCUS_REPOSITORY`, `GISCUS_REPOSITORY_ID` and
-`GISCUS_CATEGORY_ID` for a Discussions-enabled repository with the giscus
-app installed. The embed loads near the comments section and follows the
-resolved site theme. [Configure giscus](https://giscus.app/)
+See the [R2 verification report](docs/reports/redesign-r2-structure.md) for the
+migration order, counts and reversal procedure.
 
 ## Motion and illustration
 
-The **Animations** switch is available in the desktop sidebar, mobile menu and
-footer. The site initially follows the system motion preference and remembers
-an explicit switch choice. The sky follows the viewer's local clock separately
-from the chosen colour theme.
-
-Use `?sky=morning`, `?sky=golden-hour`, `?sky=dusk` or `?sky=night` while
-running `pnpm dev` to inspect a palette. These overrides are development-only.
-The development console reports frame timings while the sky is visible and
-animations are on.
-
-Run `pnpm exec playwright test -c playwright.motion.config.ts` for the
-production effect matrix and recorded Chromium measurements. Run
-`pnpm exec playwright test -c playwright.motion-dev.config.ts` to check the
-clock overrides and automatic degradation with deliberately slowed frames.
-The SVG illustration slots live in `components/sections/scenes.tsx`.
-`AvatarFrame` accepts an optional separately drawn blink layer.
+The **Animations** control is available in the footer and the mobile menu. The
+site starts with the system preference and remembers an explicit selection. The
+design gallery shows the layered avatar poses.

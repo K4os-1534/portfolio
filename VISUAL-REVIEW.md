@@ -38,3 +38,20 @@ the opening view at each width and theme.
 The favicon, Apple icon and avatar share image were generated from the same trace and
 inspected separately. The smallest favicon naturally loses tiny details, including the
 secondary pupil highlights. The larger icons and trace keep those shapes.
+
+## R2 structure and navigation
+
+The Chromium production matrix includes Home, Work, one tool and project detail,
+Credentials, Writeups, About, 404, the 500 preview and the open Contact panel
+at 390, 768, 1440 and 1920 px. It uses both themes and both motion settings.
+The mobile sheet was captured at 390 and 768 px. There are 168 stills plus
+three sheet transition frames at 70, 200 and 420 ms. The full matrix is in
+`test-results/redesign-r2/visual/production/`. The
+[contact sheet](docs/reports/redesign-r2-navigation.webp) shows a selection.
+
+| Surface                       | Review and revision                                                                                                                                                                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Writeups card                 | The first mobile dark cover rounded inward where it met the card body. The revised cover follows the one outer card outline, giving the title and tags a continuous surface. The description and outbound action fit at 390 px.                                                 |
+| Navigation and Contact        | Verified the active underline, separate CV and Contact actions and the change from the compact menu at 768 px to the navbar at 1440 px. The mobile sheet and Contact fit without horizontal overflow. The transition frames show the sheet moving over stationary page content. |
+| Work, details and Credentials | Cards stack at phone widths and spread at larger widths. The typography, evidence buttons, sample labels and filters remain readable in both themes. Tool and project illustrations are tracked in R3.                                                                          |
+| Home, About and error states  | The trace reads on both themes. The Home action identifies the sample PDF. The error preview presents a legible recovery link at phone widths. The plain avatar stage serves as the interim Home composition and is replaced by the R3 room.                                    |

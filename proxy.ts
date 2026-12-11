@@ -9,7 +9,6 @@ import { createPortfolioClient } from "@/lib/supabase/client";
 import { statusResponse } from "@/lib/site/status-response";
 import { buildCsp } from "@/lib/security/csp";
 import { redirectPath } from "@/lib/site/compatibility";
-import { commentConfig } from "@/lib/blog/comments";
 
 const detailTables = { tools: "tools", projects: "campaigns" } as const;
 
@@ -97,8 +96,6 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     buildCsp({
       nonce,
       development: process.env.NODE_ENV === "development",
-      frameSources:
-        /^\/blog\/[a-z0-9-]+$/.test(pathname) && commentConfig() ? ["https://giscus.app"] : [],
     }),
   );
 

@@ -2,7 +2,7 @@
  * Content Security Policy builder.
  *
  * Pure: takes options, returns a header value. The same function feeds the
- * proxy, the header tests and the `/security` page's description of itself.
+ * proxy and the header tests.
  *
  * Shape of the policy:
  *  - Scripts: a per-request nonce plus `strict-dynamic`. No `unsafe-inline`,
@@ -11,9 +11,9 @@
  *  - Styles: `<style>` elements need the nonce. Style *attributes* cannot
  *    carry a nonce, and React renders legitimate ones (fluid type, motion), so
  *    `style-src-attr` allows them. This is the one deliberate relaxation and
- *    is documented on `/security`. CSS cannot execute script.
+ *    supports the site’s inline layout styles.
  *  - Frames: nobody may frame this site (`frame-ancestors 'none'`), and the
- *    site embeds nothing unless a source is explicitly passed in.
+ *    site embeds nothing.
  */
 
 export interface CspOptions {
@@ -22,10 +22,6 @@ export interface CspOptions {
   readonly development: boolean;
   /** Origins the browser may connect to with fetch/XHR (API and storage hosts). */
   readonly connectSources?: readonly string[];
-  /** Origins a third-party script may be loaded from (e.g. a comment widget). */
-  readonly scriptSources?: readonly string[];
-  /** Origins allowed to be embedded in a frame. */
-  readonly frameSources?: readonly string[];
 }
 
 /** Base64 characters only: nothing that could break out of the header. */
@@ -53,20 +49,12 @@ export function buildCsp(options: CspOptions): string {
   const { nonce, development } = options;
   assertNonce(nonce);
   const connectSources = assertOrigins(options.connectSources ?? []);
-  const scriptSources = assertOrigins(options.scriptSources ?? []);
-  const frameSources = assertOrigins(options.frameSources ?? []);
 
   const directives: readonly (readonly [name: string, values: readonly string[]])[] = [
     ["default-src", ["'self'"]],
     [
       "script-src",
-      [
-        "'self'",
-        `'nonce-${nonce}'`,
-        "'strict-dynamic'",
-        ...(development ? ["'unsafe-eval'"] : []),
-        ...scriptSources,
-      ],
+      ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(development ? ["'unsafe-eval'"] : [])],
     ],
     // A nonce and 'unsafe-inline' must never share a directive: when a nonce
     // is present browsers ignore 'unsafe-inline' entirely. So development,
@@ -82,7 +70,7 @@ export function buildCsp(options: CspOptions): string {
     // Development adds the HMR websocket.
     ["connect-src", ["'self'", ...(development ? ["ws:"] : []), ...connectSources]],
     ["worker-src", ["'self'", "blob:"]],
-    ["frame-src", frameSources.length > 0 ? frameSources : ["'none'"]],
+    ["frame-src", ["'none'"]],
     ["object-src", ["'none'"]],
     ["base-uri", ["'self'"]],
     ["form-action", ["'self'"]],

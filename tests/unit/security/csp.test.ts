@@ -94,19 +94,12 @@ describe("buildCsp", () => {
     );
   });
 
-  it("adds third-party origins only when they are passed in", () => {
-    const withGiscus = parseCsp(
-      production({
-        scriptSources: ["https://giscus.app"],
-        connectSources: ["https://giscus.app"],
-        frameSources: ["https://giscus.app"],
-      }),
-    );
-    expect(withGiscus.get("script-src")).toContain("https://giscus.app");
-    expect(withGiscus.get("connect-src")).toEqual(["'self'", "https://giscus.app"]);
-    expect(withGiscus.get("frame-src")).toEqual(["https://giscus.app"]);
-    // And nothing leaks into the default policy.
-    expect(parseCsp(production()).get("frame-src")).toEqual(["'none'"]);
+  it("prohibits frames with a configured API origin", () => {
+    const origin = "https://api.example.com";
+    const csp = parseCsp(production({ connectSources: [origin] }));
+    expect(csp.get("script-src")).not.toContain(origin);
+    expect(csp.get("connect-src")).toEqual(["'self'", origin]);
+    expect(csp.get("frame-src")).toEqual(["'none'"]);
   });
 
   it("refuses a nonce that could break out of the header", () => {
@@ -126,17 +119,15 @@ describe("buildCsp", () => {
 
   it("refuses a source that is not a plain origin", () => {
     for (const bad of [
-      "https://giscus.app/path",
-      "https://user@giscus.app",
-      "giscus.app",
+      "https://api.example.com/path",
+      "https://user@api.example.com",
+      "api.example.com",
       "*",
       "https://*.app",
       "javascript:alert(1)",
       "https://a b",
     ]) {
-      expect(() => production({ scriptSources: [bad] }), bad).toThrow(/plain origin/);
       expect(() => production({ connectSources: [bad] }), bad).toThrow(/plain origin/);
-      expect(() => production({ frameSources: [bad] }), bad).toThrow(/plain origin/);
     }
   });
 

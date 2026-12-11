@@ -6,7 +6,7 @@ import { storagePath } from "../lib/site/request";
 
 const buckets = z.enum(["portfolio-public", "portfolio-drafts", "portfolio-cv"]);
 const manifestShape = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   data: z.record(z.string(), z.array(z.record(z.string(), z.json()))),
   assets: z
     .array(

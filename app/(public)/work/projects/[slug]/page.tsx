@@ -2,6 +2,8 @@ import { routeSlug } from "@/lib/site/request";
 import { notFound } from "next/navigation";
 import { getPortfolio } from "@/lib/supabase/public";
 import { RecordPage } from "@/components/sections/record-page";
+export const instant = false;
+
 async function lookup(slug: string) {
   if (!routeSlug.safeParse(slug).success) return;
   const { data } = await getPortfolio();
@@ -51,17 +53,20 @@ export default async function Page({ params }: PageProps<"/work/projects/[slug]"
         <p>{row.tools.join(", ") || "No tools are listed."}</p>
       )}
       <h2 className="font-serif text-xl">Lessons</h2>
-      <p>{row.lessons ?? "No lessons have been published for this operation."}</p>
+      <p>{row.lessons ?? "No lessons have been published for this project."}</p>
       <h2 className="font-serif text-xl">Related writeups</h2>
-      {row.related_posts?.length ? (
+      {row.related_writeups?.length ? (
         <ul>
-          {row.related_posts.map((post) => (
-            <li key={post.slug}>
+          {row.related_writeups.map((card) => (
+            <li key={card.id}>
               <a
                 className="inline-flex tab-target items-center text-ember-ink underline"
-                href={`/blog/${post.slug}`}
+                href={card.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${card.title} (opens in a new tab)`}
               >
-                {post.title}
+                {card.title}
               </a>
             </li>
           ))}

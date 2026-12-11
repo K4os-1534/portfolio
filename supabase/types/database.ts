@@ -34,36 +34,82 @@ export type Database = {
         };
         Relationships: [];
       };
-      campaign_posts: {
+      blog_cards: {
         Row: {
+          cover_path: string | null;
+          created_at: string;
+          description: string;
+          id: string;
+          is_sample: boolean;
+          motif: Database["public"]["Enums"]["writeup_motif"];
+          published: boolean;
+          sort_order: number;
+          tag: string | null;
+          title: string;
+          updated_at: string;
+          url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cover_path?: string | null;
+          created_at?: string;
+          description: string;
+          id?: string;
+          is_sample?: boolean;
+          motif?: Database["public"]["Enums"]["writeup_motif"];
+          published?: boolean;
+          sort_order?: number;
+          tag?: string | null;
+          title: string;
+          updated_at?: string;
+          url: string;
+        };
+        Update: {
+          cover_path?: string | null;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_sample?: boolean;
+          motif?: Database["public"]["Enums"]["writeup_motif"];
+          published?: boolean;
+          sort_order?: number;
+          tag?: string | null;
+          title?: string;
+          updated_at?: string;
+          url?: string;
+        };
+        Relationships: [];
+      };
+      campaign_blog_cards: {
+        Row: {
+          blog_card_id: string;
           campaign_id: string;
-          post_id: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          blog_card_id: string;
           campaign_id: string;
-          post_id: string;
           updated_at?: string;
         };
         Update: {
+          blog_card_id?: string;
           campaign_id?: string;
-          post_id?: string;
           updated_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "campaign_posts_campaign_id_fkey";
-            columns: ["campaign_id"];
+            foreignKeyName: "campaign_blog_cards_blog_card_id_fkey";
+            columns: ["blog_card_id"];
             isOneToOne: false;
-            referencedRelation: "campaigns";
+            referencedRelation: "blog_cards";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "campaign_posts_post_id_fkey";
-            columns: ["post_id"];
+            foreignKeyName: "campaign_blog_cards_campaign_id_fkey";
+            columns: ["campaign_id"];
             isOneToOne: false;
-            referencedRelation: "posts";
+            referencedRelation: "campaigns";
             referencedColumns: ["id"];
           },
         ];
@@ -217,7 +263,7 @@ export type Database = {
           rank: number | null;
           team: string | null;
           updated_at: string;
-          writeup_post_id: string | null;
+          writeup_blog_card_id: string | null;
           year: number;
         };
         ComputedFields: never;
@@ -231,7 +277,7 @@ export type Database = {
           rank?: number | null;
           team?: string | null;
           updated_at?: string;
-          writeup_post_id?: string | null;
+          writeup_blog_card_id?: string | null;
           year: number;
         };
         Update: {
@@ -244,15 +290,15 @@ export type Database = {
           rank?: number | null;
           team?: string | null;
           updated_at?: string;
-          writeup_post_id?: string | null;
+          writeup_blog_card_id?: string | null;
           year?: number;
         };
         Relationships: [
           {
-            foreignKeyName: "ctf_events_writeup_post_id_fkey";
-            columns: ["writeup_post_id"];
+            foreignKeyName: "ctf_events_writeup_blog_card_id_fkey";
+            columns: ["writeup_blog_card_id"];
             isOneToOne: false;
-            referencedRelation: "posts";
+            referencedRelation: "blog_cards";
             referencedColumns: ["id"];
           },
         ];
@@ -316,64 +362,6 @@ export type Database = {
           label?: string;
           updated_at?: string;
           url?: string | null;
-        };
-        Relationships: [];
-      };
-      posts: {
-        Row: {
-          content_md: string;
-          cover_path: string | null;
-          excerpt: string;
-          id: string;
-          is_public: boolean;
-          is_sample: boolean;
-          legacy_url: string | null;
-          pinned: boolean | null;
-          published_at: string | null;
-          reading_time: number;
-          slug: string;
-          source_date: string | null;
-          status: Database["public"]["Enums"]["post_status"];
-          tags: string[];
-          title: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          content_md: string;
-          cover_path?: string | null;
-          excerpt: string;
-          id?: string;
-          is_public?: boolean;
-          is_sample?: boolean;
-          legacy_url?: string | null;
-          pinned?: boolean | null;
-          published_at?: string | null;
-          reading_time: number;
-          slug: string;
-          source_date?: string | null;
-          status?: Database["public"]["Enums"]["post_status"];
-          tags?: string[];
-          title: string;
-          updated_at?: string;
-        };
-        Update: {
-          content_md?: string;
-          cover_path?: string | null;
-          excerpt?: string;
-          id?: string;
-          is_public?: boolean;
-          is_sample?: boolean;
-          legacy_url?: string | null;
-          pinned?: boolean | null;
-          published_at?: string | null;
-          reading_time?: number;
-          slug?: string;
-          source_date?: string | null;
-          status?: Database["public"]["Enums"]["post_status"];
-          tags?: string[];
-          title?: string;
-          updated_at?: string;
         };
         Relationships: [];
       };
@@ -454,46 +442,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      timeline_events: {
-        Row: {
-          description: string;
-          first_seen: string;
-          id: string;
-          is_public: boolean;
-          is_sample: boolean;
-          last_seen: string | null;
-          semester: number;
-          sort_order: number;
-          title: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          description: string;
-          first_seen: string;
-          id?: string;
-          is_public?: boolean;
-          is_sample?: boolean;
-          last_seen?: string | null;
-          semester: number;
-          sort_order?: number;
-          title: string;
-          updated_at?: string;
-        };
-        Update: {
-          description?: string;
-          first_seen?: string;
-          id?: string;
-          is_public?: boolean;
-          is_sample?: boolean;
-          last_seen?: string | null;
-          semester?: number;
-          sort_order?: number;
-          title?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
       tools: {
         Row: {
           changelog: string[];
@@ -566,7 +514,7 @@ export type Database = {
       publish_cv: { Args: { version: string }; Returns: undefined };
       reorder_certificates: { Args: { ordered: string[] }; Returns: undefined };
       replace_campaign_links: {
-        Args: { campaign: string; posts: string[]; tools: string[] };
+        Args: { campaign: string; cards: string[]; tools: string[] };
         Returns: undefined;
       };
       restore_portfolio: { Args: { content: Json }; Returns: undefined };
@@ -574,7 +522,7 @@ export type Database = {
     Enums: {
       certificate_kind: "professional" | "ctf";
       impact_level: "low" | "medium" | "high";
-      post_status: "draft" | "published" | "scheduled";
+      writeup_motif: "notebook" | "terminal" | "lens";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -688,7 +636,7 @@ export const Constants = {
     Enums: {
       certificate_kind: ["professional", "ctf"],
       impact_level: ["low", "medium", "high"],
-      post_status: ["draft", "published", "scheduled"],
+      writeup_motif: ["notebook", "terminal", "lens"],
     },
   },
 } as const;

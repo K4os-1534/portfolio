@@ -1,5 +1,5 @@
 "use client";
-import { DossierError } from "@/components/sections/dossier-error";
+import { PortfolioError } from "@/components/sections/portfolio-error";
 export default function ErrorPage({
   unstable_retry,
   reset,
@@ -7,5 +7,5 @@ export default function ErrorPage({
   unstable_retry?: () => void;
   reset: () => void;
 }) {
-  return <DossierError retry={unstable_retry ?? reset} />;
+  return <PortfolioError retry={unstable_retry ?? reset} />;
 }

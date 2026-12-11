@@ -5,8 +5,9 @@ import { readFileSync } from "node:fs";
 import { createHash, randomBytes } from "node:crypto";
 
 const local = JSON.parse(execFileSync("supabase", ["status", "-o", "json"], { encoding: "utf8" }));
-if (local.API_URL !== "http://127.0.0.1:54321")
+if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(local.API_URL))
   throw new Error("The public integration suite requires the dedicated loopback stack.");
+process.env.PORTFOLIO_TEST_DB_URL = local.API_URL;
 const secret = process.env.PHASE4_TEST_SECRET ?? randomBytes(32).toString("hex");
 process.env.PHASE4_TEST_SECRET = secret;
 process.env.PHASE4_DB_SERVICE = local.SERVICE_ROLE_KEY;
@@ -29,12 +30,9 @@ export default defineConfig({
       SUPABASE_SECRET_KEY: local.SERVICE_ROLE_KEY,
       PORTFOLIO_PUBLIC_CV_PATH: "phase4-verify/approved.pdf",
       PORTFOLIO_PUBLIC_CV_SHA256: createHash("sha256")
-        .update(readFileSync("app/cv/sample-dossier.pdf"))
+        .update(readFileSync("app/cv/sample-cv.pdf"))
         .digest("hex"),
       ADMIN_PATH: "editor-area",
-      GISCUS_REPOSITORY: "fixture/discussions",
-      GISCUS_REPOSITORY_ID: "fixture-repo",
-      GISCUS_CATEGORY_ID: "fixture-category",
     },
   },
 });

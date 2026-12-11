@@ -40,7 +40,7 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
       >
         {children}
       </main>
-      <footer className="border-t border-line bg-surface">
+      <footer id="footer" className="border-t border-line bg-surface">
         <div className="container-page flex flex-wrap items-center justify-between gap-4 py-5">
           <div className="flex flex-wrap items-center gap-x-5">
             <span className="font-serif font-semibold">K4os</span>

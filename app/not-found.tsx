@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { failures } from "@/lib/site/status";
-import { SleepingCat } from "@/components/sections/scenes";
+import { Avatar } from "@/components/brand/avatar";
 import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -22,8 +22,8 @@ export default function NotFound() {
         {failures[404].title}
       </h1>
       <p className="max-w-[60ch] text-lg text-ink-muted">{failures[404].description}</p>
-      <SleepingCat />
-      <ButtonLink href="/">Back to the profile</ButtonLink>
+      <Avatar className="size-28" />
+      <ButtonLink href="/">Back to Home</ButtonLink>
     </main>
   );
 }

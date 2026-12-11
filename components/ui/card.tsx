@@ -1,6 +1,5 @@
 import type { ComponentProps, ElementType, ReactNode } from "react";
 
-import { MotionTarget } from "@/components/motion/target";
 import { cn } from "@/lib/cn";
 
 /**
@@ -28,16 +27,10 @@ const CARD_CLASSES = cn(
 );
 export function Card({ as: Tag = "article", interactive = false, className, children }: CardProps) {
   const classes = cn(CARD_CLASSES, className);
-  if (typeof Tag !== "string") return <Tag className={classes}>{children}</Tag>;
   return (
-    <MotionTarget
-      as={Tag}
-      data-reveal
-      data-hover-card={interactive ? "primary" : ""}
-      className={classes}
-    >
+    <Tag data-hover-card={interactive ? "" : undefined} className={classes}>
       {children}
-    </MotionTarget>
+    </Tag>
   );
 }
 

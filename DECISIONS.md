@@ -454,21 +454,21 @@ The owner provided a 2048 × 2048 PNG. Keep the original bytes at
 a JPEG extension. Keeping the uploaded format retains the actual format and exact pixel
 data for the trace. The checksum and metadata check appear in the R0 report.
 
-### D-044 — Keep known external blog configuration and require per-card URLs · `planned`
+### D-044 — Keep known external blog configuration and require per-card URLs · `decided`
 
 The existing project names `k4os-1534.github.io` as the Jekyll blog. Use that as the initial
 allowed host and require a valid HTTPS article URL per card. Check exact URLs before
 seeding. The local snapshot has no posts with a legacy URL. The optional conversion tool
 will report skipped entries and relationship losses before applying changes.
 
-### D-045 — Preserve compatible work links and migrate writeup relationships · `planned`
+### D-045 — Preserve compatible work links and migrate writeup relationships · `decided`
 
 Use `/work` as the new landing page and permanently redirect previous tool and campaign
 URLs while preserving slugs. Keep the `campaigns` data for projects. Move accepted
 `campaign_posts` and CTF writeup references to card-backed relationships before retiring
 the old foreign keys. Rehearse restoration from the archive before dropping either table.
 
-### D-046 — Set the primary actions for navigation and Home · `planned`
+### D-046 — Set the primary actions for navigation and Home · `decided`
 
 Use Contact as the primary navigation action and Download CV as the ghost button. Use
 See my work as the room's sole Ember button so it reads as a single composition. Review

@@ -5,7 +5,7 @@ import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 const config = JSON.parse(execFileSync("supabase", ["status", "-o", "json"], { encoding: "utf8" }));
-assert.equal(config.API_URL, "http://127.0.0.1:54321");
+assert.match(config.API_URL, /^http:\/\/127\.0\.0\.1:\d+$/);
 const auth = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
 const client = (key, token) =>
   createClient(config.API_URL, key, {
@@ -24,11 +24,10 @@ const tables = [
   "ctf_events",
   "tools",
   "campaigns",
-  "posts",
-  "timeline_events",
+  "blog_cards",
   "links",
   "campaign_tools",
-  "campaign_posts",
+  "campaign_blog_cards",
 ];
 function ok(result, operation) {
   assert.ifError(result.error && new Error(operation + ": " + result.error.message));
@@ -119,7 +118,7 @@ try {
     [
       "exec",
       "-i",
-      "supabase_db_k4os-portfolio",
+      process.env.PORTFOLIO_TEST_DB_CONTAINER ?? "supabase_db_k4os-portfolio",
       "psql",
       "-X",
       "-U",

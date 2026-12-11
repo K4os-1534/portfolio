@@ -10,7 +10,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Database } from "@/supabase/types/database";
 
 const origin = "https://127.0.0.1:3100";
-const url = "http://127.0.0.1:54321";
+const url = process.env.PORTFOLIO_TEST_DB_URL!;
 const root = "/verification-desk";
 const service = createClient<Database>(url, process.env.PHASE5_LOCAL_SERVICE!, {
   auth: { persistSession: false },
@@ -24,13 +24,12 @@ let authenticator = "";
 let signedContext: BrowserContext;
 const sectionNames = [
   "dashboard",
-  "posts",
+  "blog_cards",
   "certifications",
   "ctf_events",
   "tools",
   "campaigns",
   "skills",
-  "timeline_events",
   "profile",
   "links",
   "cv",
@@ -51,7 +50,7 @@ function sql(text: string) {
     [
       "exec",
       "-i",
-      "supabase_db_k4os-portfolio",
+      process.env.PORTFOLIO_TEST_DB_CONTAINER ?? "supabase_db_k4os-portfolio",
       "psql",
       "-X",
       "-At",
@@ -139,7 +138,7 @@ test("browser password and MFA enrollment enforce AAL2, wrong codes, and replay"
   expect(id).toMatch(/^[a-f0-9-]{36}$/);
   expect((await call(signedContext.request, "save", {})).status()).toBe(403);
   expect(
-    (await signedContext.request.get(root + "?screen=posts", { maxRedirects: 0 })).headers()
+    (await signedContext.request.get(root + "?screen=blog_cards", { maxRedirects: 0 })).headers()
       .location,
   ).toContain("screen=mfa");
   const direct = createClient<Database>(url, publicKey, { auth: { persistSession: false } });
@@ -233,17 +232,14 @@ test("all editor entities save, update and delete through protected routes", asy
       event_year: null,
       sort_order: 0,
     },
-    posts: {
-      slug: "phase5-post",
-      title: prefix + "report",
-      excerpt: "Test excerpt",
-      content_md: "**Rendered** preview",
-      tags: ["Fixture"],
+    blog_cards: {
+      title: prefix + "writeup",
+      description: "Fixture description",
+      url: "https://k4os-1534.github.io/posts/admin-fixture/",
+      tag: "Fixture",
       cover_path: null,
-      status: "draft",
-      published_at: null,
-      reading_time: 1,
-      legacy_url: null,
+      motif: "notebook",
+      sort_order: 0,
     },
     ctf_events: {
       name: prefix + "event",
@@ -252,7 +248,7 @@ test("all editor entities save, update and delete through protected routes", asy
       rank: null,
       platform: null,
       certificate_image_path: null,
-      writeup_post_id: null,
+      writeup_blog_card_id: null,
     },
     tools: {
       slug: "phase5-tool",
@@ -278,14 +274,6 @@ test("all editor entities save, update and delete through protected routes", asy
       links: [],
       lessons: null,
     },
-    timeline_events: {
-      semester: 1,
-      title: prefix + "timeline",
-      description: "Fixture",
-      first_seen: "2025-01-01",
-      last_seen: null,
-      sort_order: 0,
-    },
     links: {
       label: prefix + "link",
       kind: "other",
@@ -298,7 +286,10 @@ test("all editor entities save, update and delete through protected routes", asy
     expect(Object.keys((await invalid.json()).issues).length).toBeGreaterThan(0);
     const created = await call(signedContext.request, "save", {
       entity,
-      fields: { ...fields, ...shared },
+      fields:
+        entity === "blog_cards"
+          ? { ...fields, is_sample: true, published: false }
+          : { ...fields, ...shared },
     });
     const { row } = await created.json();
     expect(row?.id, entity).toBeTruthy();
@@ -306,7 +297,10 @@ test("all editor entities save, update and delete through protected routes", asy
       entity,
       id: row.id,
       updatedAt: row.updated_at,
-      fields: { ...fields, ...shared, is_public: true },
+      fields:
+        entity === "blog_cards"
+          ? { ...fields, is_sample: true, published: true }
+          : { ...fields, ...shared, is_public: true },
     });
     const changed = (await update.json()).row;
     expect(changed?.id, entity).toBe(row.id);
@@ -411,16 +405,16 @@ test("certificate reorder and campaign relationships apply atomically", async ()
   const tools = succeeded(
     await service.from("campaign_tools").select("tool_id").eq("campaign_id", campaign.id),
   ).map((row) => row.tool_id);
-  const posts = succeeded(
-    await service.from("campaign_posts").select("post_id").eq("campaign_id", campaign.id),
-  ).map((row) => row.post_id);
+  const cards = succeeded(
+    await service.from("campaign_blog_cards").select("blog_card_id").eq("campaign_id", campaign.id),
+  ).map((row) => row.blog_card_id);
   try {
     expect(
       (
         await call(signedContext.request, "relationships", {
           id: campaign.id,
           tools: [],
-          posts: [],
+          cards: [],
         })
       ).status(),
     ).toBe(200);
@@ -431,13 +425,16 @@ test("certificate reorder and campaign relationships apply atomically", async ()
     ).toEqual([]);
     expect(
       succeeded(
-        await service.from("campaign_posts").select("post_id").eq("campaign_id", campaign.id),
+        await service
+          .from("campaign_blog_cards")
+          .select("blog_card_id")
+          .eq("campaign_id", campaign.id),
       ),
     ).toEqual([]);
   } finally {
     expect(
       (
-        await call(signedContext.request, "relationships", { id: campaign.id, tools, posts })
+        await call(signedContext.request, "relationships", { id: campaign.id, tools, cards })
       ).status(),
     ).toBe(200);
   }
@@ -486,11 +483,13 @@ test("upload validation strips image metadata and publishes only the selected CV
   expect(version.active).toBe(false);
   const home = await signedContext.newPage();
   await home.goto("/");
-  await expect(home.getByRole("link", { name: "Download Full Dossier SAMPLE PDF" })).toBeVisible();
+  await expect(
+    home.getByRole("main").getByRole("link", { name: /Download CV Sample PDF/i }),
+  ).toBeVisible();
   expect((await call(signedContext.request, "publish-cv", { id: version.id })).status()).toBe(200);
   await home.reload();
   await expect(
-    home.getByRole("link", { name: "Download Full Dossier", exact: true }),
+    home.getByRole("main").getByRole("link", { name: "Download CV", exact: true }),
   ).toBeVisible();
   await home.close();
   const originalCv = await signedContext.request.get("/cv");
@@ -503,6 +502,9 @@ test("upload validation strips image metadata and publishes only the selected CV
   const archive = await signed.body();
   const contents = unzipSync(archive);
   const manifest = JSON.parse(strFromU8(contents["content.json"]!));
+  expect(manifest.version).toBe(2);
+  expect(manifest.data.blog_cards.length).toBeGreaterThan(0);
+  expect(manifest.data.campaign_blog_cards.length).toBeGreaterThan(0);
   expect(manifest.data.cv_versions.some((row: { id: string }) => row.id === version.id)).toBe(true);
   expect(Buffer.from(contents["files/portfolio-cv/" + version.object_path]!)).toEqual(
     await originalCv.body(),
@@ -511,7 +513,7 @@ test("upload validation strips image metadata and publishes only the selected CV
   if (process.env.PHASE5_BACKUP_PROOF) writeFileSync(process.env.PHASE5_BACKUP_PROOF, archive);
 });
 
-test("editors are keyboard labelled, preview Markdown, autosave and confirm deletion", async () => {
+test("editors are keyboard labelled, preview writeup cards, autosave and confirm deletion", async () => {
   const page = await signedContext.newPage();
   for (const screen of sectionNames) {
     await page.goto(root + "?screen=" + screen);
@@ -528,15 +530,16 @@ test("editors are keyboard labelled, preview Markdown, autosave and confirm dele
       screen,
     ).toEqual([]);
   }
-  await page.goto(root + "?screen=posts");
+  await page.goto(root + "?screen=blog_cards");
   await page.getByRole("button", { name: "New record" }).click();
-  await page.getByLabel("Slug", { exact: true }).fill("phase5-autosave");
   await page.getByLabel("Title", { exact: true }).fill("SAMPLE Autosave");
-  await page.getByLabel("Excerpt", { exact: true }).fill("Fixture excerpt");
-  await page.getByLabel("Markdown", { exact: true }).fill("**Preview text**");
-  await expect(
-    page.getByRole("region", { name: "Live Markdown preview" }).locator("strong"),
-  ).toHaveText("Preview text");
+  await page.getByLabel("Description", { exact: true }).fill("Fixture description");
+  await page
+    .getByLabel("URL", { exact: true })
+    .fill("https://k4os-1534.github.io/posts/admin-autosave/");
+  await expect(page.getByRole("region", { name: "Card preview" })).toContainText(
+    "Fixture description",
+  );
   await expect(page.getByRole("status")).toHaveText("Draft autosaved.");
   const deleteButton = page.getByRole("button", { name: "Delete record", exact: true });
   await deleteButton.press("Enter");

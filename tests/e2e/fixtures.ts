@@ -65,6 +65,7 @@ export function collectProblems(
     const failure = request.failure()?.errorText ?? "unknown";
     // Chromium and WebKit label cancelled navigation or theme assets differently.
     if (failure.includes("ERR_ABORTED") || failure === "Load request cancelled") return;
+    if (failure === "NS_BINDING_ABORTED" && new URL(request.url()).searchParams.has("_rsc")) return;
     problems.push(`requestfailed: ${request.url()} (${failure})`);
   });
   return problems;

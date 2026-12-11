@@ -35,6 +35,7 @@ test.describe("the document", () => {
     expect(directive("script-src")).not.toContain("unsafe-eval");
     expect(directive("style-src")).not.toContain("unsafe-inline");
     expect(directive("object-src")).toBe("object-src 'none'");
+    expect(directive("frame-src")).toBe("frame-src 'none'");
     expect(directive("frame-ancestors")).toBe("frame-ancestors 'none'");
     expect(directive("base-uri")).toBe("base-uri 'self'");
     expect(directive("form-action")).toBe("form-action 'self'");
@@ -66,7 +67,8 @@ test.describe("the document", () => {
     requests,
   }, testInfo) => {
     const origin = testInfo.project.use.baseURL!;
-    await page.goto("/");
+    await page.goto("/writeups");
+    await expect(page.getByRole("heading", { name: "Cap" })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
 
     const loaded = await page.evaluate(() =>
@@ -94,7 +96,9 @@ test.describe("the document", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 
     const levels = await page.evaluate(() =>
-      [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) => Number(h.tagName[1])),
+      [...document.querySelector("main")!.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) =>
+        Number(h.tagName[1]),
+      ),
     );
     expect(levels[0]).toBe(1);
     for (let i = 1; i < levels.length; i += 1) {
@@ -113,10 +117,7 @@ test.describe("the document", () => {
     const response = await page.goto(missing);
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("slipped off the desk");
-    await expect(page.getByRole("link", { name: "Back to the profile" })).toHaveAttribute(
-      "href",
-      "/",
-    );
+    await expect(page.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/");
     expect(await page.content()).toContain("noindex");
   });
 
@@ -255,8 +256,8 @@ test.describe("without JavaScript", () => {
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
 
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("K4os: Red Team Operator");
-    await expect(page.locator("main section[id]")).toHaveCount(12);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hi, I’m K4os.");
+    await expect(page.getByRole("link", { name: "See my work" })).toBeVisible();
     await expect(page.locator("#footer")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.classList.contains("js"))).toBe(
       false,

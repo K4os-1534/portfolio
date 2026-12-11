@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card, CardMeta, CardTitle } from "@/components/ui/card";
-import type { Dossier } from "@/lib/content/sample-data";
-export function ToolGrid({ tools }: { tools: Dossier["tools"] }) {
+import type { PortfolioContent } from "@/lib/content/sample-data";
+export function ToolGrid({ tools }: { tools: PortfolioContent["tools"] }) {
   return tools.length ? (
     <ul className="grid w-full gap-4 sm:grid-cols-2">
       {tools.map((tool) => (

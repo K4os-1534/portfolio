@@ -1,6 +1,14 @@
+import { sampleWriteups, type WriteupCard } from "@/lib/content/sample-writeups";
+import { allowedWriteupUrl } from "@/lib/site/writeups";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPortfolioClient } from "./client";
-import { sampleData, profile, channels, cpts, type Dossier } from "@/lib/content/sample-data";
+import {
+  sampleData,
+  profile,
+  channels,
+  cpts,
+  type PortfolioContent,
+} from "@/lib/content/sample-data";
 import type { Tables } from "@/supabase/types/database";
 import type { Credential } from "@/lib/site/credentials";
 
@@ -55,10 +63,11 @@ async function pages<T>(query: Paginated<T>): Promise<T[]> {
 }
 
 export interface Portfolio {
-  data: Dossier;
+  data: PortfolioContent;
   profile: typeof profile;
   credentials: Credential[];
   links: { label: string; url: string; kind: string }[];
+  writeups: WriteupCard[];
   sample: boolean;
 }
 
@@ -70,6 +79,7 @@ async function loadPortfolio(): Promise<Portfolio> {
   if (sampleMode()) {
     return {
       data: sampleData,
+      writeups: visibleWriteups(sampleWriteups),
       profile,
       links: [{ label: "GitHub", url: channels.github, kind: "github" }],
       sample: true,
@@ -97,11 +107,10 @@ async function loadPortfolio(): Promise<Portfolio> {
     ctf_events,
     tools,
     campaigns,
-    posts,
-    timeline_events,
+    cards,
     links,
     toolLinks,
-    postLinks,
+    cardLinks,
   ] = await Promise.all([
     pages(db.from("profile").select("*").order("id")),
     pages(db.from("skills").select("*").order("sort_order").order("id")),
@@ -109,19 +118,19 @@ async function loadPortfolio(): Promise<Portfolio> {
     pages(db.from("ctf_events").select("*").order("year", { ascending: false }).order("id")),
     pages(db.from("tools").select("*").order("slug")),
     pages(db.from("campaigns").select("*").order("slug")),
-    pages(db.from("posts").select("*").order("published_at", { ascending: false }).order("id")),
-    pages(db.from("timeline_events").select("*").order("sort_order").order("id")),
+    pages(db.from("blog_cards").select("*").order("sort_order").order("id")),
     pages(db.from("links").select("label,url,kind,is_sample").not("url", "is", null).order("id")),
     pages(db.from("campaign_tools").select("*").order("campaign_id").order("tool_id")),
-    pages(db.from("campaign_posts").select("*").order("campaign_id").order("post_id")),
+    pages(db.from("campaign_blog_cards").select("*").order("campaign_id").order("blog_card_id")),
   ]);
   const toolsById = new Map(tools.map((row) => [row.id, row]));
-  const postsById = new Map(posts.map((row) => [row.id, row]));
-  const data: Dossier = {
+  const writeups = visibleWriteups(cards);
+  const cardsById = new Map(writeups.map((row) => [row.id, row]));
+  const data: PortfolioContent = {
     skills: skills.map((row) => ({
       ...row,
       name: unlabel(row.name, row.is_sample),
-      confidence: row.confidence as Dossier["skills"][number]["confidence"],
+      confidence: row.confidence as PortfolioContent["skills"][number]["confidence"],
     })),
     certifications: certifications.map((row) => ({
       ...row,
@@ -129,23 +138,6 @@ async function loadPortfolio(): Promise<Portfolio> {
     })),
     ctf_events,
     tools: tools.map((row) => ({ ...row, name: unlabel(row.name, row.is_sample) })),
-    posts: posts.flatMap((row) =>
-      row.published_at
-        ? [
-            {
-              ...row,
-              status: "published" as const,
-              title: unlabel(row.title, row.is_sample),
-              published_at: row.published_at.slice(0, 10),
-            },
-          ]
-        : [],
-    ),
-    timeline_events: timeline_events.map((row) => ({
-      ...row,
-      title: unlabel(row.title, row.is_sample),
-      last_seen: row.last_seen ?? "",
-    })),
     campaigns: campaigns.map((row) => {
       const tool_records = toolLinks
         .filter((link) => link.campaign_id === row.id)
@@ -153,17 +145,17 @@ async function loadPortfolio(): Promise<Portfolio> {
           const tool = toolsById.get(link.tool_id);
           return tool ? [{ slug: tool.slug, name: unlabel(tool.name, tool.is_sample) }] : [];
         });
-      const related_posts = postLinks
+      const related_writeups = cardLinks
         .filter((link) => link.campaign_id === row.id)
         .flatMap((link) => {
-          const post = postsById.get(link.post_id);
-          return post ? [{ slug: post.slug, title: unlabel(post.title, post.is_sample) }] : [];
+          const card = cardsById.get(link.blog_card_id);
+          return card ? [{ id: card.id, title: card.title, url: card.url }] : [];
         });
       return {
         ...row,
         title: unlabel(row.title, row.is_sample),
         tool_records,
-        related_posts,
+        related_writeups,
         tools: tool_records.map((tool) => tool.name),
       };
     }),
@@ -177,6 +169,7 @@ async function loadPortfolio(): Promise<Portfolio> {
       link.url ? [{ ...link, label: unlabel(link.label, link.is_sample), url: link.url }] : [],
     ),
     data,
+    writeups,
   };
 }
 
@@ -185,4 +178,11 @@ export async function getPortfolio() {
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
   cacheTag(PUBLIC_CONTENT_TAG);
   return loadPortfolio();
+}
+
+function visibleWriteups(cards: WriteupCard[]): WriteupCard[] {
+  return cards.flatMap((card) => {
+    const url = card.published && allowedWriteupUrl(card.url);
+    return url ? [{ ...card, url }] : [];
+  });
 }

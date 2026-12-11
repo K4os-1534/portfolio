@@ -11,7 +11,7 @@ async function main() {
   const local = JSON.parse(
     execFileSync("supabase", ["status", "-o", "json"], { encoding: "utf8" }),
   );
-  assert.equal(local.API_URL, "http://127.0.0.1:54321");
+  assert.match(local.API_URL, /^http:\/\/127\.0\.0\.1:\d+$/);
   const env = {
     ...process.env,
     NEXT_PUBLIC_SUPABASE_URL: local.API_URL,

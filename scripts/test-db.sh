@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # SQL assertions run inside transactions. API tests create and remove their own local users and files.
-psql_local=(docker exec -i supabase_db_k4os-portfolio psql -X -U postgres -d postgres -v ON_ERROR_STOP=1)
+psql_local=(docker exec -i "${PORTFOLIO_TEST_DB_CONTAINER:-supabase_db_k4os-portfolio}" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1)
 "${psql_local[@]}" < supabase/tests/access.sql
 "${psql_local[@]}" < supabase/tests/integrity.sql
 snapshot() {

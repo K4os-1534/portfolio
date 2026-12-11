@@ -4,8 +4,9 @@ import { randomBytes } from "node:crypto";
 import base from "./playwright.config";
 
 const local = JSON.parse(execFileSync("supabase", ["status", "-o", "json"], { encoding: "utf8" }));
-if (local.API_URL !== "http://127.0.0.1:54321")
+if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(local.API_URL))
   throw new Error("Admin tests require the dedicated local Supabase project.");
+process.env.PORTFOLIO_TEST_DB_URL = local.API_URL;
 const key = process.env.PHASE5_TEST_KEY ?? randomBytes(32).toString("hex");
 process.env.PHASE5_TEST_KEY = key;
 process.env.PHASE5_LOCAL_SERVICE = local.SERVICE_ROLE_KEY;

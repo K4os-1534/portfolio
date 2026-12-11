@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 
-import { MotionTarget } from "@/components/motion/target";
 import { cn } from "@/lib/cn";
 
-/** Shared heading with an optional index for the existing dossier. */
+/** Shared heading used throughout the design gallery. */
 export type SectionHeaderProps = {
   /** Section number, formatted as two digits: 3 → "03". */
   readonly index?: number;
@@ -37,7 +36,7 @@ export function SectionHeader({
   className,
 }: SectionHeaderProps) {
   return (
-    <MotionTarget as="header" data-reveal className={cn("flex flex-col gap-3", className)}>
+    <header className={cn("flex flex-col gap-3", className)}>
       {index !== undefined && (
         <p className="flex items-center gap-3 mono-label text-clay-ink">
           <span aria-hidden="true" className="inline-block h-px w-8 bg-clay" />
@@ -45,13 +44,12 @@ export function SectionHeader({
         </p>
       )}
       <Heading
-        data-heading-ink
         id={headingId}
         className="font-serif text-2xl leading-tight font-medium text-ink sm:text-3xl"
       >
         {title ?? label}
       </Heading>
       {summary && <p className="max-w-[60ch] text-ink-muted">{summary}</p>}
-    </MotionTarget>
+    </header>
   );
 }

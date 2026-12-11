@@ -20,7 +20,6 @@ export const profile: {
 export const channels = {
   github: "https://github.com/K4os-1534",
   blog: "https://k4os-1534.github.io/",
-  feed: "https://k4os-1534.github.io/feed.xml",
   verifier: "https://www.hackthebox.com/certificates",
   credential: null as string | null,
 };
@@ -51,7 +50,7 @@ interface Tool {
 interface Campaign {
   is_sample?: boolean;
   lessons?: string | null;
-  related_posts?: { slug: string; title: string }[];
+  related_writeups?: { id: string; title: string; url: string }[];
   tool_records?: { slug: string; name: string }[];
   slug: string;
   title: string;
@@ -61,21 +60,6 @@ interface Campaign {
   impact: "low" | "medium" | "high";
   tools: string[];
   links: string[];
-}
-interface Post {
-  is_sample?: boolean;
-  slug: string;
-  title: string;
-  excerpt: string;
-  content_md: string;
-  tags: string[];
-  cover_path: string | null;
-  status: "published" | "draft" | "scheduled";
-  published_at: string;
-  source_date?: string | null;
-  pinned?: boolean | null;
-  reading_time: number;
-  legacy_url: string | null;
 }
 interface Certificate {
   is_sample?: boolean;
@@ -97,15 +81,6 @@ export const cpts: Certificate = {
   sort_order: 0,
 };
 
-interface TimelineEvent {
-  is_sample?: boolean;
-  semester: number;
-  title: string;
-  description: string;
-  first_seen: string;
-  last_seen: string;
-  sort_order: number;
-}
 interface CtfEvent {
   name: string;
   year: number;
@@ -113,19 +88,17 @@ interface CtfEvent {
   rank: number | null;
   platform: string | null;
   certificate_image_path: string | null;
-  writeup_post_id: string | null;
+  writeup_blog_card_id: string | null;
 }
-export interface Dossier {
+export interface PortfolioContent {
   skills: Skill[];
   tools: Tool[];
   campaigns: Campaign[];
   certifications: Certificate[];
   ctf_events: CtfEvent[];
-  posts: Post[];
-  timeline_events: TimelineEvent[];
 }
 
-export const sampleData: Dossier = {
+export const sampleData: PortfolioContent = {
   skills: [
     {
       name: "Asset mapping",
@@ -179,7 +152,7 @@ export const sampleData: Dossier = {
   campaigns: [
     {
       slug: "paper-trail",
-      title: "Operation Paper Trail",
+      title: "Paper Trail",
       objective: "Trace how a photograph changed between exports.",
       approach: "Build a contact sheet, compare metadata and keep a record of each transformation.",
       outcome: "A reviewer can follow each comparison back to the original file.",
@@ -187,7 +160,6 @@ export const sampleData: Dossier = {
       lessons:
         "Keep the original file separate from working copies and record the settings used for each export.",
       tool_records: [{ slug: "contact-sheet", name: "Contact Sheet" }],
-      related_posts: [{ slug: "reading-contact-sheets", title: "Reading a contact sheet" }],
       tools: ["Contact Sheet"],
       links: [],
     },
@@ -211,75 +183,7 @@ export const sampleData: Dossier = {
       rank: null,
       platform: null,
       certificate_image_path: null,
-      writeup_post_id: null,
-    },
-  ],
-  posts: [
-    {
-      slug: "reading-contact-sheets",
-      title: "Reading a contact sheet",
-      excerpt: "What changes when one photograph travels through three export settings?",
-      content_md:
-        "Start with the original dimensions. Compare each export at the same scale before interpreting differences in texture.",
-      tags: ["Forensics"],
-      published_at: "2026-12-04",
-    },
-    {
-      slug: "notes-that-travel",
-      title: "Notes another tester can use",
-      excerpt: "A short handoff format for evidence collected during a practice assessment.",
-      content_md:
-        "Record the observation, its source and the open question. Keeping those three fields separate makes a handoff easier to review.",
-      tags: ["Reporting"],
-      published_at: "2026-11-20",
-    },
-    {
-      slug: "after-the-ctf",
-      title: "The morning after a CTF",
-      excerpt: "Turning scattered team notes into a readable account of a challenge.",
-      content_md:
-        "Sort the notes by time and ask each teammate to annotate one decision. The finished account preserves uncertainty as well as the result.",
-      tags: ["Field notes"],
-      published_at: "2026-11-06",
-    },
-  ].map((post) => ({
-    ...post,
-    cover_path: null,
-    status: "published",
-    reading_time: 1,
-    legacy_url: null,
-  })),
-  timeline_events: [
-    {
-      semester: 1,
-      title: "Start a lab notebook",
-      description: "Keep one dated page for each question explored in the lab.",
-      first_seen: "2024-09",
-      last_seen: "2024-12",
-      sort_order: 1,
-    },
-    {
-      semester: 3,
-      title: "Write for another reader",
-      description: "Turn the notes from one practice session into a reproducible report.",
-      first_seen: "2025-09",
-      last_seen: "2025-12",
-      sort_order: 2,
-    },
-    {
-      semester: 5,
-      title: "Connect the evidence",
-      description: "Collect reports, tools and project notes in a public dossier.",
-      first_seen: "2026-09",
-      last_seen: "2026-12",
-      sort_order: 3,
+      writeup_blog_card_id: null,
     },
   ],
 };
-
-export function latestReports(posts: Post[]) {
-  return posts
-    .filter((post) => post.status === "published")
-    .sort((a, b) => b.published_at.localeCompare(a.published_at))
-    .slice(0, 3);
-}

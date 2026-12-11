@@ -1,7 +1,7 @@
 "use client";
 import "@/styles/globals.css";
 import { fontVariables } from "@/styles/fonts";
-import { DossierError } from "@/components/sections/dossier-error";
+import { PortfolioError } from "@/components/sections/portfolio-error";
 export default function GlobalError({
   unstable_retry,
   reset,
@@ -12,9 +12,9 @@ export default function GlobalError({
   return (
     <html lang="en" className={fontVariables}>
       <body>
-        <title>Dossier unavailable</title>
+        <title>Portfolio unavailable</title>
         <main>
-          <DossierError retry={unstable_retry ?? reset} />
+          <PortfolioError retry={unstable_retry ?? reset} />
         </main>
       </body>
     </html>

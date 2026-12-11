@@ -4,9 +4,13 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import type { Database } from "@/supabase/types/database";
 
-const db = createClient<Database>("http://127.0.0.1:54321", process.env.PHASE4_DB_SERVICE!, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+const db = createClient<Database>(
+  process.env.PORTFOLIO_TEST_DB_URL!,
+  process.env.PHASE4_DB_SERVICE!,
+  {
+    auth: { persistSession: false, autoRefreshToken: false },
+  },
+);
 const auth = { Authorization: "Bearer " + process.env.PHASE4_TEST_SECRET };
 const prefix = "phase4-verify";
 const ids = ["fc340000-0000-0000-0000-000000000001", "fc340000-0000-0000-0000-000000000002"];
@@ -16,7 +20,7 @@ const png = Buffer.from(
 );
 const paths = [prefix + "/first.png", prefix + "/second.png"];
 const cvObject = prefix + "/approved.pdf";
-const cvBytes = readFileSync("app/cv/sample-dossier.pdf");
+const cvBytes = readFileSync("app/cv/sample-cv.pdf");
 
 function okay<T>(result: { error: unknown; data: T }): NonNullable<T> {
   expect(result.error).toBeNull();
@@ -133,10 +137,7 @@ test("lightbox focus, arrows, swipe, close, captions and direct linking", async 
   await expect(dialog).toHaveAccessibleName("Paper Cup · Fixture organizer");
 });
 
-test("route handlers validate requests and publish only expected output", async ({
-  request,
-  page,
-}) => {
+test("route handlers validate requests and publish only expected output", async ({ request }) => {
   const cv = await request.get("/cv");
   expect(cv.ok()).toBe(true);
   expect(cv.headers()["content-disposition"]).toContain("K4os-CV.pdf");
@@ -166,35 +167,16 @@ test("route handlers validate requests and publish only expected output", async 
       .split("\n")
       .map((line) => line.split(/: (.*)/).slice(0, 2)),
   );
-  expect(Object.keys(fields)).toEqual([
-    "Contact",
-    "Expires",
-    "Preferred-Languages",
-    "Canonical",
-    "Policy",
-  ]);
+  expect(Object.keys(fields)).toEqual(["Contact", "Expires", "Preferred-Languages", "Canonical"]);
   expect(fields.Canonical).toBe("https://127.0.0.1:3100/.well-known/security.txt");
   expect(new URL(fields.Contact!).protocol).toBe("https:");
   const expiry = new Date(fields.Expires!);
   expect(expiry.toISOString().replace(".000", "")).toBe(fields.Expires);
   expect(Number(expiry)).toBeGreaterThan(Date.now());
   expect(Number(expiry) - Date.now()).toBeLessThan(366 * 86400000);
-  const feed = await request.get("/feed.xml");
-  expect(feed.headers()["content-type"]).toBe("application/rss+xml; charset=utf-8");
-  expect(
-    await page.evaluate(
-      (text) => {
-        const document = new DOMParser().parseFromString(text, "application/xml");
-        return [
-          document.documentElement.localName,
-          document.querySelector("parsererror")?.textContent ?? null,
-        ];
-      },
-      await feed.text(),
-    ),
-  ).toEqual(["rss", null]);
+  expect((await request.get("/feed.xml")).status()).toBe(410);
   expect(await (await request.get("/api/search?q=field&limit=1")).json()).toMatchObject({
-    entries: [{ href: "/tools/field-index" }],
+    entries: [{ href: "/work/tools/field-index" }],
   });
   expect((await request.get("/api/search?limit=101")).status()).toBe(400);
   expect((await request.get("/api/search?q=" + "x".repeat(121))).status()).toBe(400);
@@ -218,13 +200,7 @@ test("route handlers validate requests and publish only expected output", async 
       await request.post("/api/revalidate", { headers: { Authorization: "x".repeat(1025) } })
     ).status(),
   ).toBe(431);
-  for (const path of [
-    "/cv",
-    "/.well-known/security.txt",
-    "/feed.xml",
-    "/api/search",
-    "/media/" + paths[0],
-  ]) {
+  for (const path of ["/cv", "/.well-known/security.txt", "/api/search", "/media/" + paths[0]]) {
     expect((await request.get(path + "?invalid=1")).status(), path).toBe(400);
     expect((await request.get(path + "?invalid=" + "x".repeat(2049))).status(), path).toBe(414);
   }
@@ -239,85 +215,14 @@ test("route handlers validate requests and publish only expected output", async 
   expect((await request.get("/unknown-portfolio-route")).status()).toBe(404);
 });
 
-test("the dossier counts and profile date reflect edits after revalidation", async ({
-  page,
-  request,
-}) => {
-  const [profile] = okay(await db.from("profile").select("*"));
-  const id = "fc340000-0000-0000-0000-000000000003";
-  const post = {
-    id,
-    slug: "phase4-draft",
-    title: "Phase Four Draft",
-    excerpt: "Sealed record",
-    content_md: "Private text",
-    status: "draft" as const,
-    reading_time: 1,
-    is_public: true,
-  };
-  await page.goto("/");
-  const toolChip = page.locator("#summary").getByText(/SAMPLE · \d+ tools/);
-  const original = (await toolChip.textContent())!;
-  try {
-    okay(
-      await db.from("tools").insert({
-        id,
-        slug: "phase4-tool",
-        name: "SAMPLE Phase Four Tool",
-        purpose: "Local verification",
-        language: "Text",
-        status: "Prototype",
-        long_description_md: "Test fixture",
-        is_sample: true,
-        is_public: true,
-      }),
-    );
-    okay(await db.from("posts").insert(post));
-    okay(
-      await db
-        .from("profile")
-        .update({ summary: "SAMPLE revalidation proof" })
-        .eq("id", profile!.id),
-    );
-    await refresh(request);
-    await page.reload();
-    await expect(page.locator("#summary")).toContainText("SAMPLE revalidation proof");
-    await expect(toolChip).toHaveText(
-      original.replace(/\d+/, (number) => String(Number(number) + 1)),
-    );
-    const updated = okay(await db.from("profile").select("last_updated").single());
-    await expect(page.locator("#summary time")).toHaveText(updated.last_updated);
-    expect((await request.get("/blog/" + post.slug)).status()).toBe(404);
-    expect(await (await request.get("/api/search")).text()).not.toContain(post.title);
-    expect(await (await request.get("/feed.xml")).text()).not.toContain(post.title);
-    okay(
-      await db
-        .from("posts")
-        .update({
-          status: "published",
-          published_at: new Date().toISOString(),
-          title: "Published & public",
-        })
-        .eq("id", id),
-    );
-    await refresh(request);
-    expect((await request.get("/blog/" + post.slug)).status()).toBe(200);
-    expect(await (await request.get("/feed.xml")).text()).toContain("Published &amp; public");
-  } finally {
-    okay(await db.from("tools").delete().eq("id", id));
-    okay(await db.from("posts").delete().eq("id", id));
-    okay(await db.from("profile").update({ summary: profile!.summary }).eq("id", profile!.id));
-    await refresh(request);
-  }
-});
-
 test("new secondary pages and the open lightbox pass axe", async ({ page }) => {
   for (const path of [
     "/credentials",
-    "/tools",
-    "/tools/contact-sheet",
-    "/campaigns/paper-trail",
-    "/security",
+    "/work",
+    "/work/tools/contact-sheet",
+    "/work/projects/paper-trail",
+    "/about",
+    "/writeups",
     "/500",
   ]) {
     for (const colorScheme of ["light", "dark"] as const) {
@@ -346,7 +251,7 @@ test("new secondary pages and the open lightbox pass axe", async ({ page }) => {
 
 test("tool usage is copied through the clipboard action", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/tools/contact-sheet");
+  await page.goto("/work/tools/contact-sheet");
   await page.getByRole("button", { name: "Copy usage" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Copied." })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
@@ -354,212 +259,68 @@ test("tool usage is copied through the clipboard action", async ({ page, context
   );
 });
 
-test("scheduled report, exact legacy redirects, RSS and article tools share the public boundary", async ({
+test("published writeups are clamped, labeled and limited to approved article links", async ({
   page,
   request,
-  context,
 }) => {
-  await page.route("https://giscus.app/**", async (route) => {
-    await route.fulfill({
-      contentType: "text/html",
-      body: `<p id="theme"></p><script>
-      const output = document.querySelector('#theme');
-      output.textContent = new URL(location.href).searchParams.get('theme');
-      addEventListener('message', (event) => {
-        if (event.data?.giscus?.setConfig?.theme) output.textContent = event.data.giscus.setConfig.theme;
-      });
-      </script>`,
-    });
-  });
-  const slug = "phase-six-report";
-  const title = "SAMPLE Phase Six report";
-  const longLine = "sampleIdentifier".repeat(30);
-  const markdown = [
-    "## First section",
-    "",
-    "Searchable heliotrope evidence.[^source] $x^2$",
-    "",
-    "> [!WARNING]",
-    "> Keep the source file.",
-    "",
-    "| File | State |",
-    "| --- | --- |",
-    "| sample | safe |",
-    "",
-    "```javascript",
-    "const value = '" + longLine + "';",
-    "```",
-    "",
-    "![Paper fixture image](/media/" + paths[0] + ")",
-    "",
-    "```mermaid",
-    "flowchart LR",
-    'A["Review"] --> B["File"]',
-    "```",
-    "",
-    "## Second section",
-    "",
-    ...Array(10).fill("This is example report prose for the reading progress and layout checks.\n"),
-    "",
-    "[^source]: Sample footnote.",
-    "",
-  ].join("\n");
-  const old = "/posts/phase-six-source/";
-  const url = "/blog/" + slug;
-  const titleLink = { name: title, exact: true };
-  const tag = "Phase Six";
-  okay(
-    await db.from("posts").insert({
-      slug,
-      title,
-      excerpt: "Fixture excerpt & evidence.",
-      content_md: markdown,
-      status: "scheduled",
-      published_at: new Date(Date.now() + 86400000).toISOString(),
-      source_date: "2026-11-22",
-      pinned: true,
-      legacy_url: old,
-      tags: [tag],
-      reading_time: 3,
-      is_public: true,
-      is_sample: false,
-    }),
+  const url = "https://k4os-1534.github.io/posts/role-fixture/";
+  const rows = okay(
+    await db
+      .from("blog_cards")
+      .insert([
+        {
+          title: "Visible fixture",
+          description: "An article about documenting observations. ".repeat(3),
+          url,
+          published: true,
+          is_sample: true,
+        },
+        {
+          title: "Hidden fixture",
+          description: "Draft",
+          url: url + "draft/",
+          published: false,
+          is_sample: true,
+        },
+        {
+          title: "Unapproved fixture",
+          description: "Disallowed host",
+          url: "https://example.com/fixture",
+          published: true,
+          is_sample: true,
+        },
+      ])
+      .select("id"),
   );
   try {
-    expect((await request.get(url)).status()).toBe(404);
-    expect((await request.get(old, { maxRedirects: 0 })).status()).toBe(308);
-    expect(await (await request.get("/feed.xml")).text()).not.toContain(title);
-    expect(await (await request.get("/sitemap.xml")).text()).not.toContain(url);
+    await refresh(request);
+    await page.goto("/writeups");
+    const card = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { name: "Visible fixture" }) });
+    await expect(card.getByText("Sample", { exact: true })).toBeVisible();
+    await expect(card.locator(".line-clamp-2")).toHaveCSS("-webkit-line-clamp", "2");
+    const link = card.getByRole("link", { name: /Read on blog: Visible fixture/ });
+    await expect(link).toHaveAttribute("href", url);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(
+      page.getByRole("heading", { name: /Hidden fixture|Unapproved fixture/ }),
+    ).toHaveCount(0);
+    okay(await db.from("blog_cards").update({ published: false }).eq("url", url));
+    await refresh(request);
+    await page.reload();
+    await expect(card).toHaveCount(0);
+  } finally {
     okay(
       await db
-        .from("posts")
-        .update({ published_at: new Date(Date.now() - 1000).toISOString() })
-        .eq("slug", slug),
+        .from("blog_cards")
+        .delete()
+        .in(
+          "id",
+          rows.map((row) => row.id),
+        ),
     );
-    for (const legacy of [old, old.slice(0, -1)]) {
-      const redirect = await request.get(legacy, { maxRedirects: 0 });
-      expect(redirect.status()).toBe(301);
-      expect(redirect.headers().location).toBe("https://127.0.0.1:3100" + url);
-    }
-    const feed = await (await request.get("/feed.xml")).text();
-    const item = await page.evaluate(
-      ({ xml, wanted }) => {
-        const parsed = new DOMParser().parseFromString(xml, "application/xml");
-        const target = [...parsed.querySelectorAll("item")].find(
-          (row) => row.querySelector("title")?.textContent === wanted,
-        );
-        return target
-          ? Object.fromEntries(
-              [...target.children].map((node) => [node.localName, node.textContent]),
-            )
-          : null;
-      },
-      { xml: feed, wanted: title },
-    );
-    expect(item).toMatchObject({
-      title,
-      link: "https://127.0.0.1:3100" + url,
-      guid: "https://127.0.0.1:3100" + url,
-      description: "Fixture excerpt & evidence.",
-      pubDate: expect.any(String),
-    });
-    expect(await (await request.get("/sitemap.xml")).text()).toContain(url);
-    const og = await request.get(url + "/opengraph-image.png");
-    expect(og.headers()["content-type"]).toBe("image/png");
-    expect((await og.body()).subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
-    await page.goto("/blog");
-    await expect(page.getByRole("link", titleLink)).toBeVisible();
-    for (const query of ["Phase Six report", "heliotrope", "phase six", ""]) {
-      await page.getByRole("searchbox", { name: "Search reports" }).fill(query);
-      await page.getByRole("button", { name: "Search", exact: true }).click();
-      await expect(page.getByRole("link", titleLink)).toBeVisible();
-    }
-    await page.getByRole("searchbox").fill("zzzxxx");
-    await page.getByRole("button", { name: "Search", exact: true }).click();
-    await expect(page.getByText("No reports match your search.")).toBeVisible();
-    await page.goto("/blog");
-    for (const path of ["/blog", "/blog/tags/phase-six", url]) {
-      await page.goto(path);
-      expect(
-        (
-          await new AxeBuilder({ page })
-            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-            .analyze()
-        ).violations,
-      ).toEqual([]);
-    }
-    await expect(page.getByRole("heading", { name: title })).toBeVisible();
-    await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
-      "href",
-      "https://127.0.0.1:3100" + url,
-    );
-    await expect(page.locator("main time")).toContainText("Nov 22, 2026");
-    await expect(page.locator("math")).toHaveCount(1);
-    await expect(page.getByText("Keep the source file.")).toBeVisible();
-    await expect(page.getByText("Flowchart", { exact: true })).toBeVisible();
-    await expect(
-      page.getByRole("navigation", { name: "Adjacent reports" }).getByRole("link").first(),
-    ).toBeVisible();
-    const outline = page.getByRole("navigation", { name: "On this page" });
-    const firstChapter = outline.getByRole("link", { name: "First section" });
-    await firstChapter.click();
-    await expect(page).toHaveURL(/#section-first-section$/);
-    await expect(firstChapter).toHaveAttribute("aria-current", "location");
-    const chapter = page
-      .getByRole("navigation", { name: "On this page" })
-      .getByRole("link", { name: "Second section" });
-    await chapter.press("Enter");
-    await expect(page).toHaveURL(/#section-second-section$/);
-    await expect(chapter).toHaveAttribute("aria-current", "location");
-    await expect
-      .poll(() =>
-        page
-          .getByRole("progressbar", { name: "Reading progress" })
-          .evaluate((node: HTMLProgressElement) => node.value),
-      )
-      .toBeGreaterThan(0);
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    const copy = page.getByRole("button", { name: "Copy code" });
-    await copy.press("Enter");
-    await expect(page.getByRole("status").filter({ hasText: "Code copied." })).toHaveText(
-      "Code copied.",
-    );
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(longLine);
-    await page.evaluate(() => navigator.clipboard.writeText(""));
-    await copy.click();
-    await expect
-      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-      .toContain(longLine);
-    await expect(page.locator("[data-code-token]").first()).toBeAttached();
-    const image = page.getByRole("button", { name: "Enlarge image: Paper fixture image" });
-    await image.press("Enter");
-    await expect(page.getByRole("dialog", { name: "Paper fixture image" })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(image).toBeFocused();
-    await image.click();
-    await page.getByRole("button", { name: "Close image" }).click();
-    await expect(image).toBeFocused();
-    await page.setViewportSize({ width: 360, height: 760 });
-    expect(
-      await page.locator("pre").evaluate((element) => element.scrollWidth > element.clientWidth),
-    ).toBe(true);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.getByRole("region", { name: "Comments" }).scrollIntoViewIfNeeded();
-    const widget = page.frameLocator("giscus-widget iframe").locator("#theme");
-    await expect(widget).toHaveText("light");
-    await page.getByRole("button", { name: "Dark theme" }).first().click();
-    await expect(widget).toHaveText("dark");
-    const darkAudit = await new AxeBuilder({ page })
-      .exclude("giscus-widget")
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-      .analyze();
-    expect(darkAudit.violations).toEqual([]);
-    await page.emulateMedia({ media: "print" });
-    await expect(page.getByRole("heading", { name: title })).toBeVisible();
-    await expect(page.locator("[data-report-outline]")).toBeHidden();
-    await expect(page.locator("pre")).toHaveCSS("white-space", "pre-wrap");
-  } finally {
-    okay(await db.from("posts").delete().eq("slug", slug));
+    await refresh(request);
   }
 });

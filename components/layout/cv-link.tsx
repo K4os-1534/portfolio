@@ -1,9 +1,9 @@
 import { buttonClasses } from "@/components/ui/button";
 
-export function CvLink() {
+export function CvLink({ sample = false }: { sample?: boolean }) {
   return (
     <a href="/cv" className={buttonClasses("ghost")}>
-      Download CV
+      Download CV{sample && <span className="mono-label text-ink-muted">Sample PDF</span>}
     </a>
   );
 }

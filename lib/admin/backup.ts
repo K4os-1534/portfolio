@@ -10,14 +10,16 @@ export async function backup(client: AdminClient) {
       entities.map(async (entity) => [entity, await records(client, entity)] as const),
     ),
   );
-  for (const table of ["campaign_tools", "campaign_posts", "cv_versions"] as const) {
+  for (const table of ["campaign_tools", "campaign_blog_cards", "cv_versions"] as const) {
     const rows: unknown[] = [];
     for (let offset = 0; ; offset += 500) {
       const query = client.from(table).select("*");
       const sorted =
         table === "cv_versions"
           ? query.order("id")
-          : query.order("campaign_id").order(table === "campaign_tools" ? "tool_id" : "post_id");
+          : query
+              .order("campaign_id")
+              .order(table === "campaign_tools" ? "tool_id" : "blog_card_id");
       const { data: batch, error } = await sorted.range(offset, offset + 499);
       if (error) throw new Error("Unable to export content.");
       rows.push(...batch);
@@ -59,6 +61,6 @@ export async function backup(client: AdminClient) {
     }
   }
   for (const bucket of backupBuckets) await collect(bucket, "", 0);
-  files["content.json"] = strToU8(JSON.stringify({ version: 1, data, assets }, null, 2));
+  files["content.json"] = strToU8(JSON.stringify({ version: 2, data, assets }, null, 2));
   return zipSync(files, { level: 0 });
 }

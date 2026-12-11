@@ -25,10 +25,10 @@ do $$
 declare
   t text; persona text; db_role text; uid text; aal text;
   can_edit boolean; row_data jsonb; n integer; predicate text; source text;
-  content_tables text[] := array['profile','skills','certifications','ctf_events','tools','campaigns','posts','timeline_events','links','campaign_tools','campaign_posts'];
+  content_tables text[] := array['profile','skills','certifications','ctf_events','tools','campaigns','blog_cards','links','campaign_tools','campaign_blog_cards'];
 begin
   -- Fail closed if a new application table is added without a role test.
-  if (select count(*) from pg_tables where schemaname in ('public','private')) <> cardinality(content_tables)+4 then
+  if (select count(*) from pg_tables where schemaname in ('public','private')) <> cardinality(content_tables)+5 then
     raise exception 'Review table coverage'; end if;
   if exists(select from pg_tables where schemaname in ('public','private') and not rowsecurity)
     then raise exception 'RLS disabled'; end if;
@@ -41,7 +41,7 @@ begin
     perform set_config('request.jwt.claims',jsonb_strip_nulls(jsonb_build_object('sub',uid,'aal',aal,'role',db_role,'session_id','dec00000-0000-0000-0000-000000000003'))::text,true);
     can_edit := persona in ('admin-aal2','service_role');
     foreach t in array content_tables loop
-      select case t when 'campaign_tools' then 'campaign_id,tool_id' when 'campaign_posts' then 'campaign_id,post_id' else 'id' end into source;
+      select case t when 'campaign_tools' then 'campaign_id,tool_id' when 'campaign_blog_cards' then 'campaign_id,blog_card_id' else 'id' end into source;
       execute format('select to_jsonb(r) from public.%I r order by %s limit 1',t,source) into strict row_data;
       select string_agg(format('%I=%L',key,row_data->>key),' and ') into predicate from unnest(string_to_array(source,',')) key;
       begin
@@ -51,8 +51,10 @@ begin
         perform pg_temp.rows_are(format('delete from public.%I where %s',t,predicate),can_edit::int,true);
         perform pg_temp.rows_are(format('insert into public.%I select * from jsonb_populate_record(null::public.%I,%L)',t,t,row_data),can_edit::int,true);
         reset role;
-        if t in ('campaign_tools','campaign_posts') then
+        if t in ('campaign_tools','campaign_blog_cards') then
           update public.campaigns set is_public=false;
+        elsif t='blog_cards' then
+          update public.blog_cards set published=false;
         else
           execute format('update public.%I set is_public=false',t);
         end if;
@@ -78,7 +80,7 @@ begin
 
     -- Operational tables are writable only through their privileged functions or provisioning SQL.
     execute format('set local role %I',db_role);
-    foreach t in array array['private.admin_allowlist','private.rate_limits','public.audit_log'] loop
+    foreach t in array array['private.admin_allowlist','private.rate_limits','private.redesign_content_archive','public.audit_log'] loop
       perform pg_temp.rows_are(format('select 1 from %s limit 1',t),(can_edit and t='public.audit_log')::int,true);
       perform pg_temp.rows_are(format('delete from %s',t),0,true);
       begin
@@ -88,6 +90,7 @@ begin
       begin
         execute case t when 'private.admin_allowlist' then 'update private.admin_allowlist set user_id=user_id'
           when 'private.rate_limits' then 'update private.rate_limits set hits=hits'
+          when 'private.redesign_content_archive' then 'update private.redesign_content_archive set content=content'
           else 'update public.audit_log set operation=operation' end;
         raise exception 'Unexpected update on %',t;
       exception when insufficient_privilege then null; end;
@@ -102,7 +105,7 @@ begin
       exception when insufficient_privilege then null; end;
     end if;
     reset role;
-    raise notice 'PASS %: 11 content and relationship tables, 3 operational tables and RPC',persona;
+    raise notice 'PASS %: 10 content and relationship tables, 4 operational tables and RPC',persona;
   end loop;
 end $$;
 rollback;

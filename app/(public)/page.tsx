@@ -4,10 +4,13 @@ import { Avatar } from "@/components/brand/avatar";
 import { ButtonLink } from "@/components/ui/button";
 import { profile } from "@/lib/content/sample-data";
 
+import { hasSampleCv } from "@/lib/supabase/cv";
+
 export const instant = false;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const sampleCv = await hasSampleCv();
   return (
     <section className="mx-auto grid max-w-224 items-center gap-10 py-8 md:grid-cols-2 md:py-16">
       <div className="flex flex-col items-start gap-5">
@@ -18,7 +21,7 @@ export default function HomePage() {
           <ButtonLink href="/credentials" variant="secondary">
             Credentials
           </ButtonLink>
-          <CvLink />
+          <CvLink sample={sampleCv} />
         </div>
       </div>
       <div className="grid min-h-64 place-items-center rounded-lg border border-line bg-avatar-stage">

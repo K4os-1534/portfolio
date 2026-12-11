@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { CopyUsage } from "@/components/ui/copy-usage";
 import { getPortfolio, publicMedia } from "@/lib/supabase/public";
 import { RecordPage } from "@/components/sections/record-page";
+export const instant = false;
+
 async function lookup(slug: string) {
   if (!routeSlug.safeParse(slug).success) return;
   const { data } = await getPortfolio();

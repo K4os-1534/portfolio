@@ -140,20 +140,20 @@ async function Content({
   client: AdminClient;
   entity: NonNullable<ReturnType<typeof entityOf>>;
 }) {
-  const [initial, posts, tools, campaignPosts, campaignTools] = await Promise.all([
+  const [initial, cards, tools, campaignCards, campaignTools] = await Promise.all([
     records(client, entity),
     entity === "ctf_events" || entity === "campaigns"
-      ? client.from("posts").select("id,title").order("title")
+      ? client.from("blog_cards").select("id,title").order("title")
       : null,
     entity === "campaigns" ? client.from("tools").select("id,name").order("name") : null,
-    entity === "campaigns" ? client.from("campaign_posts").select("*") : null,
+    entity === "campaigns" ? client.from("campaign_blog_cards").select("*") : null,
     entity === "campaigns" ? client.from("campaign_tools").select("*") : null,
   ]);
-  if (posts?.error || tools?.error || campaignPosts?.error || campaignTools?.error)
+  if (cards?.error || tools?.error || campaignCards?.error || campaignTools?.error)
     throw new Error("Unable to load related content.");
   const refs = {
     tools: tools?.data?.map((row) => ({ id: row.id, label: row.name })) ?? [],
-    posts: posts?.data?.map((row) => ({ id: row.id, label: row.title })) ?? [],
+    cards: cards?.data?.map((row) => ({ id: row.id, label: row.title })) ?? [],
   };
   const campaignLinks = Object.fromEntries(
     initial.map((row) => [
@@ -163,10 +163,10 @@ async function Content({
           campaignTools?.data
             ?.filter((link) => link.campaign_id === row.id)
             .map((link) => link.tool_id) ?? [],
-        posts:
-          campaignPosts?.data
+        cards:
+          campaignCards?.data
             ?.filter((link) => link.campaign_id === row.id)
-            .map((link) => link.post_id) ?? [],
+            .map((link) => link.blog_card_id) ?? [],
       },
     ]),
   );

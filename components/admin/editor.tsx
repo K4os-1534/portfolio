@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
 import {
   assetFields,
@@ -23,20 +21,19 @@ import { adminRequest, fieldClass, uploadFile } from "./api";
 
 type References = {
   tools: { id: string; label: string }[];
-  posts: { id: string; label: string }[];
+  cards: { id: string; label: string }[];
 };
-type CampaignLinks = Record<string, { tools: string[]; posts: string[] }>;
+type CampaignLinks = Record<string, { tools: string[]; cards: string[] }>;
 const labels: Record<string, string> = {
-  content_md: "Markdown",
   long_description_md: "Long description",
   is_public: "Public visibility",
   is_sample: "Sample content",
-  published_at: "Publication time (UTC)",
+  published: "Published",
   image_alt: "Image alternative text",
   url: "URL",
   repo_url: "Repository URL",
   verify_url: "Verification URL",
-  writeup_post_id: "Linked writeup",
+  writeup_blog_card_id: "Linked writeup",
   feature: "Features",
   email_fragments: "Encoded email fragments",
 };
@@ -51,37 +48,6 @@ function valuesOf(entity: Entity, row: AdminRecord | null) {
 function title(row: AdminRecord) {
   return String(row.title ?? row.name ?? row.label ?? row.tagline ?? row.id);
 }
-function dateValue(value: EditorValue | undefined) {
-  if (!value || typeof value !== "string") return "";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 16);
-}
-function TimeField({
-  value,
-  edit,
-  invalid,
-  id,
-}: {
-  value: EditorValue | undefined;
-  edit: (value: EditorValue) => void;
-  invalid: boolean;
-  id: string;
-}) {
-  return (
-    <input
-      className={fieldClass}
-      id={id}
-      aria-describedby={invalid ? "issue-published_at" : undefined}
-      type="datetime-local"
-      value={dateValue(value)}
-      aria-invalid={invalid}
-      onChange={(event) =>
-        edit(event.target.value ? new Date(event.target.value + "Z").toISOString() : null)
-      }
-    />
-  );
-}
-
 export function AdminEditor({
   entity,
   initial,
@@ -98,7 +64,7 @@ export function AdminEditor({
   const [version, setVersion] = useState<AdminRecord | null>(first);
   const [fields, setFields] = useState(() => valuesOf(entity, first));
   const [selectedLinks, setSelectedLinks] = useState(
-    () => campaignLinks[first?.id ?? ""] ?? { tools: [], posts: [] },
+    () => campaignLinks[first?.id ?? ""] ?? { tools: [], cards: [] },
   );
   const [visibility, setVisibility] = useState<"private" | "public">("private");
   const [dirty, setDirty] = useState(false);
@@ -140,7 +106,7 @@ export function AdminEditor({
     setIssues({});
     setError("");
     setStatus("");
-    setSelectedLinks(campaignLinks[row?.id ?? ""] ?? { tools: [], posts: [] });
+    setSelectedLinks(campaignLinks[row?.id ?? ""] ?? { tools: [], cards: [] });
     titleRef.current?.focus();
   }
   const save = useCallback(
@@ -199,12 +165,12 @@ export function AdminEditor({
     [entity, fields, version],
   );
   useEffect(() => {
-    if (entity !== "posts" || fields.status !== "draft" || !dirty) return;
+    if (entity !== "blog_cards" || fields.published !== false || !dirty) return;
     const timer = setTimeout(() => {
       void save(true);
     }, 2200);
     return () => clearTimeout(timer);
-  }, [dirty, entity, fields.status, save]);
+  }, [dirty, entity, fields.published, save]);
 
   async function remove() {
     if (!version || flight.current) return;
@@ -305,9 +271,7 @@ export function AdminEditor({
         ? entity === "certifications"
           ? ["ctf", "professional"]
           : ["github", "linkedin", "htb", "thm", "discord", "blog", "rss", "email", "other"]
-        : name === "status" && entity !== "posts"
-          ? undefined
-          : selectFields[name];
+        : selectFields[name];
     if (booleanFields.has(name))
       return (
         <input
@@ -330,9 +294,7 @@ export function AdminEditor({
           ))}
         </select>
       );
-    if (name === "published_at")
-      return <TimeField id={fieldId} value={value} edit={onEdit} invalid={invalid} />;
-    if (name === "writeup_post_id")
+    if (name === "writeup_blog_card_id")
       return (
         <select
           {...common}
@@ -340,7 +302,7 @@ export function AdminEditor({
           onChange={(event) => onEdit(event.target.value || null)}
         >
           <option value="">No writeup</option>
-          {refs.posts.map((post) => (
+          {refs.cards.map((post) => (
             <option key={post.id} value={post.id}>
               {post.label}
             </option>
@@ -361,7 +323,7 @@ export function AdminEditor({
         <textarea
           {...common}
           value={String(value ?? "")}
-          rows={name === "content_md" ? 12 : 3}
+          rows={3}
           onChange={(event) => onEdit(event.target.value || null)}
         />
       );
@@ -568,29 +530,23 @@ export function AdminEditor({
             {error}
           </p>
         )}
-        {entity === "posts" && (
+        {entity === "blog_cards" && (
           <section
-            aria-label="Live Markdown preview"
+            aria-label="Card preview"
             className="w-full rounded-md border border-line bg-surface p-5 wrap-anywhere"
           >
-            <h2 className="font-serif text-xl">Live Markdown preview</h2>
-            <div className="max-w-[68ch]">
-              <ReactMarkdown
-                skipHtml
-                remarkPlugins={[remarkGfm]}
-                components={{ img: ({ alt }) => <span>{alt ?? "Image"}</span> }}
-              >
-                {String(fields.content_md ?? "")}
-              </ReactMarkdown>
-            </div>
+            <h2 className="font-serif text-xl">Card preview</h2>
+            <p className="font-medium">{String(fields.title ?? "Writeup title")}</p>
+            <p className="line-clamp-2">{String(fields.description ?? "")}</p>
+            <p className="text-sm text-ink-muted">{fields.published ? "Published" : "Draft"}</p>
           </section>
         )}
         {entity === "campaigns" && version && (
           <div className="flex flex-col items-start gap-3">
             <h2 className="font-serif text-xl">Campaign links</h2>
-            {(["tools", "posts"] as const).map((key) => (
+            {(["tools", "cards"] as const).map((key) => (
               <label key={key} className="w-full">
-                {key === "tools" ? "Related tools" : "Related posts"}
+                {key === "tools" ? "Related tools" : "Related writeups"}
                 <select
                   className={fieldClass}
                   multiple

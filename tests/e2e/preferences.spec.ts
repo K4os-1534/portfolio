@@ -113,10 +113,7 @@ test.describe("theme", () => {
     await recordBackground(context);
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page.locator("[data-motion-visible]")).toHaveAttribute(
-      "data-motion-visible",
-      "true",
-    );
+    await expect(themeButton(page, "Dark")).toHaveAttribute("aria-pressed", "true");
 
     // Inject one frame after hydration so startup effects cannot overwrite the control.
     await page.evaluate(
@@ -258,7 +255,7 @@ test.describe("animations toggle", () => {
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
-    const button = page.getByRole("link", { name: /Download Full Dossier/ });
+    const button = page.getByRole("banner").getByRole("link", { name: "Download CV", exact: true });
 
     const duration = () => button.evaluate((el) => getComputedStyle(el).transitionDuration);
     expect(await duration()).not.toBe("0s");

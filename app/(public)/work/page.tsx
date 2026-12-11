@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { projectHref } from "@/lib/site/config";
 
+export const instant = false;
 export const metadata = { title: "Work", alternates: { canonical: "/work" } };
 
 export default async function WorkPage() {
@@ -56,7 +57,7 @@ export default async function WorkPage() {
               icon="terminal"
               name={skill.name}
               level={skill.confidence === 5 ? 4 : skill.confidence}
-              evidence={(skill.is_sample ? "Sample. " : "") + skill.evidence_note}
+              evidence={(skill.is_sample !== false ? "Sample. " : "") + skill.evidence_note}
             />
           ))}
         </div>

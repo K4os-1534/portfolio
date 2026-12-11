@@ -1,3 +1,4 @@
+import { sampleWriteups } from "../lib/content/sample-writeups";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { profile, sampleData, channels, cpts } from "../lib/content/sample-data";
@@ -39,7 +40,13 @@ const label = (s: string) => "SAMPLE · " + s;
 content("profile", "singleton", { ...profile, tagline: label(profile.tagline) });
 for (const r of sampleData.skills) content("skills", r.name, { ...r, name: label(r.name) });
 for (const r of sampleData.tools) content("tools", r.slug, { ...r, name: label(r.name) });
-for (const r of sampleData.posts) content("posts", r.slug, { ...r, title: label(r.title) });
+for (const { id: key, ...card } of sampleWriteups)
+  insert("blog_cards", {
+    ...card,
+    id: id("blog_cards", key),
+    created_at: stamp,
+    updated_at: stamp,
+  });
 content("certifications", cpts.name, { ...cpts, name: label(cpts.name) });
 for (const r of sampleData.certifications)
   content("certifications", r.name, {
@@ -50,13 +57,6 @@ for (const r of sampleData.certifications)
     platform: "Practice event",
   });
 for (const r of sampleData.ctf_events) content("ctf_events", r.name, { ...r, name: label(r.name) });
-for (const r of sampleData.timeline_events)
-  content("timeline_events", r.title, {
-    ...r,
-    title: label(r.title),
-    first_seen: r.first_seen + "-01",
-    last_seen: r.last_seen + "-01",
-  });
 for (const r of sampleData.campaigns) {
   content("campaigns", r.slug, {
     slug: r.slug,
@@ -78,9 +78,9 @@ for (const r of sampleData.campaigns) {
     });
   }
 }
-insert("campaign_posts", {
+insert("campaign_blog_cards", {
   campaign_id: id("campaigns", "paper-trail"),
-  post_id: id("posts", "reading-contact-sheets"),
+  blog_card_id: id("blog_cards", "cap-machine"),
   updated_at: stamp,
 });
 content("links", "github", { label: label("GitHub"), kind: "github", url: channels.github });

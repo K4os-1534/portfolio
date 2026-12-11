@@ -1,3 +1,4 @@
+import { WRITEUP_MOTIFS, writeupUrl } from "@/lib/site/writeups";
 import { z } from "zod";
 import { routeSlug, storagePath } from "@/lib/site/request";
 
@@ -25,7 +26,6 @@ const sort_order = z.number().int().min(0).max(1000000);
 const publicFields = { is_public, is_sample };
 const year = z.number().int().min(1970).max(9999);
 const day = z.iso.date();
-const dateTime = z.iso.datetime({ offset: true }).nullable();
 
 export const forms = {
   profile: z
@@ -77,7 +77,7 @@ export const forms = {
       rank: z.number().int().min(1).nullable(),
       platform: optionalText,
       certificate_image_path: asset,
-      writeup_post_id: z.guid().nullable(),
+      writeup_blog_card_id: z.guid().nullable(),
       ...publicFields,
     })
     .strict(),
@@ -111,46 +111,22 @@ export const forms = {
       ...publicFields,
     })
     .strict(),
-  posts: z
+  blog_cards: z
     .object({
-      slug: routeSlug,
-      title,
-      excerpt: text(1000),
-      content_md: markdown,
-      tags: list(title),
-      cover_path: asset,
-      status: z.enum(["draft", "published", "scheduled"]),
-      published_at: dateTime,
-      source_date: day.nullable().optional(),
-      pinned: z.boolean().optional(),
-      reading_time: z.number().int().min(1).max(10000),
-      legacy_url: z
+      title: text(80),
+      description: text(160),
+      url: z
         .string()
-        .max(2048)
-        .regex(/^\/(?!\/)[^\\\s]+$/)
-        .nullable(),
-      ...publicFields,
-    })
-    .strict()
-    .refine((row) => row.status !== "scheduled" || row.published_at, {
-      path: ["published_at"],
-      message: "Choose a publication time.",
-    }),
-  timeline_events: z
-    .object({
-      semester: z.number().int().min(1),
-      title,
-      description: paragraph,
-      first_seen: day,
-      last_seen: day.nullable(),
+        .trim()
+        .refine((value) => Boolean(writeupUrl(value)), "Use an HTTPS article URL."),
+      tag: text(40).nullable(),
+      motif: z.enum(WRITEUP_MOTIFS),
+      cover_path: asset,
       sort_order,
-      ...publicFields,
+      published: z.boolean(),
+      is_sample,
     })
-    .strict()
-    .refine((row) => !row.last_seen || row.last_seen >= row.first_seen, {
-      path: ["last_seen"],
-      message: "The end date must follow the start date.",
-    }),
+    .strict(),
   links: z
     .object({
       label: title,
@@ -195,8 +171,7 @@ export const entityLabels: Record<Entity, string> = {
   ctf_events: "CTF events",
   tools: "Tools",
   campaigns: "Campaigns",
-  posts: "Posts",
-  timeline_events: "Timeline",
+  blog_cards: "Writeups",
   links: "Links",
 };
 
@@ -214,27 +189,16 @@ export const longFields = new Set([
   "approach",
   "outcome",
   "lessons",
-  "excerpt",
-  "content_md",
   "long_description_md",
   "usage_example",
 ]);
-export const numberFields = new Set([
-  "sort_order",
-  "confidence",
-  "year",
-  "event_year",
-  "rank",
-  "semester",
-  "reading_time",
-]);
-export const dateFields = new Set(["issued_on", "first_seen", "last_seen", "source_date"]);
+export const numberFields = new Set(["sort_order", "confidence", "year", "event_year", "rank"]);
+export const dateFields = new Set(["issued_on"]);
 export const listFields = new Set([
   "features",
   "requirements",
   "changelog",
   "links",
-  "tags",
   "email_fragments",
 ]);
 export const assetFields = new Set([
@@ -244,19 +208,18 @@ export const assetFields = new Set([
   "demo_media_path",
   "cover_path",
 ]);
-export const booleanFields = new Set(["is_public", "is_sample", "pinned"]);
+export const booleanFields = new Set(["is_public", "is_sample", "published"]);
 export const selectFields: Record<string, readonly string[]> = {
-  status: ["draft", "published", "scheduled"],
+  motif: WRITEUP_MOTIFS,
   impact: ["low", "medium", "high"],
 };
 export function defaultsFor(entity: Entity): EditorFields {
   const defaults: EditorFields = {
     confidence: 3,
     sort_order: 0,
-    reading_time: 1,
-    semester: 1,
+    motif: "notebook",
     impact: "medium",
-    status: entity === "posts" ? "draft" : "Prototype",
+    status: "Prototype",
     kind: entity === "certifications" ? "ctf" : "other",
   };
   return Object.fromEntries(

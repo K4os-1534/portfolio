@@ -26,12 +26,12 @@ export async function GET(request: Request) {
     )
       return new Response("CV unavailable.", { status: 503 });
   } else {
-    file = new Uint8Array(await readFile(path.join(process.cwd(), "app/cv/sample-dossier.pdf")));
+    file = new Uint8Array(await readFile(path.join(process.cwd(), "app/cv/sample-cv.pdf")));
   }
   return new Response(file, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${key ? "K4os-CV.pdf" : "K4os-SAMPLE-dossier.pdf"}"`,
+      "Content-Disposition": `attachment; filename="${key ? "K4os-CV.pdf" : "K4os-SAMPLE-CV.pdf"}"`,
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "no-store",
     },

@@ -78,7 +78,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/admi
         .object({
           id: z.guid(),
           tools: z.array(z.guid()).max(32),
-          posts: z.array(z.guid()).max(32),
+          cards: z.array(z.guid()).max(32),
         })
         .strict()
         .safeParse(await jsonBody(request));
@@ -86,7 +86,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/admi
       const { error } = await client.rpc("replace_campaign_links", {
         campaign: input.data.id,
         tools: input.data.tools,
-        posts: input.data.posts,
+        cards: input.data.cards,
       });
       if (error) throw new InputError("Campaign links could not be saved.");
       invalidatePublic();

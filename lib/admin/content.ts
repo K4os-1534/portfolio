@@ -1,3 +1,4 @@
+import { allowedWriteupUrl } from "@/lib/site/writeups";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { PUBLIC_CONTENT_TAG } from "@/lib/supabase/public";
@@ -69,7 +70,7 @@ export async function mutateContent(client: AdminClient, kind: "save" | "delete"
     ([name, value]) =>
       assetFields.has(name) && typeof value === "string" && value.startsWith("drafts/"),
   );
-  if (values.is_public && privateFields.length)
+  if (("published" in values ? values.published : values.is_public) && privateFields.length)
     return {
       issues: Object.fromEntries(
         privateFields.map(([name]) => [
@@ -78,10 +79,10 @@ export async function mutateContent(client: AdminClient, kind: "save" | "delete"
         ]),
       ),
     };
-  if ("status" in values && "published_at" in values) {
-    if (values.status === "published" && !values.published_at)
-      values.published_at = new Date().toISOString();
-    if (values.status === "draft") values.is_public = false;
+  if ("published" in values) {
+    const url = allowedWriteupUrl(values.url);
+    if (!url) return { issues: { url: "Use an article URL on an approved blog host." } };
+    values.url = url;
   }
   const query = id
     ? client.from(table).update(values).eq("id", id).eq("updated_at", updatedAt!)

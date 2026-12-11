@@ -50,50 +50,20 @@ test("open mobile menu: no violations", async ({ page }) => {
 
 test("focused and hovered states keep enough contrast", async ({ page }) => {
   await page.goto("/");
-  const button = page.getByRole("link", { name: /Download Full Dossier/ });
+  const button = page.getByRole("banner").getByRole("link", { name: "Download CV", exact: true });
   await button.hover();
   await button.focus();
   expect(await violations(page)).toEqual([]);
 });
 
-test("the first reveal frame keeps text contrast", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.addInitScript(() => {
-    const observer = new MutationObserver((records) => {
-      for (const { target } of records) {
-        if (!(target instanceof Element) || !target.matches("[data-revealed]")) continue;
-        for (const animation of target.getAnimations()) {
-          animation.pause();
-          animation.currentTime = 0;
-        }
-      }
-    });
-    observer.observe(document, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["data-revealed"],
-    });
-  });
+test("open Contact panel: no violations", async ({ page }) => {
   await page.goto("/");
-  const profile = page.locator("#profile > header");
-  await profile.evaluate((element) =>
-    element.scrollIntoView({ block: "center", behavior: "instant" }),
-  );
-  await expect(profile).toHaveAttribute("data-revealed", "");
-  await expect
-    .poll(() =>
-      profile.evaluate((element) =>
-        element
-          .getAnimations()
-          .some((animation) => animation.playState === "paused" && animation.currentTime === 0),
-      ),
-    )
-    .toBe(true);
+  await page.getByRole("button", { name: "Contact", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Contact K4os" })).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });
 
-test.describe("dossier viewport matrix", () => {
+test.describe("home viewport matrix", () => {
   for (const colorScheme of ["light", "dark"] as const) {
     for (const width of [320, 360, 390, 768, 1024, 1280, 1440, 1920]) {
       test(`${width}px in ${colorScheme}`, async ({ page, browserName }) => {
@@ -112,14 +82,12 @@ test.describe("dossier viewport matrix", () => {
 
 for (const route of [
   "/credentials",
-  "/blog",
-  "/security",
-  "/tools/field-index",
-  "/tools/contact-sheet",
-  "/campaigns/paper-trail",
-  "/blog/reading-contact-sheets",
-  "/blog/notes-that-travel",
-  "/blog/after-the-ctf",
+  "/work",
+  "/writeups",
+  "/about",
+  "/work/tools/field-index",
+  "/work/tools/contact-sheet",
+  "/work/projects/paper-trail",
 ]) {
   test(`linked page ${route} has accessible content in both themes`, async ({ page }) => {
     for (const colorScheme of ["light", "dark"] as const) {

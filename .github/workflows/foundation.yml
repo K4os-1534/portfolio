@@ -16,14 +16,12 @@ jobs:
       - run: pnpm audit
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test:e2e
-      - run: pnpm exec playwright test -c playwright.motion.config.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: browser-evidence
           path: test-results/
       - run: pnpm exec playwright test -c playwright.gallery.config.ts
-      - run: pnpm exec playwright test -c playwright.motion-dev.config.ts
       - name: Scan source and generated browser assets for secrets
         run: |
           docker run --rm -v "$PWD:/src:ro" zricethezav/gitleaks:v8.24.3 git /src --redact

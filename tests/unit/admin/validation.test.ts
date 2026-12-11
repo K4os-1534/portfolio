@@ -51,19 +51,7 @@ describe("admin session and request validation", () => {
       readBody(new Request("https://portfolio.example/api", { method: "POST", body: "abcd" }), 2),
     ).rejects.toThrow("too large");
   });
-  it("rejects date ordering, missing alternative text, unsafe URLs, and unbounded ranks", () => {
-    expect(
-      forms.timeline_events.safeParse({
-        semester: 1,
-        title: "Test",
-        description: "Example",
-        first_seen: "2026-01-02",
-        last_seen: "2026-01-01",
-        sort_order: 0,
-        is_public: false,
-        is_sample: true,
-      }).success,
-    ).toBe(false);
+  it("rejects missing alternative text, unsafe URLs, and unbounded ranks", () => {
     const sample = {
       name: "Test",
       issuer: "Verified",

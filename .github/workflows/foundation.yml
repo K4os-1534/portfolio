@@ -13,6 +13,7 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm design:room:check
       - run: pnpm audit
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test:e2e

@@ -1,3 +1,4 @@
+import { ProjectCover, SkillArt } from "@/components/illustrations/catalog-art";
 import { getPortfolio } from "@/lib/supabase/public";
 import { ToolGrid } from "@/components/sections/tool-grid";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -27,6 +28,7 @@ export default async function WorkPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {data.campaigns.map((project) => (
             <Card key={project.slug}>
+              <ProjectCover />
               <Card.Header>
                 <CardTitle>{project.title}</CardTitle>
               </Card.Header>
@@ -55,6 +57,7 @@ export default async function WorkPage() {
             <SkillTile
               key={skill.name}
               icon="terminal"
+              art={<SkillArt kind={skill.tactic === "Reconnaissance" ? "mapping" : "evidence"} />}
               name={skill.name}
               level={skill.confidence === 5 ? 4 : skill.confidence}
               evidence={(skill.is_sample !== false ? "Sample. " : "") + skill.evidence_note}

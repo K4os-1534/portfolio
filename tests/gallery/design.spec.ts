@@ -77,3 +77,18 @@ test("avatar has source layers and standalone brand assets resolve", async ({ pa
     expect(response.headers()["content-type"], asset).toMatch(/^image\//);
   }
 });
+
+test("the illustration gallery renders each standalone prop and catalog sample", async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/design");
+  const illustrations = page.getByRole("region", { name: "Illustrations" });
+  await expect(illustrations.locator("figure")).toHaveCount(17);
+  await expect(illustrations.locator("svg[data-illustration]")).toHaveCount(9);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const preview = await request.get("/opengraph-image.png");
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()["content-type"]).toContain("image/png");
+});

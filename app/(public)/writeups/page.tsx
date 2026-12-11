@@ -2,20 +2,14 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
-import { Icon, type IconName } from "@/components/ui/icon";
-import type { WriteupCard } from "@/lib/content/sample-writeups";
+import { Icon } from "@/components/ui/icon";
+import { WriteupMotif } from "@/components/illustrations/catalog-art";
 import { channels } from "@/lib/content/sample-data";
 import { getPortfolio, publicMedia } from "@/lib/supabase/public";
 import { showSampleBadges } from "@/lib/site/writeups";
 
 export const instant = false;
 export const metadata = { title: "Writeups", alternates: { canonical: "/writeups" } };
-
-const coverIcons: Record<WriteupCard["motif"], IconName> = {
-  notebook: "book",
-  terminal: "terminal",
-  lens: "lens",
-};
 
 export default async function WriteupsPage() {
   const { writeups } = await getPortfolio();
@@ -39,9 +33,7 @@ export default async function WriteupsPage() {
                       className="h-32 w-full object-cover"
                     />
                   ) : (
-                    <div className="grid h-24 place-items-center bg-ember-wash text-ember-wash-ink">
-                      <Icon name={coverIcons[card.motif]} className="size-10" />
-                    </div>
+                    <WriteupMotif motif={card.motif} />
                   )}
                   <Card.Header className="pt-2 sm:pt-2">
                     <CardTitle as="h2">{card.title}</CardTitle>

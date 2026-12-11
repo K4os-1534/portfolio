@@ -1,3 +1,4 @@
+import { ArtSpecimens } from "@/components/illustrations/art-specimens";
 import type { Metadata } from "next";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -146,6 +147,9 @@ export default function DesignPage() {
             <a className="gallery-link" href="#components">
               Components
             </a>
+            <a className="gallery-link" href="#illustrations">
+              Illustrations
+            </a>
           </nav>
         </div>
         <figure className="grid min-h-48 place-items-center rounded-lg border border-line bg-avatar-stage shadow-sm sm:min-h-60">
@@ -271,6 +275,9 @@ export default function DesignPage() {
           <Loader label="Loading credentials…" />
         </div>
         <EmptyState title="No matching credentials" description="Try a different filter." />
+      </GallerySection>
+      <GallerySection id="illustrations" title="Illustrations">
+        <ArtSpecimens />
       </GallerySection>
     </main>
   );

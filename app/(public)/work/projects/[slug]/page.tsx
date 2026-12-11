@@ -1,3 +1,4 @@
+import { ProjectCover } from "@/components/illustrations/catalog-art";
 import { routeSlug } from "@/lib/site/request";
 import { notFound } from "next/navigation";
 import { getPortfolio } from "@/lib/supabase/public";
@@ -29,6 +30,9 @@ export default async function Page({ params }: PageProps<"/work/projects/[slug]"
       title={row.title}
       back="/work"
     >
+      <div className="w-full max-w-112 overflow-hidden rounded-md">
+        <ProjectCover />
+      </div>
       <h2 className="font-serif text-xl">Objective</h2>
       <p>{row.objective}</p>
       <h2 className="font-serif text-xl">Approach</h2>

@@ -1,3 +1,4 @@
+import { ToolCover } from "@/components/illustrations/catalog-art";
 import Link from "next/link";
 import { Card, CardMeta, CardTitle } from "@/components/ui/card";
 import type { PortfolioContent } from "@/lib/content/sample-data";
@@ -6,6 +7,7 @@ export function ToolGrid({ tools }: { tools: PortfolioContent["tools"] }) {
     <ul className="grid w-full gap-4 sm:grid-cols-2">
       {tools.map((tool) => (
         <Card as="li" key={tool.slug} className="min-w-0">
+          <ToolCover kind={tool.slug === "contact-sheet" ? "lens" : "terminal"} />
           <Card.Header>
             <CardMeta>
               {tool.is_sample !== false ? "SAMPLE · " : ""}

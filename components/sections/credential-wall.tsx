@@ -1,5 +1,6 @@
 "use client";
 
+import { CptsArt } from "@/components/illustrations/catalog-art";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { channels, cpts } from "@/lib/content/sample-data";
@@ -101,6 +102,11 @@ export function CredentialWall({ rows }: { rows: Credential[] }) {
         .filter((row) => row.kind === "professional")
         .map((row) => (
           <Card key={row.id}>
+            {row.name === cpts.name && (
+              <div className="flex justify-center bg-surface-raised pt-2">
+                <CptsArt />
+              </div>
+            )}
             <Card.Header>
               <CardMeta>
                 {row.sample ? "SAMPLE · " : ""}

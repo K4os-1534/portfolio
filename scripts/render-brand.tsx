@@ -38,16 +38,21 @@ function renderGrain(theme: "light" | "dark") {
 async function renderBrand() {
   const avatar = svgBuffer(renderToStaticMarkup(<Avatar />));
   const sizedAvatar = (size: number) => sharp(avatar).resize(size, size);
-  const socialBackdrop = svgBuffer(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-      <rect width="1200" height="630" fill="var(--bg)"/>
-      <path d="M0 0H470L903 630H520Z" fill="var(--honey)" opacity=".23"/>
-      <rect x="29" y="29" width="1142" height="572" rx="22" fill="none" stroke="var(--border)"/>
-      <rect x="401" y="116" width="398" height="398" rx="36" fill="var(--surface)" stroke="var(--border)"/>
-    </svg>`,
-  );
-  const share = await sharp(socialBackdrop)
-    .composite([{ input: await sizedAvatar(346).png().toBuffer(), gravity: "centre" }])
+  const socialLayer = (layer: "back" | "desk") =>
+    sharp("public/illustrations/room-light-wide-" + layer + ".svg")
+      .resize(1200, 630, { fit: "fill" })
+      .png()
+      .toBuffer();
+  const [backdrop, desk, subject] = await Promise.all([
+    socialLayer("back"),
+    socialLayer("desk"),
+    sizedAvatar(330).png().toBuffer(),
+  ]);
+  const share = await sharp(backdrop)
+    .composite([
+      { input: subject, left: 435, top: 131 },
+      { input: desk, left: 0, top: 0 },
+    ])
     .png({ palette: true, quality: 95 })
     .toBuffer();
 

@@ -1,3 +1,4 @@
+import { ToolCover } from "@/components/illustrations/catalog-art";
 import { routeSlug } from "@/lib/site/request";
 import { notFound } from "next/navigation";
 import { CopyUsage } from "@/components/ui/copy-usage";
@@ -31,6 +32,11 @@ export default async function Page({ params }: PageProps<"/work/tools/[slug]">) 
       title={row.name}
       back="/work"
     >
+      {!demo && (
+        <div className="w-full max-w-112 overflow-hidden rounded-md">
+          <ToolCover kind={row.slug === "contact-sheet" ? "lens" : "terminal"} />
+        </div>
+      )}
       <p>{row.purpose}</p>
       <p>{row.long_description_md}</p>
       <p>

@@ -4,7 +4,7 @@
  * The public address of the site, from one environment variable.
  *
  * Adding a custom domain later is a change to `NEXT_PUBLIC_SITE_URL` and
- * nothing else: every canonical URL, sitemap entry, RSS link, Open Graph
+ * nothing else: every canonical URL, sitemap entry, Open Graph
  * image URL and redirect target is built from this function.
  */
 export function getSiteUrl(): string {
@@ -40,9 +40,20 @@ export function absoluteUrl(path: string): string {
 export const SITE = {
   /** The only name used anywhere in public. */
   alias: "K4os",
-  title: "K4os: Red Team Operator",
+  title: "K4os | Red Team Portfolio",
   description:
-    "The threat-actor profile of K4os, a red team student: capabilities, tools, campaigns, credentials and intel reports.",
+    "Tools, projects, credentials and writeups from K4os, a red team student in Pakistan.",
   locale: "en",
   author: "K4os",
 } as const;
+
+export const NAVIGATION = [
+  { href: "/", label: "Home" },
+  { href: "/work", label: "Work" },
+  { href: "/credentials", label: "Credentials" },
+  { href: "/writeups", label: "Writeups" },
+  { href: "/about", label: "About" },
+] as const;
+
+export const toolHref = (slug: string) => `/work/tools/${slug}`;
+export const projectHref = (slug: string) => `/work/projects/${slug}`;

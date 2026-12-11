@@ -8,7 +8,7 @@ export function RecordPage({
 }: {
   label: string;
   title: string;
-  back: string;
+  back?: string;
   children: ReactNode;
 }) {
   return (
@@ -16,9 +16,11 @@ export function RecordPage({
       <p className="mono-label text-clay-ink">{label}</p>
       <h1 className="font-serif text-3xl">{title}</h1>
       {children}
-      <ButtonLink href={"/#" + back} variant="secondary">
-        Return to dossier
-      </ButtonLink>
+      {back && (
+        <ButtonLink href={back} variant="secondary">
+          Back to Work
+        </ButtonLink>
+      )}
     </article>
   );
 }

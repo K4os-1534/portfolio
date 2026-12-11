@@ -19,21 +19,14 @@ export async function GET(request: Request) {
       sample: is_sample ?? true,
       title: name,
       summary: purpose,
-      href: "/tools/" + slug,
+      href: "/work/tools/" + slug,
     })),
     ...data.campaigns.map(({ slug, title, objective, is_sample }) => ({
       kind: "campaign",
       sample: is_sample ?? true,
       title,
       summary: objective,
-      href: "/campaigns/" + slug,
-    })),
-    ...data.posts.map(({ slug, title, excerpt, is_sample }) => ({
-      kind: "report",
-      sample: is_sample ?? true,
-      title,
-      summary: excerpt,
-      href: "/blog/" + slug,
+      href: "/work/projects/" + slug,
     })),
     ...credentials.map(({ id, name, issuer, image, sample }) => ({
       kind: "credential",

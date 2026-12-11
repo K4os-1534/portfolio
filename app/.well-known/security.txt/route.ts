@@ -11,8 +11,7 @@ export function GET(request: Request) {
     "Expires: 2027-12-01T00:00:00Z",
     "Preferred-Languages: en",
   ];
-  if (canonical.startsWith("https:"))
-    fields.push(`Canonical: ${canonical}`, `Policy: ${absoluteUrl("/security")}`);
+  if (canonical.startsWith("https:")) fields.push(`Canonical: ${canonical}`);
   return new Response(fields.join("\n") + "\n", {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });

@@ -10,13 +10,7 @@ import { cn } from "@/lib/cn";
  * that what a sighted visitor reads and what a screen reader or voice control
  * speaks are the same words (WCAG 2.5.3, Label in Name).
  */
-export function Brand({
-  className,
-  showDescriptor = true,
-}: {
-  readonly className?: string;
-  readonly showDescriptor?: boolean;
-}) {
+export function Brand({ className }: { readonly className?: string }) {
   return (
     <Link
       href="/"
@@ -34,11 +28,6 @@ export function Brand({
       </span>
       <span className="flex flex-col gap-1 leading-none">
         <span className="font-serif text-lg font-semibold text-ink">K4os</span>
-        {showDescriptor && (
-          <span className="mono-label text-clay-ink group-hover:text-ember-wash-ink">
-            Threat profile
-          </span>
-        )}
       </span>
       <span className="sr-only"> — home</span>
     </Link>

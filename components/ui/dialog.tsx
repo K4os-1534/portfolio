@@ -8,31 +8,65 @@ import { Icon } from "./icon";
 export function Dialog({
   title,
   triggerLabel,
+  triggerVariant = "secondary",
   children,
 }: {
   title: string;
   triggerLabel: string;
+  triggerVariant?: "primary" | "secondary";
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const titleId = useId();
 
   return (
     <>
       <Button
-        variant="secondary"
+        variant={triggerVariant}
+        data-needs-js
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          dialog.current?.showModal();
+          closeButton.current?.focus();
+        }}
       >
         {triggerLabel}
       </Button>
-      <dialog ref={dialog} aria-labelledby={titleId} className="paper-dialog">
+      <dialog
+        ref={dialog}
+        aria-labelledby={titleId}
+        className="paper-dialog"
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const stops = [
+            ...event.currentTarget.querySelectorAll<HTMLElement>(
+              'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]',
+            ),
+          ].filter((node) => node.tabIndex >= 0 && node.getClientRects().length);
+          const first = stops[0];
+          const last = stops.at(-1);
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }}
+      >
         <div className="flex items-start justify-between gap-4">
           <h3 id={titleId} className="pt-1 font-serif text-xl text-ink">
             {title}
           </h3>
           <form method="dialog">
-            <Button type="submit" variant="ghost" size="sm" aria-label="Close dialog">
+            <Button
+              ref={closeButton}
+              type="submit"
+              variant="ghost"
+              size="sm"
+              aria-label="Close dialog"
+            >
               <Icon name="close" className="size-5" />
             </Button>
           </form>

@@ -1,99 +1,65 @@
+import { CvLink } from "@/components/layout/cv-link";
 import type { ReactNode } from "react";
-
-import { MotionScope } from "@/components/motion/scope";
-import { CursorLight } from "@/components/motion/cursor-light";
-import { ScrollSpy } from "@/components/layout/scroll-spy";
-import { SleepingCat } from "@/components/sections/scenes";
-import { getPortfolio } from "@/lib/supabase/public";
-import { Suspense } from "react";
-import { FOOTER } from "@/lib/site/sections";
 import { Brand } from "@/components/layout/brand";
+import { ContactPanel } from "@/components/layout/contact";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { PreferenceControls } from "@/components/layout/preference-controls";
-import { SectionNav } from "@/components/layout/section-nav";
-import { MAIN_CONTENT_ID } from "@/lib/site/sections";
+import { SiteNav } from "@/components/layout/site-nav";
+import { NAVIGATION } from "@/lib/site/config";
+import { channels } from "@/lib/content/sample-data";
 
-/**
- * Chrome shared by every public page: a compact top bar with a slide-in menu
- * on small screens, a sticky table of contents on the left from `lg` up, and
- * the footer. The homepage passes its active section to the sidebar through
- * the scroll-spy; other pages highlight nothing in it.
- */
 export default function PublicLayout({ children }: { readonly children: ReactNode }) {
   return (
-    <ScrollSpy>
-      <MotionScope>
-        <CursorLight />
-        <header className="sticky top-0 z-header border-b border-line bg-bg/90 backdrop-blur-sm lg:hidden">
-          <div className="container-page flex h-14 items-center justify-between">
-            <Brand />
+    <>
+      <header className="sticky top-0 z-header border-b border-line bg-surface">
+        <div className="container-page flex min-h-16 items-center justify-between gap-4">
+          <Brand />
+          <SiteNav className="hidden lg:block" />
+          <div className="hidden items-center gap-2 lg:flex">
+            <CvLink />
+            <ContactPanel />
+          </div>
+          <div className="lg:hidden">
             <MobileMenu />
           </div>
-        </header>
-
-        <div className="container-page flex flex-1 items-stretch gap-x-8">
-          <aside className="hidden w-56 shrink-0 lg:block xl:w-64">
-            <div className="sticky top-0 flex max-h-svh flex-col gap-6 overflow-y-auto py-8 pr-2">
-              <Brand />
-              <SectionNav />
-              <PreferenceControls className="border-t border-line pt-4" />
-            </div>
-          </aside>
-
-          <main
-            id={MAIN_CONTENT_ID}
-            tabIndex={-1}
-            className="min-w-0 flex-1 py-10 focus-visible:outline-none lg:py-14"
-          >
-            {children}
-          </main>
+          <noscript>
+            <nav aria-label="Main navigation" className="flex flex-wrap gap-x-3 lg:hidden">
+              {NAVIGATION.map(({ href, label }) => (
+                <a key={href} href={href}>
+                  {label}
+                </a>
+              ))}
+            </nav>
+          </noscript>
         </div>
-
-        <footer id={FOOTER.id} className="mt-16 border-t border-line bg-surface">
-          <div className="container-page flex flex-col gap-8 py-10 lg:py-14">
-            <div className="flex flex-col gap-8 md:flex-row md:justify-between">
-              <div className="max-w-112">
-                <p className="mono-label text-clay-ink">{FOOTER.label}</p>
-                <p className="mt-3 font-serif text-xl text-ink">{FOOTER.title}</p>
-                <SleepingCat />
-                <Suspense>
-                  <FooterUpdated />
-                </Suspense>
-                <div className="flex flex-wrap gap-x-4">
-                  {[
-                    ["Security", "/security"],
-                    ["security.txt", "/.well-known/security.txt"],
-                    ["RSS", "/feed.xml"],
-                  ].map(([label, href]) => (
-                    <a
-                      className="inline-flex tab-target items-center text-ember-ink underline"
-                      key={label}
-                      href={href}
-                    >
-                      {label}
-                    </a>
-                  ))}
-                </div>
-              </div>
-              <SectionNav className="w-full max-w-80 md:w-auto" />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-              <p className="mono-label text-ink-muted">K4os · Threat profile · TLP:CLEAR</p>
-              <PreferenceControls className="flex-row flex-wrap items-center gap-4" />
-            </div>
+      </header>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="container-page w-full flex-1 py-10 focus-visible:outline-none lg:py-14"
+      >
+        {children}
+      </main>
+      <footer className="border-t border-line bg-surface">
+        <div className="container-page flex flex-wrap items-center justify-between gap-4 py-5">
+          <div className="flex flex-wrap items-center gap-x-5">
+            <span className="font-serif font-semibold">K4os</span>
+            <a
+              className="inline-flex tab-target items-center text-ember-ink underline"
+              href="/.well-known/security.txt"
+            >
+              security.txt
+            </a>
+            <a
+              className="inline-flex tab-target items-center text-ember-ink underline"
+              href={channels.github}
+            >
+              GitHub
+            </a>
           </div>
-        </footer>
-      </MotionScope>
-    </ScrollSpy>
+          <PreferenceControls className="flex-row flex-wrap items-center" />
+        </div>
+      </footer>
+    </>
   );
-}
-
-async function FooterUpdated() {
-  const { profile } = await getPortfolio().catch(() => ({ profile: null }));
-  return profile?.last_updated ? (
-    <p className="text-sm text-ink-muted">
-      Updated <time dateTime={profile.last_updated}>{profile.last_updated}</time>
-    </p>
-  ) : null;
 }

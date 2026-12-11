@@ -8,13 +8,13 @@ import { routeSlug } from "@/lib/site/request";
 import { createPortfolioClient } from "@/lib/supabase/client";
 import { statusResponse } from "@/lib/site/status-response";
 import { buildCsp } from "@/lib/security/csp";
-import { legacyPostPath } from "@/lib/blog/legacy";
+import { redirectPath } from "@/lib/site/compatibility";
 import { commentConfig } from "@/lib/blog/comments";
 
-const detailTables = { blog: "posts", tools: "tools", campaigns: "campaigns" } as const;
+const detailTables = { tools: "tools", projects: "campaigns" } as const;
 
 async function checkDetail(pathname: string) {
-  const match = /^\/(blog|tools|campaigns)\/([^/]+)\/?$/.exec(pathname);
+  const match = /^\/work\/(tools|projects)\/([^/]+)\/?$/.exec(pathname);
   if (!match) return;
   const area = match[1] as keyof typeof detailTables;
   const parsed = routeSlug.safeParse(match[2]);
@@ -23,10 +23,7 @@ async function checkDetail(pathname: string) {
   try {
     const found =
       process.env.PORTFOLIO_SAMPLE_DATA === "1"
-        ? sampleData[table].some(
-            (row) =>
-              row.slug === parsed.data && (!("published_at" in row) || row.status === "published"),
-          )
+        ? sampleData[table].some((row) => row.slug === parsed.data)
         : await createPortfolioClient()
             .from(table)
             .select("id")
@@ -53,30 +50,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   requestHeaders.delete("x-portfolio-admin-route");
 
   const pathname = request.nextUrl.pathname;
-  const legacy = legacyPostPath(pathname);
-  if (legacy && (request.method === "GET" || request.method === "HEAD")) {
-    try {
-      const matches =
-        process.env.PORTFOLIO_SAMPLE_DATA === "1"
-          ? sampleData.posts.filter(
-              (post) => post.legacy_url === legacy && post.status === "published",
-            )
-          : await createPortfolioClient()
-              .from("posts")
-              .select("slug")
-              .in("legacy_url", [legacy, legacy.slice(0, -1)])
-              .limit(2)
-              .then(({ data, error }) => {
-                if (error) throw error;
-                return data;
-              });
-      const slug = routeSlug.safeParse(matches.length === 1 ? matches[0]?.slug : null);
-      if (slug.success)
-        return NextResponse.redirect(new URL("/blog/" + slug.data, getSiteUrl()), 301);
-    } catch {
-      return new NextResponse("Reports unavailable.", { status: 503 });
-    }
-  }
+  const redirect = redirectPath(pathname);
+  if (redirect && (request.method === "GET" || request.method === "HEAD"))
+    return NextResponse.redirect(new URL(redirect, getSiteUrl()), 301);
   if (pathname !== "/" && pathname.endsWith("/")) {
     const target = new URL(getSiteUrl());
     target.pathname = pathname.slice(0, -1);
@@ -137,6 +113,7 @@ export const config = {
      * API. Admin handlers validate their own sessions and stream bounded uploads.
      * Those paths are not documents and need no policy.
      */
+    "/blog/:path*",
     "/((?!_next/static|_next/image|api/admin/|[^/]+\\.[^/]+$).*)",
   ],
 };

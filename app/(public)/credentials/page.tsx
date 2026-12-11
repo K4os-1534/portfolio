@@ -5,7 +5,7 @@ export const metadata = { title: "Certificate wall" };
 export default async function Page() {
   const { credentials } = await getPortfolio();
   return (
-    <RecordPage label="Dossier archive" title="Certificate wall" back="credentials">
+    <RecordPage label="Credentials" title="Certificate wall">
       <CredentialWall rows={credentials} />
     </RecordPage>
   );

@@ -16,6 +16,10 @@ export const adminSections = sections;
 export const adminScreens = ["login", "mfa", "dashboard", ...sections] as const;
 const reservedRoutes = new Set([
   "blog",
+  "work",
+  "writeups",
+  "about",
+  "posts",
   "campaigns",
   "credentials",
   "tools",

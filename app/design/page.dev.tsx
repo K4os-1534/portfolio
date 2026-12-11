@@ -119,7 +119,7 @@ export default function DesignPage() {
       className="container-page flex flex-col gap-14 pt-7 pb-20 sm:gap-20 sm:pt-10"
     >
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
-        <Brand showDescriptor={false} />
+        <Brand />
         <div className="flex flex-wrap items-center gap-3">
           <ThemeToggle />
           <MotionToggle />

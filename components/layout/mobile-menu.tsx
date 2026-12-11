@@ -1,11 +1,14 @@
 "use client";
 
+import { CvLink } from "@/components/layout/cv-link";
+
 import { Icon } from "@/components/ui/icon";
 import { useEffect, useRef, useState } from "react";
 
 import { MotionToggle } from "@/components/ui/motion-toggle";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { SectionNav } from "@/components/layout/section-nav";
+import { ContactPanel } from "@/components/layout/contact";
+import { SiteNav } from "@/components/layout/site-nav";
 
 /**
  * The compact top bar's menu button and the slide-in panel it opens.
@@ -52,7 +55,9 @@ export function MobileMenu() {
         ref={dialogRef}
         data-sheet
         aria-label="Menu"
-        onClose={() => setOpen(false)}
+        onClose={(event) => {
+          if (event.target === event.currentTarget) setOpen(false);
+        }}
         // A click whose target is the dialog itself landed on the backdrop.
         onClick={(event) => {
           if (event.target === event.currentTarget) setOpen(false);
@@ -72,7 +77,11 @@ export function MobileMenu() {
             </button>
           </div>
 
-          <SectionNav onNavigate={() => setOpen(false)} />
+          <SiteNav onNavigate={() => setOpen(false)} />
+          <div className="flex flex-wrap gap-3">
+            <CvLink />
+            <ContactPanel />
+          </div>
 
           <div className="mt-auto flex flex-col gap-3 border-t border-line pt-5">
             <ThemeToggle className="self-start" />

@@ -32,7 +32,7 @@
   }
   [data-prose] blockquote,
   [data-report-callout] {
-    border-inline-start: 0.2rem solid var(--sage-ink);
+    border-inline-start: 0.2rem solid var(--ember-ink);
     padding: 0.25rem 1rem;
     margin-block: 1rem;
     background: var(--surface);
@@ -74,14 +74,14 @@
     inset: 0 0 auto;
     width: 100%;
     height: 0.25rem;
-    accent-color: var(--sage-ink);
+    accent-color: var(--ember-ink);
     border: 0;
   }
   [data-reading-progress]::-webkit-progress-bar {
     background: transparent;
   }
   [data-reading-progress]::-webkit-progress-value {
-    background: var(--sage-ink);
+    background: var(--ember-ink);
   }
 
   @media print {

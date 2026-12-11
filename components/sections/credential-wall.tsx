@@ -225,7 +225,7 @@ export function CredentialWall({ rows }: { rows: Credential[] }) {
                       unoptimized
                       placeholder="blur"
                       blurDataURL={emptyImage}
-                      className="aspect-3/2 w-full rounded-sm bg-sage-subtle object-contain"
+                      className="aspect-3/2 w-full rounded-sm bg-surface object-contain"
                     />
                   </a>
                 ) : (

@@ -1,0 +1,40 @@
+# Visual review
+
+## R1 design foundation
+
+Captures are under `test-results/redesign-r1/visual/`. Filename prefixes give viewport
+width, theme and motion setting. The gallery capture command is
+`node tests/support/capture-design.mjs http://127.0.0.1:3000/design`. It renders the
+gallery in Chromium at 390, 768, 1440 and 1920 px in light and dark with each motion
+preference. Section, dialog, focus tooltip and Home screenshots use reduced motion
+for stable review.
+
+### Initial review and revision
+
+| Item                   | Capture                                                                                                                  | Weakest detail                                                                                                                             | Change                                                                                                                                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Avatar trace and stage | `round-1/390-light-reduce-avatar.png`, `round-1/390-dark-no-preference-gallery.png`                                      | The deep brown panel hid the edges of the black whiskers. The mobile comparison left the night panel alone in its row.                     | Warmed the preview backdrop in dark mode and grouped the two traced renderings on mobile below the original. Matched the scale of the traced and source specimens more closely.                                                |
+| Layered pose           | Rasterized the initial SVG blink against the light paper.                                                                | The eye partition caught the tip of the right ear. The compressed eye paths were too wide and tapered.                                     | Refined the eye partition to keep that ink on the head and shortened the eye transforms.                                                                                                                                       |
+| Palette and grain      | `round-1/390-light-reduce-palette.png` and the light and dark gallery captures                                           | The texture was more visible than the subtle paper grain called for. A fixed layer also ended midway through the tall gallery capture.     | Reduced opacity, pre-rendered both ink tints and kept the grain on a separate viewport layer. Extended the visible tile only during full-page captures. Kept the color shift in the backdrop and the Ember interaction states. |
+| Icon family            | `round-1/390-light-reduce-icons.png`                                                                                     | The image-analysis and lock symbols looked slightly smaller than the rest of the family in the same grid.                                  | Widened their outlines to balance their visual weight. Kept the common round stroke and cap.                                                                                                                                   |
+| Components and gallery | `round-1/390-light-reduce-components.png`, `round-1/390-light-reduce-tooltip.png`, `round-1/390-light-reduce-dialog.png` | The tooltip's visible state lost its padding. The gallery header carried the dossier's descriptor.                                         | Gave the tooltip its own padded paper surface and Escape handling. Hid the dossier descriptor in the gallery and used the shared section heading there.                                                                        |
+| Browser capture        | `round-2/390-light-reduce-avatar.png`, `round-2/390-light-reduce-tooltip.png`                                            | The revised mobile view had clearer marker edges and tooltip spacing. The source image could still load late when captured below the fold. | Loaded the comparison PNG eagerly within the development gallery and included the static blink specimen in the final matrix.                                                                                                   |
+
+### Final review
+
+Reviewed the 16 final gallery captures in `visual/compositor/` at 390, 768, 1440 and
+1920 px, in both themes and both motion settings. That folder also has 56 component,
+dialog, tooltip and Home views. The [gallery contact sheet](docs/reports/redesign-r1-gallery.webp) shows
+the opening view at each width and theme.
+
+| Item                      | Final capture suffix                                             | Verdict                                                                                                                                                                                                                                                                                        |
+| ------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Avatar and backdrop       | `-avatar.png`, `-gallery.png`                                    | Ready for production use. The independent marker and eye layers retain the recognizable shape and pupils. The warmer night panel makes the black outline legible. The manually closed white interior and flat marker colors are the closest clean vector fit to the source's soft pixel edges. |
+| Palette and typography    | `-palette.png`                                                   | Ready. Ember reads as the interaction color, and the reduced paper grain keeps the legibility and contrast of the text. The palette stacks at mobile and tablet widths and compares side by side on desktop.                                                                                   |
+| Icon family               | `-icons.png`                                                     | Ready. The revised lock and image glyphs now read at the same weight as neighboring icons. The labels and icon grid remain aligned in both themes with no clipped silhouettes.                                                                                                                 |
+| Gallery and kit           | `-components.png`, `-dialog.png`, `-tooltip.png`, `-gallery.png` | Ready. The narrow layouts wrap controls without side scrolling. The calm wide layout keeps the same paper edges and spacing. Evidence text stays inside its padded tooltip, and dialog boundaries read on the scrim.                                                                           |
+| Existing Home integration | `-home.png`                                                      | The brand mark fits the existing frame and the new accents read on the current layout. Its room composition and room-specific social preview are future phase work.                                                                                                                            |
+
+The favicon, Apple icon and avatar share image were generated from the same trace and
+inspected separately. The smallest favicon naturally loses tiny details, including the
+secondary pupil highlights. The larger icons and trace keep those shapes.

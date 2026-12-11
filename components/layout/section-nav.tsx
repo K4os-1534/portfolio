@@ -36,11 +36,11 @@ export function SectionNav({ className, activeId, onNavigate }: SectionNavProps)
                   "flex tab-target items-center gap-3 rounded-sm px-2",
                   "transition-[color,background-color] duration-fast ease-gentle",
                   active
-                    ? "bg-sage-subtle text-ink"
+                    ? "bg-ember-wash text-ember-wash-ink"
                     : "text-ink-muted hover:bg-surface hover:text-ink",
                 )}
               >
-                <span aria-hidden="true" className="w-5 shrink-0 mono-label text-clay-ink">
+                <span aria-hidden="true" className="w-5 shrink-0 mono-label">
                   {sectionNumber(index)}
                 </span>
                 <span className="text-sm font-medium">{section.label}</span>

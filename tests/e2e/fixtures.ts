@@ -63,8 +63,8 @@ export function collectProblems(
   page.on("pageerror", (error) => problems.push(`pageerror: ${error.message}`));
   page.on("requestfailed", (request) => {
     const failure = request.failure()?.errorText ?? "unknown";
-    // Navigating away aborts in-flight requests; that is not a fault.
-    if (failure.includes("ERR_ABORTED")) return;
+    // Chromium and WebKit label cancelled navigation or theme assets differently.
+    if (failure.includes("ERR_ABORTED") || failure === "Load request cancelled") return;
     problems.push(`requestfailed: ${request.url()} (${failure})`);
   });
   return problems;

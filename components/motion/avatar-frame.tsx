@@ -13,7 +13,7 @@ export function AvatarFrame({
       as="div"
       aria-hidden="true"
       data-ambient="avatar"
-      className="relative grid size-20 place-items-center overflow-hidden rounded-lg border border-line-strong bg-sage-subtle text-sage-ink"
+      className="relative grid size-20 place-items-center overflow-hidden rounded-lg border border-line-strong bg-surface"
     >
       {children}
       {blinkLayer && (

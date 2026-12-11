@@ -1,4 +1,4 @@
-# Design system — "Matcha & Sand"
+# Design system — Matcha & Sand with Ember
 
 > The reference for every visual decision on the site. If a value is here, it
 > lives in code as a token and is enforced by a test. If a value is not here, it
@@ -8,13 +8,12 @@
 
 ## 1. Principles
 
-1. **Cozy, calm, deliberate.** A threat-actor report written by someone who
-   likes quiet afternoons. Serious and scannable content; soft, warm presentation.
+1. **Cozy, calm, deliberate.** Warm paper, original illustrations and a clear path to the work.
 2. **One of everything.** One spacing scale, one radius scale, one shadow scale,
    one easing set, one icon style, one button system, one card anatomy, one chip,
    one section header. The `/design` route exists to make any second version obvious.
-3. **Colours live in exactly one file.** `styles/tokens.css` is the only place a
-   colour value may be written. Components use tokens, never literals.
+3. **Colours live in `styles/tokens.css`.** Components use tokens. The generated
+   module and standalone SVG use values from the same stylesheet.
 4. **Nothing moves unless it earns it.** Motion is ambient and slow; it never
    delays, hides or repositions content.
 5. **Measured, not assumed.** Contrast, type continuity and palette usage are
@@ -24,53 +23,32 @@
 
 ### 2.1 Core palette
 
-The nine colours named in the brief. These are fixed; derived tokens adapt to
-them, never the other way round.
+| Token                     | Light                 | Dark                  | Use                                     |
+| ------------------------- | --------------------- | --------------------- | --------------------------------------- |
+| `--bg`                    | `#E6D9C3`             | `#24231F`             | Page                                    |
+| `--surface`               | `#EFE5D2`             | `#2E2C27`             | Cards and dialogs                       |
+| `--surface-raised`        | `#F6EFDF`             | `#38352F`             | Raised surfaces                         |
+| `--border`                | `#CBBBA1`             | `#45413A`             | Decorative hairlines                    |
+| `--text` / `--text-muted` | `#2F2A24` / `#5E5548` | `#EAE0CF` / `#BCB1A0` | Copy                                    |
+| `--ember`                 | `#A8483F`             | `#C9695E`             | Primary controls                        |
+| `--ember-ink`             | `#8F3B34`             | `#E29A90`             | Links and focus                         |
+| `--ember-wash`            | `#E3C5B5`             | `#4A2E2A`             | Hover, selected chips and selection     |
+| `--sage` / `--sage-ink`   | `#7A8B6A` / `#4F6043` | `#9CAF8A` / `#B6C6A2` | Plants, evidence and supporting details |
+| `--clay`                  | `#B8836A`             | `#D0A088`             | Wood and warm props                     |
+| `--blush`                 | `#E8C3C0`             | `#D9A9A8`             | Petals and illustrations                |
+| `--honey`                 | `#E6C48A`             | `#E6C48A`             | Golden light at 15–25% opacity          |
 
-| Token              | Light (Matcha & Sand) | Dark (Matcha Night) | Role                                      |
-| ------------------ | --------------------- | ------------------- | ----------------------------------------- |
-| `--bg`             | `#E6D9C3` warm sand   | `#24231F`           | Page background                           |
-| `--surface`        | `#EFE5D2`             | `#2E2C27`           | Cards, panels                             |
-| `--surface-raised` | `#F6EFDF`             | `#38352F`           | Hover, popovers, menus                    |
-| `--border`         | `#CBBBA1`             | `#45413A`           | Thin decorative 1px borders               |
-| `--text`           | `#2F2A24`             | `#EAE0CF`           | Body text                                 |
-| `--text-muted`     | `#5E5548`             | `#B5AA95`           | Secondary text                            |
-| `--sage`           | `#7A8B6A`             | `#9CAF8A`           | **Decorative** fills, illustration        |
-| `--sage-ink`       | `#4F6043`             | `#B6C6A2`           | Links, and the primary button fill        |
-| `--clay`           | `#B8836A`             | `#D0A088`           | **Decorative** accent strokes, highlights |
+### 2.2 Interaction and effects
 
-Two of the brief's colours cannot carry text or information on their own:
+Use one prominent Ember action per view. `--on-ember` keeps button labels
+readable across `--ember`, `--ember-hover` and `--ember-pressed`. Text
+selection and active highlights use Ember wash. Neutral placeholders use
+surface and border. Meaningful control edges use `--border-strong`.
+Separate status tokens carry information and danger cues with their labels.
 
-- `--sage` against sand is **2.6:1** and `--clay` against sand is **2.3:1**. Both
-  fail the 3:1 minimum for meaningful graphics. They are therefore used only for
-  decoration — illustration, soft fills, underline strokes — never for text,
-  icons that convey meaning, or information-bearing bars.
-- Where sage or clay must be _read_, the derived inks below stand in.
-
-### 2.2 Derived tokens
-
-| Token                                 | Light                 | Dark                  | Why it exists                                                                                                                |
-| ------------------------------------- | --------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `--border-strong`                     | `#81745C`             | `#8A8375`             | Form-control edges need 3:1 against both `bg` and `surface`; the decorative border is only 1.5:1                             |
-| `--sage-ink-hover`                    | `#58694B`             | `#C4D3B1`             | Primary button hover; stays dark enough for its cream label                                                                  |
-| `--sage-ink-pressed`                  | `#43523A`             | `#A3B58F`             | Primary button pressed                                                                                                       |
-| `--on-sage-ink`                       | `#F6EFDF`             | `#1F2A19`             | Label on the primary button. Dark text on `--sage` is 3.9:1 and cream on it is 3.2:1, so neither may sit on the plain accent |
-| `--sage-subtle`                       | `#D9DFC6`             | `#3A4232`             | Chip fill, confidence-bar track, table heads                                                                                 |
-| `--clay-subtle`                       | `#ECD6C4`             | `#4A3830`             | Highlighter fill                                                                                                             |
-| `--clay-ink`                          | `#7A4E36`             | `#E2B79F`             | Clay as text: dates, report fields                                                                                           |
-| `--focus-ring`                        | `#4F6043`             | `#B6C6A2`             | The one focus colour                                                                                                         |
-| `--info` / `--info-subtle`            | `#465A6B` / `#D8E0E4` | `#A9C0CF` / `#2F3A42` | Callouts, report fields                                                                                                      |
-| `--success` / `--success-subtle`      | `#4A6B3F` / `#DCE6CF` | `#ADC79C` / `#33402C` | Callouts, "verified"                                                                                                         |
-| `--warning` / `--warning-subtle`      | `#7F5A1C` / `#F0DFB6` | `#DCBD7E` / `#443A26` | Callouts                                                                                                                     |
-| `--danger` / `--danger-subtle`        | `#943F35` / `#F0D3CA` | `#E0A096` / `#48312D` | Callouts, destructive actions                                                                                                |
-| `--overlay`                           | warm scrim 50%        | dark scrim 62%        | Behind menus, dialogs, the lightbox                                                                                          |
-| `--shadow-rgb`                        | `62 48 34`            | `8 6 3`               | All shadows are tinted from this                                                                                             |
-| `--selection-bg` / `--selection-text` | `#C9D4B4` / `#2F2A24` | `#4A5A40` / `#EAE0CF` | Text selection                                                                                                               |
-| `--grain-opacity`                     | `0.05`                | `0.06`                | Paper grain strength                                                                                                         |
-| `--cursor-light`                      | cream 16%             | warm 7%               | Ambient cursor highlight; must not push text under AA                                                                        |
-
-Status colours stay inside the warm, muted family. There is no neon and no
-saturated colour anywhere in either theme.
+The source cat uses sampled marker colours in the theme-independent
+`--avatar-*` tokens. Paper grain uses small themed tiles over the viewport. Shadows use warm brown. Frame state, grain and overlay settings
+are defined in `styles/tokens.css`.
 
 ### 2.3 Themes
 
@@ -167,8 +145,18 @@ Rules:
 
 ## 7. Iconography
 
-Lucide, one family, stroke width 1.5. Icons are decorative unless they are the
-only content of a control, in which case the control carries an accessible name.
+The local icons use a 24px grid and a 1.75px stroke with round caps and
+joins. A control that only displays an icon has an accessible name on the
+control itself. The gallery shows navigation, actions, skill and status
+marks, account handles, and preference controls.
+
+The layered avatar is in `components/brand/avatar.tsx`. Replace that
+component's artwork when commissioning a new rendering. Keep the owner PNG
+and the SVG's independent body, head, ink, eye, pupil, blush and stripe
+layers. Run `node --import tsx scripts/render-brand.tsx` to regenerate the
+standalone trace, favicon PNGs, Apple icon, share image and grain tile.
+The generated share image is the R1 avatar preview. The room preview follows
+the room illustration.
 
 ## 8. Contrast record
 
@@ -190,10 +178,9 @@ listed so that the decision is explicit.
 | `text-muted-on-surface`<br>`#5e5548` on `#efe5d2`           | Secondary copy, captions, metadata                                | 5.86              | 6.60              | 4.5:1   |
 | `text-on-surface-raised`<br>`#2f2a24` on `#f6efdf`          | Body copy                                                         | 12.41             | 9.35              | 4.5:1   |
 | `text-muted-on-surface-raised`<br>`#5e5548` on `#f6efdf`    | Secondary copy, captions, metadata                                | 6.39              | 5.78              | 4.5:1   |
-| `text-on-sage-subtle`<br>`#2f2a24` on `#d9dfc6`             | Chips, table heads, inline code, soft buttons, highlights         | 10.37             | 8.01              | 4.5:1   |
-| `text-muted-on-sage-subtle`<br>`#5e5548` on `#d9dfc6`       | Secondary copy inside chips and highlights                        | 5.34              | 4.95              | 4.5:1   |
+| `text-on-ember-wash`<br>`#2f2a24` on `#e3c5b5`              | Chips, table heads, inline code, soft buttons, highlights         | 8.74              | 9.36              | 4.5:1   |
 | `text-on-clay-subtle`<br>`#2f2a24` on `#ecd6c4`             | Chips, table heads, inline code, soft buttons, highlights         | 10.14             | 8.46              | 4.5:1   |
-| `text-muted-on-clay-subtle`<br>`#5e5548` on `#ecd6c4`       | Secondary copy inside chips and highlights                        | 5.22              | 5.23              | 4.5:1   |
+| `text-muted-on-clay-subtle`<br>`#5e5548` on `#ecd6c4`       | Secondary copy inside clay highlights                             | 5.22              | 5.23              | 4.5:1   |
 | `text-on-info-subtle`<br>`#2f2a24` on `#d8e0e4`             | Callout body copy                                                 | 10.63             | 8.90              | 4.5:1   |
 | `text-muted-on-info-subtle`<br>`#5e5548` on `#d8e0e4`       | Callout secondary copy                                            | 5.47              | 5.50              | 4.5:1   |
 | `text-on-success-subtle`<br>`#2f2a24` on `#dce6cf`          | Callout body copy                                                 | 11.01             | 8.41              | 4.5:1   |
@@ -202,10 +189,12 @@ listed so that the decision is explicit.
 | `text-muted-on-warning-subtle`<br>`#5e5548` on `#f0dfb6`    | Callout secondary copy                                            | 5.55              | 5.29              | 4.5:1   |
 | `text-on-danger-subtle`<br>`#2f2a24` on `#f0d3ca`           | Callout body copy                                                 | 10.07             | 9.16              | 4.5:1   |
 | `text-muted-on-danger-subtle`<br>`#5e5548` on `#f0d3ca`     | Callout secondary copy                                            | 5.19              | 5.67              | 4.5:1   |
-| `sage-ink-on-bg`<br>`#4f6043` on `#e6d9c3`                  | Links and sage-coloured text                                      | 4.88              | 8.68              | 4.5:1   |
-| `sage-ink-on-surface`<br>`#4f6043` on `#efe5d2`             | Links and sage-coloured text                                      | 5.45              | 7.70              | 4.5:1   |
-| `sage-ink-on-surface-raised`<br>`#4f6043` on `#f6efdf`      | Links and sage-coloured text                                      | 5.94              | 6.74              | 4.5:1   |
-| `sage-ink-on-sage-subtle`<br>`#4f6043` on `#d9dfc6`         | Links and sage-coloured text                                      | 4.96              | 5.78              | 4.5:1   |
+| `ember-ink-on-bg`<br>`#8f3b34` on `#e6d9c3`                 | Links and tooltip triggers                                        | 5.30              | 6.93              | 4.5:1   |
+| `ember-ink-on-surface`<br>`#8f3b34` on `#efe5d2`            | Links and tooltip triggers                                        | 5.91              | 6.15              | 4.5:1   |
+| `ember-ink-on-surface-raised`<br>`#8f3b34` on `#f6efdf`     | Links and tooltip triggers                                        | 6.45              | 5.39              | 4.5:1   |
+| `ember-wash-ink-on-ember-wash`<br>`#7f342e` on `#e3c5b5`    | Chips, active navigation and brand hover                          | 5.31              | 5.40              | 4.5:1   |
+| `sage-ink-on-surface`<br>`#4f6043` on `#efe5d2`             | Supporting evidence and credential details                        | 5.45              | 7.70              | 4.5:1   |
+| `text-on-selection`<br>`#2f2a24` on `#e3c5b5`               | Selected text                                                     | 8.74              | 9.36              | 4.5:1   |
 | `clay-ink-on-bg`<br>`#7a4e36` on `#e6d9c3`                  | Accent text: dates, report fields, highlights                     | 5.08              | 8.62              | 4.5:1   |
 | `clay-ink-on-surface`<br>`#7a4e36` on `#efe5d2`             | Accent text: dates, report fields, highlights                     | 5.66              | 7.64              | 4.5:1   |
 | `clay-ink-on-surface-raised`<br>`#7a4e36` on `#f6efdf`      | Accent text: dates, report fields, highlights                     | 6.17              | 6.70              | 4.5:1   |
@@ -218,20 +207,20 @@ listed so that the decision is explicit.
 | `warning-on-warning-subtle`<br>`#75521a` on `#f0dfb6`       | Callout title and icon on its own fill                            | 5.35              | 6.19              | 4.5:1   |
 | `danger-on-surface`<br>`#943f35` on `#efe5d2`               | Callout title on a card                                           | 5.56              | 6.40              | 4.5:1   |
 | `danger-on-danger-subtle`<br>`#943f35` on `#f0d3ca`         | Callout title and icon on its own fill                            | 4.92              | 5.50              | 4.5:1   |
-| `on-sage-ink-on-sage-ink`<br>`#f6efdf` on `#4f6043`         | Primary button label                                              | 5.94              | 8.26              | 4.5:1   |
-| `on-sage-ink-on-sage-ink-hover`<br>`#f6efdf` on `#58694b`   | Primary button label                                              | 5.18              | 9.48              | 4.5:1   |
-| `on-sage-ink-on-sage-ink-pressed`<br>`#f6efdf` on `#43523a` | Primary button label                                              | 7.31              | 6.81              | 4.5:1   |
+| `on-ember-on-ember`<br>`#fff6e8` on `#a8483f`               | Primary button label                                              | 5.35              | 5.10              | 4.5:1   |
+| `on-ember-on-ember-hover`<br>`#fff6e8` on `#973f37`         | Primary button label                                              | 6.36              | 6.10              | 4.5:1   |
+| `on-ember-on-ember-pressed`<br>`#fff6e8` on `#85372f`       | Primary button label                                              | 7.58              | 5.08              | 4.5:1   |
 | `text-under-cursor-light`<br>`#2f2a24` on `#eaddc6`         | Copy with the ambient cursor light underneath                     | 10.60             | 10.07             | 4.5:1   |
 | `text-muted-under-cursor-light`<br>`#5e5548` on `#eaddc6`   | Copy with the ambient cursor light underneath                     | 5.46              | 6.23              | 4.5:1   |
 | `border-strong-on-bg`<br>`#81745c` on `#e6d9c3`             | Form control edge                                                 | 3.29              | 4.18              | 3.0:1   |
 | `border-strong-on-surface`<br>`#81745c` on `#efe5d2`        | Form control edge                                                 | 3.67              | 3.71              | 3.0:1   |
 | `border-strong-on-surface-raised`<br>`#81745c` on `#f6efdf` | Form control edge                                                 | 4.00              | 3.25              | 3.0:1   |
-| `focus-ring-on-bg`<br>`#4f6043` on `#e6d9c3`                | Focus ring                                                        | 4.88              | 8.68              | 3.0:1   |
-| `focus-ring-on-surface`<br>`#4f6043` on `#efe5d2`           | Focus ring                                                        | 5.45              | 7.70              | 3.0:1   |
-| `focus-ring-on-surface-raised`<br>`#4f6043` on `#f6efdf`    | Focus ring                                                        | 5.94              | 6.74              | 3.0:1   |
-| `focus-ring-on-sage-subtle`<br>`#4f6043` on `#d9dfc6`       | Focus ring                                                        | 4.96              | 5.78              | 3.0:1   |
-| `focus-ring-on-clay-subtle`<br>`#4f6043` on `#ecd6c4`       | Focus ring                                                        | 4.85              | 6.10              | 3.0:1   |
-| `confidence-bar-fill-on-track`<br>`#4f6043` on `#d9dfc6`    | Confidence bar fill against its track                             | 4.96              | 5.78              | 3.0:1   |
+| `focus-ring-on-bg`<br>`#8f3b34` on `#e6d9c3`                | Focus ring                                                        | 5.30              | 6.93              | 3.0:1   |
+| `focus-ring-on-surface`<br>`#8f3b34` on `#efe5d2`           | Focus ring                                                        | 5.91              | 6.15              | 3.0:1   |
+| `focus-ring-on-surface-raised`<br>`#8f3b34` on `#f6efdf`    | Focus ring                                                        | 6.45              | 5.39              | 3.0:1   |
+| `focus-ring-on-ember-wash`<br>`#8f3b34` on `#e3c5b5`        | Focus ring                                                        | 4.54              | 5.40              | 3.0:1   |
+| `focus-ring-on-clay-subtle`<br>`#8f3b34` on `#ecd6c4`       | Focus ring                                                        | 5.27              | 4.87              | 3.0:1   |
+| `confidence-bar-fill-on-track`<br>`#4f6043` on `#f6efdf`    | Confidence bar fill against its track                             | 5.94              | 6.74              | 3.0:1   |
 | `accent-marker-on-highlight`<br>`#7a4e36` on `#ecd6c4`      | Accent marker against its highlight                               | 5.04              | 6.06              | 3.0:1   |
 | `border-on-bg`<br>`#cbbba1` on `#e6d9c3`                    | Decorative card and divider borders                               | 1.35 (decorative) | 1.55 (decorative) | —       |
 | `border-on-surface`<br>`#cbbba1` on `#efe5d2`               | Decorative card and divider borders                               | 1.51 (decorative) | 1.37 (decorative) | —       |
@@ -242,11 +231,11 @@ listed so that the decision is explicit.
 
 ## 9. What the tests enforce
 
-| Guarantee                                                                 | Test                                            |
-| ------------------------------------------------------------------------- | ----------------------------------------------- |
-| Every enforced pair meets AA in both themes, with a ≥ 0.25 margin         | `tests/unit/design/contrast.test.ts`            |
-| This document's table matches the tokens                                  | `tests/unit/design/contrast.test.ts`            |
-| The no-JavaScript dark fallback equals the real dark theme                | `tests/unit/design/tokens.test.ts`              |
-| The brief's nine core values are unchanged                                | `tests/unit/design/tokens.test.ts`              |
-| Type steps are continuous, never cross, and body stays 16–18px            | `tests/unit/design/type-scale.test.ts`          |
-| No colour literal outside `tokens.css`; no Tailwind default-palette class | `tests/unit/design/no-hardcoded-colors.test.ts` |
+| Guarantee                                                                 | Test                                   |
+| ------------------------------------------------------------------------- | -------------------------------------- |
+| Every enforced pair meets AA in both themes, with a ≥ 0.25 margin         | `tests/unit/design/contrast.test.ts`   |
+| This document's table matches the tokens                                  | `tests/unit/design/contrast.test.ts`   |
+| The no-JavaScript dark fallback equals the real dark theme                | `tests/unit/design/tokens.test.ts`     |
+| The brief's core palette values are unchanged                             | `tests/unit/design/tokens.test.ts`     |
+| Type steps are continuous, never cross, and body stays 16–18px            | `tests/unit/design/type-scale.test.ts` |
+| No colour literal outside `tokens.css`; no Tailwind default-palette class | `tests/unit/design/guards.test.ts`     |

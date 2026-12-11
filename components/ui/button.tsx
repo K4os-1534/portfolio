@@ -25,12 +25,11 @@ interface VariantClasses {
 }
 
 const VARIANTS: Record<ButtonVariant, VariantClasses> = {
-  // Deep sage with a cream label: the one filled button. Draws the eye
-  // without being loud.
+  // Ember is reserved for the primary action.
   primary: {
-    base: "bg-sage-ink text-on-sage-ink shadow-sm",
-    hover: "hover:bg-sage-ink-hover hover:shadow-md",
-    active: "active:bg-sage-ink-pressed",
+    base: "bg-ember text-on-ember shadow-sm",
+    hover: "hover:bg-ember-hover hover:shadow-md",
+    active: "active:bg-ember-pressed",
   },
   // Raised paper with a visible edge.
   secondary: {
@@ -41,13 +40,13 @@ const VARIANTS: Record<ButtonVariant, VariantClasses> = {
   // Quiet; reveals itself on hover.
   ghost: {
     base: "text-ink",
-    hover: "hover:bg-sage-subtle",
-    active: "active:bg-sage-subtle/70",
+    hover: "hover:bg-ember-wash",
+    active: "active:bg-ember-wash",
   },
   // Inline text link. No box, so it is exempt from the box's minimum height.
   link: {
-    base: "h-auto min-h-0 px-0 text-sage-ink underline decoration-clay decoration-2 underline-offset-4",
-    hover: "hover:text-ink hover:decoration-clay-ink",
+    base: "h-auto min-h-0 px-0 text-ember-ink underline decoration-ember-ink decoration-2 underline-offset-4",
+    hover: "hover:text-ink hover:decoration-ember-ink",
     active: "",
   },
 };

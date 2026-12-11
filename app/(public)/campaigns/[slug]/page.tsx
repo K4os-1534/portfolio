@@ -39,7 +39,7 @@ export default async function Page({ params }: PageProps<"/campaigns/[slug]">) {
           {row.tool_records.map((tool) => (
             <li key={tool.slug}>
               <a
-                className="inline-flex tab-target items-center text-sage-ink underline"
+                className="inline-flex tab-target items-center text-ember-ink underline"
                 href={`/tools/${tool.slug}`}
               >
                 {tool.name}
@@ -58,7 +58,7 @@ export default async function Page({ params }: PageProps<"/campaigns/[slug]">) {
           {row.related_posts.map((post) => (
             <li key={post.slug}>
               <a
-                className="inline-flex tab-target items-center text-sage-ink underline"
+                className="inline-flex tab-target items-center text-ember-ink underline"
                 href={`/blog/${post.slug}`}
               >
                 {post.title}

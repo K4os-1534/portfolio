@@ -128,6 +128,7 @@ export function parseTokensCss(css: string): DesignTokens {
   const systemDark = new Map<TokenName, string>();
   walk(stripComments(css), {
     ":root": light,
+    ':root, [data-theme="light"]': light,
     [DARK_SELECTOR]: dark,
     [SYSTEM_DARK_SELECTOR]: systemDark,
   });

@@ -52,7 +52,7 @@ export default async function Page({ params }: PageProps<"/tools/[slug]">) {
               aria-label={row.name + " demo"}
             />
           )}
-          <a href={demo} className="inline-flex tab-target items-center text-sage-ink underline">
+          <a href={demo} className="inline-flex tab-target items-center text-ember-ink underline">
             Open demo media
           </a>
         </div>
@@ -86,7 +86,7 @@ export default async function Page({ params }: PageProps<"/tools/[slug]">) {
       <p>Use assessment tools only with explicit authorization and within the agreed scope.</p>
       {row.repo_url ? (
         <a
-          className="inline-flex tab-target items-center text-sage-ink underline"
+          className="inline-flex tab-target items-center text-ember-ink underline"
           href={row.repo_url}
         >
           Repository

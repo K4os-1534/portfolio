@@ -1,506 +1,356 @@
 import type { Metadata } from "next";
-import { Fragment, type ReactNode } from "react";
-import { ArrowUpRight, Download } from "lucide-react";
+import Image from "next/image";
+import type { ReactNode } from "react";
 
+import { Avatar } from "@/components/brand/avatar";
+import { ButtonSpecimens, FilterSpecimen } from "@/components/brand/gallery-specimens";
 import { Brand } from "@/components/layout/brand";
-import { SectionNav } from "@/components/layout/section-nav";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Card, CardMeta, CardTitle } from "@/components/ui/card";
-import { Chip, ChipButton, type ChipTone } from "@/components/ui/chip";
+import { ButtonLink } from "@/components/ui/button";
+import { Card, CardTitle } from "@/components/ui/card";
+import { Chip, type ChipTone } from "@/components/ui/chip";
+import { Dialog } from "@/components/ui/dialog";
+import { EmptyState, Loader } from "@/components/ui/feedback";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { MotionToggle } from "@/components/ui/motion-toggle";
 import { SectionHeader } from "@/components/ui/section-header";
+import { SkillTile } from "@/components/ui/skill-tile";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { cn } from "@/lib/cn";
 import { TOKENS } from "@/lib/design/tokens.generated";
-import { SECTIONS } from "@/lib/site/sections";
 
 export const metadata: Metadata = {
   title: "Design system",
   robots: { index: false, follow: false },
 };
 
-/**
- * The design gallery: every component in every state on one page, so a second
- * version of anything becomes obvious.
- *
- * The `.dev.tsx` extension only counts as a page in development (see
- * `pageExtensions` in next.config.ts). A production build has no `/design`
- * route at all, so there is nothing to gate, hide or noindex.
- */
+const PALETTE = [
+  ["Sand", "bg"],
+  ["Paper", "surface"],
+  ["Hairline", "border"],
+  ["Ink", "text"],
+  ["Muted ink", "text-muted"],
+  ["Ember", "ember"],
+  ["Ember ink", "ember-ink"],
+  ["Ember wash", "ember-wash"],
+  ["Sage", "sage"],
+  ["Sage ink", "sage-ink"],
+  ["Clay", "clay"],
+  ["Blush", "blush"],
+  ["Honey", "honey"],
+] as const;
+const CHIPS: readonly ChipTone[] = [
+  "neutral",
+  "ember",
+  "info",
+  "success",
+  "warning",
+  "danger",
+  "clay",
+];
+
+const ICON_GROUPS = [
+  {
+    title: "Navigation",
+    entries: [
+      ["Home", "home"],
+      ["Work", "work"],
+      ["Credentials", "award"],
+      ["Writeups", "book"],
+      ["About", "about"],
+      ["Contact", "mail"],
+      ["Menu", "menu"],
+    ],
+  },
+  {
+    title: "Actions",
+    entries: [
+      ["Download", "download"],
+      ["External", "external"],
+      ["Next", "arrowRight"],
+      ["Previous", "arrowLeft"],
+      ["Expand", "chevron"],
+      ["Close", "close"],
+      ["Filter", "filter"],
+      ["Search", "search"],
+      ["Copy", "copy"],
+    ],
+  },
+  {
+    title: "Skills & status",
+    entries: [
+      ["Terminal", "terminal"],
+      ["Image analysis", "lens"],
+      ["Network", "network"],
+      ["Identity", "fingerprint"],
+      ["Locked", "lock"],
+      ["Complete", "check"],
+      ["Caution", "alert"],
+      ["Info", "info"],
+    ],
+  },
+  {
+    title: "Handles",
+    entries: [
+      ["HTB", "htb"],
+      ["THM", "thm"],
+      ["GitHub", "github"],
+      ["LinkedIn", "linkedin"],
+      ["Discord", "discord"],
+    ],
+  },
+  {
+    title: "Preferences & detail",
+    entries: [
+      ["System", "monitor"],
+      ["Light", "sun"],
+      ["Dark", "moon"],
+      ["Sparkle", "sparkle"],
+    ],
+  },
+] as const satisfies readonly {
+  title: string;
+  entries: readonly (readonly [string, IconName])[];
+}[];
 
 export default function DesignPage() {
   return (
     <main
       id="main-content"
       tabIndex={-1}
-      className="container-page flex flex-col gap-20 py-10 lg:py-16"
+      className="container-page flex flex-col gap-14 pt-7 pb-20 sm:gap-20 sm:pt-10"
     >
-      <header className="flex flex-col gap-3">
-        <p className="mono-label text-clay-ink">Internal · not part of production</p>
-        <h1 className="font-serif text-3xl leading-tight font-medium text-ink sm:text-4xl">
-          Design system
-        </h1>
-        <p className="max-w-[60ch] text-ink-muted">
-          Every component, token and state in one place. Anything that looks different from its
-          sibling here is a bug.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
+        <Brand showDescriptor={false} />
+        <div className="flex flex-wrap items-center gap-3">
+          <ThemeToggle />
+          <MotionToggle />
+        </div>
+      </div>
+
+      <header className="grid items-center gap-6 md:grid-cols-[1fr_1fr] md:gap-12">
+        <div className="flex flex-col items-start gap-4">
+          <h1 className="font-serif text-display leading-none text-ink">Design system</h1>
+          <p className="max-w-96 text-ink-muted">
+            The K4os avatar, Matcha &amp; Sand with Ember, and the components that carry the design
+            across the portfolio.
+          </p>
+          <nav aria-label="Gallery sections" className="flex flex-wrap gap-x-5 gap-y-2">
+            <a className="gallery-link" href="#palette">
+              Palette
+            </a>
+            <a className="gallery-link" href="#avatar">
+              Avatar
+            </a>
+            <a className="gallery-link" href="#icons">
+              Icons
+            </a>
+            <a className="gallery-link" href="#components">
+              Components
+            </a>
+          </nav>
+        </div>
+        <figure className="grid min-h-48 place-items-center rounded-lg border border-line bg-avatar-stage shadow-sm sm:min-h-60">
+          <Avatar
+            className="size-44 sm:size-56"
+            label="K4os, a white cat with bright red pupils and pink cheeks"
+          />
+        </figure>
       </header>
 
-      <GallerySection index="01" title="Colour tokens">
-        <div className="grid gap-8 lg:grid-cols-2">
-          <SwatchGroup heading="Light — Matcha & Sand" theme="light" />
-          <SwatchGroup heading="Dark — Matcha Night" theme="dark" />
+      <GallerySection id="palette" title="Palette & type">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Palette theme="light" />
+          <Palette theme="dark" />
+        </div>
+        <div className="grid gap-5 border-t border-line pt-5 sm:grid-cols-2">
+          <div>
+            <p className="font-serif text-2xl text-ink">A quiet afternoon</p>
+            <p className="text-sm text-ink-muted">Fraunces for headings</p>
+          </div>
+          <div>
+            <p className="text-base text-ink">A few words about the work.</p>
+            <p className="text-sm text-ink-muted">DM Sans for body text</p>
+            <p className="mt-3 font-mono text-xs text-ink-muted">JetBrains Mono · 2026</p>
+          </div>
         </div>
       </GallerySection>
 
-      <GallerySection index="02" title="Typography">
-        <TypeSpecimen />
+      <GallerySection id="avatar" title="Avatar">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+          <AvatarSpecimen caption="Owner reference" reference>
+            <Image
+              src="/brand/k4os-avatar-source.png"
+              alt="Original hand-drawn K4os avatar"
+              loading="eager"
+              width={240}
+              height={240}
+              className="size-full max-h-44 object-contain md:max-h-none"
+              unoptimized
+            />
+          </AvatarSpecimen>
+          <AvatarSpecimen caption="Layered trace on paper">
+            <Avatar className="size-full scale-90" label="K4os avatar vector trace" />
+          </AvatarSpecimen>
+          <AvatarSpecimen caption="Layered trace at night" dark>
+            <Avatar
+              className="size-full scale-90"
+              label="K4os avatar vector trace on a dark surface"
+            />
+          </AvatarSpecimen>
+        </div>
+        <figure className="flex items-center gap-4 self-start rounded-md border border-line bg-avatar-stage px-4">
+          <Avatar pose="blink" className="size-24" />
+          <figcaption className="pr-3 text-sm text-ink">Blink pose</figcaption>
+        </figure>
+        <a className="self-start gallery-link" href="/brand/k4os-avatar.svg" download>
+          Download SVG
+        </a>
       </GallerySection>
 
-      <GallerySection index="03" title="Radius, shadow and spacing">
-        <div className="flex flex-wrap gap-8">
-          <div className="flex gap-6">
-            {(["sm", "md", "lg"] as const).map((radius) => (
-              <figure key={radius} className="flex flex-col items-center gap-2">
-                <div
-                  className={cn(
-                    "flex h-24 w-36 items-center justify-center rounded-md bg-surface",
-                    radius === "sm" && "rounded-sm",
-                    radius === "lg" && "rounded-lg",
-                  )}
-                >
-                  <span className="mono-label text-ink-muted">{RADIUS_PX[radius]}</span>
-                </div>
-                <figcaption className="mono-label text-ink-muted">radius {radius}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <div className="flex gap-6">
-            {(["sm", "md", "lg"] as const).map((shadow) => (
-              <figure key={shadow} className="flex flex-col items-center gap-2">
-                <div
-                  className={cn(
-                    "h-24 w-36 rounded-md bg-surface",
-                    shadow === "sm" && "shadow-sm",
-                    shadow === "md" && "shadow-md",
-                    shadow === "lg" && "shadow-lg",
-                  )}
-                />
-                <figcaption className="mono-label text-ink-muted">shadow {shadow}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-        <div
-          className="flex max-w-112 flex-col gap-3"
-          role="img"
-          aria-label="Spacing scale in steps of 4 pixels"
-        >
-          {SPACING_STEPS.map((step) => (
-            <div key={step} className="flex items-center gap-3" aria-hidden="true">
-              <span className="w-12 shrink-0 mono-label text-ink-muted">{step * 4}px</span>
-              <span className="block h-4 rounded-full bg-sage" style={{ inlineSize: step * 4 }} />
+      <GallerySection id="icons" title="Icons">
+        <div className="grid gap-4 lg:grid-cols-2">
+          {ICON_GROUPS.map(({ title, entries }) => (
+            <div key={title} className="rounded-lg border border-line bg-surface p-4 sm:p-5">
+              <h3 className="mb-3 font-serif text-lg text-ink">{title}</h3>
+              <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4">
+                {entries.map(([label, name]) => (
+                  <li
+                    key={name}
+                    className="flex min-w-0 flex-col items-center gap-2 text-center text-sm text-ink-muted"
+                  >
+                    <Icon name={name} />
+                    {label}
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
       </GallerySection>
 
-      <GallerySection index="04" title="Buttons">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">Button variants, sizes and states</caption>
-            <thead>
-              <tr>
-                {[
-                  "Variant",
-                  "Small",
-                  "Medium",
-                  "Large",
-                  "Hover",
-                  "Pressed",
-                  "Disabled",
-                  "Loading",
-                ].map((heading) => (
-                  <th
-                    key={heading}
-                    scope="col"
-                    className="border-b border-line pr-6 pb-3 font-medium text-ink"
-                  >
-                    {heading}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {BUTTON_VARIANTS.map((variant) => (
-                <tr key={variant}>
-                  <th scope="row" className="border-b border-line py-4 pr-6 align-middle">
-                    <code className="font-mono text-sm text-ink">{variant}</code>
-                  </th>
-                  <td className="border-b border-line py-4 pr-6 align-middle">
-                    <Button variant={variant} size="sm">
-                      {capitalise(variant)}
-                    </Button>
-                  </td>
-                  <td className="border-b border-line py-4 pr-6 align-middle">
-                    <Button variant={variant}>{capitalise(variant)}</Button>
-                  </td>
-                  <td className="border-b border-line py-4 pr-6 align-middle">
-                    <Button variant={variant} size="lg">
-                      {capitalise(variant)}
-                    </Button>
-                  </td>
-                  <td className="border-b border-line py-4 pr-6 align-middle">
-                    <Force state="hover">
-                      <Button variant={variant}>Hover</Button>
-                    </Force>
-                  </td>
-                  <td className="border-b border-line py-4 pr-6 align-middle">
-                    <Force state="active">
-                      <Button variant={variant}>Pressed</Button>
-                    </Force>
-                  </td>
-                  <td className="border-b border-line py-4 pr-6 align-middle">
-                    <Button variant={variant} disabled>
-                      Disabled
-                    </Button>
-                  </td>
-                  <td className="border-b border-line py-4 align-middle">
-                    <Button variant={variant} loading>
-                      Loading
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <GallerySection id="components" title="Components">
+        <h3 className="font-serif text-xl text-ink">Buttons</h3>
+        <ButtonSpecimens />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Button icon={<Download className="size-4" aria-hidden="true" />}>With icon</Button>
-          <ButtonLink href="#design-target" variant="secondary">
-            Internal link
-          </ButtonLink>
-          <ButtonLink
-            href="https://example.com/"
-            variant="secondary"
-            iconAfter={<ArrowUpRight className="size-4" aria-hidden="true" />}
-          >
-            External link
-          </ButtonLink>
-          <span id="design-target" />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-6">
-          <Button autoFocus>Focused button</Button>
-          <a href="#design-target" autoFocus className="text-sage-ink underline underline-offset-4">
-            Focused link
-          </a>
-          <p className="text-sm text-ink-muted">
-            The focus ring: 2px sage with a 3px gap, everywhere.
-          </p>
-        </div>
-      </GallerySection>
-
-      <GallerySection index="05" title="Cards">
-        <div className="grid gap-6 md:grid-cols-3">
-          <Card>
-            <Card.Header>
-              <CardMeta>SAMPLE · id-001</CardMeta>
-              <CardTitle>Default card</CardTitle>
-            </Card.Header>
-            <Card.Body>
-              <p>Body copy sits here at the body size and line height.</p>
-            </Card.Body>
-            <Card.Footer>
-              <Chip tone="sage">tag</Chip>
-              <Button variant="link" size="sm" className="ml-auto">
-                Details
-              </Button>
-            </Card.Footer>
-          </Card>
+        <h3 className="font-serif text-xl text-ink">Cards, chips &amp; tiles</h3>
+        <div className="grid gap-4 md:grid-cols-2">
           <Card interactive>
             <Card.Header>
-              <CardMeta>SAMPLE · id-002</CardMeta>
-              <CardTitle>Interactive card</CardTitle>
+              <CardTitle>Image forensics</CardTitle>
             </Card.Header>
             <Card.Body>
-              <p>Lifts a few pixels on hover, with a warm shadow.</p>
+              <p>A specimen for tool and project summaries.</p>
             </Card.Body>
+            <Card.Footer>
+              <Chip tone="ember">Sample</Chip>
+              <ButtonLink href="#icons" variant="link">
+                See the icon set
+              </ButtonLink>
+            </Card.Footer>
           </Card>
-          <Force state="hover">
-            <Card interactive>
-              <Card.Header>
-                <CardMeta>SAMPLE · id-003</CardMeta>
-                <CardTitle>Interactive, hovered</CardTitle>
-              </Card.Header>
-              <Card.Body>
-                <p>The same card with its hover state held.</p>
-              </Card.Body>
-            </Card>
-          </Force>
-        </div>
-      </GallerySection>
-
-      <GallerySection index="06" title="Chips and filters">
-        <ul className="flex flex-wrap gap-2" aria-label="Chip tones">
-          {CHIP_TONES.map((tone) => (
-            <li key={tone}>
-              <Chip tone={tone}>{tone}</Chip>
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-wrap gap-3" role="group" aria-label="Example filters">
-          <ChipButton pressed={false}>All</ChipButton>
-          <ChipButton pressed tone="sage">
-            Year
-          </ChipButton>
-          <ChipButton pressed tone="clay">
-            Platform
-          </ChipButton>
-          <ChipButton pressed={false} disabled>
-            Disabled
-          </ChipButton>
-          <Force state="hover">
-            <ChipButton pressed={false}>Hover</ChipButton>
-          </Force>
-        </div>
-      </GallerySection>
-
-      <GallerySection index="07" title="Section header">
-        <div className="rounded-lg bg-bg p-6 sm:p-8">
-          <SectionHeader
-            index={5}
-            label="Capabilities"
-            title="Capabilities (TTPs)"
-            summary="The skills I actually use on engagements, grouped the way defenders catalogue them."
+          <SkillTile
+            name="Image analysis"
+            icon="lens"
+            level={2}
+            evidence="Sample evidence from a local practice exercise."
           />
         </div>
-      </GallerySection>
-
-      <GallerySection index="08" title="Preference controls">
-        <div className="flex flex-wrap items-center gap-8 rounded-md border border-line bg-surface p-5">
-          <ThemeToggle />
-          <MotionToggle />
-          <p className="max-w-112 text-sm text-ink-muted">
-            Their selected state follows the page, not React state, so it is already correct on the
-            first paint.
-          </p>
+        <div className="flex flex-wrap gap-2">
+          {CHIPS.map((tone) => (
+            <Chip key={tone} tone={tone}>
+              {tone}
+            </Chip>
+          ))}
         </div>
-      </GallerySection>
+        <FilterSpecimen />
 
-      <GallerySection index="09" title="Navigation">
-        <div className="grid gap-8 md:grid-cols-3">
-          <div className="flex flex-col gap-4 rounded-md border border-line bg-bg p-5">
-            <Brand />
-            <SectionNav />
-          </div>
-          <div className="flex flex-col gap-4 rounded-md border border-line bg-bg p-5">
-            <Brand />
-            <SectionNav activeId="capabilities" />
-          </div>
-          <div className="flex flex-col gap-2 text-sm text-ink-muted">
-            <p>
-              Twelve sections, defined once in{" "}
-              <code className="font-mono">lib/site/sections.ts</code>:
-            </p>
-            <ol className="list-decimal pl-5">
-              {SECTIONS.map((section) => (
-                <li key={section.id}>{section.label}</li>
-              ))}
-            </ol>
-          </div>
+        <h3 className="font-serif text-xl text-ink">Dialogs &amp; feedback</h3>
+        <div className="flex flex-wrap items-center gap-5">
+          <Dialog title="Preview a dialog" triggerLabel="Open example dialog">
+            A native dialog with keyboard focus containment and Escape to close.
+          </Dialog>
+          <Loader label="Loading credentials…" />
         </div>
+        <EmptyState title="No matching credentials" description="Try a different filter." />
       </GallerySection>
     </main>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Gallery scaffolding                                                 */
-/* ------------------------------------------------------------------ */
-
-const RADIUS_PX = { sm: "12px", md: "16px", lg: "24px" } as const;
-const SPACING_STEPS = [1, 2, 3, 4, 6, 8, 12, 16, 20, 24] as const;
-const BUTTON_VARIANTS = ["primary", "secondary", "ghost", "link"] as const;
-const CHIP_TONES: ChipTone[] = ["neutral", "sage", "clay", "info", "success", "warning", "danger"];
-
-const TOKEN_GROUPS = [
-  {
-    heading: "Core",
-    names: [
-      "--bg",
-      "--surface",
-      "--surface-raised",
-      "--border",
-      "--text",
-      "--text-muted",
-      "--sage",
-      "--sage-ink",
-      "--clay",
-    ],
-  },
-  {
-    heading: "Derived",
-    names: [
-      "--border-strong",
-      "--sage-ink-hover",
-      "--sage-ink-pressed",
-      "--on-sage-ink",
-      "--sage-subtle",
-      "--clay-subtle",
-      "--clay-ink",
-      "--focus-ring",
-    ],
-  },
-  {
-    heading: "Status",
-    names: [
-      "--info",
-      "--info-subtle",
-      "--success",
-      "--success-subtle",
-      "--warning",
-      "--warning-subtle",
-      "--danger",
-      "--danger-subtle",
-    ],
-  },
-  { heading: "Effects", names: ["--overlay", "--selection-bg", "--selection-text"] },
-] as const;
-
-const TYPE_STEPS = [
-  {
-    name: "display",
-    className: "font-serif text-display leading-none",
-    sample: "A quiet afternoon",
-  },
-  { name: "4xl", className: "font-serif text-4xl leading-tight", sample: "A quiet afternoon" },
-  { name: "3xl", className: "font-serif text-3xl leading-tight", sample: "Establishing shot" },
-  { name: "2xl", className: "font-serif text-2xl leading-tight", sample: "Section title" },
-  { name: "xl", className: "font-serif text-xl leading-snug", sample: "Sub-section heading" },
-  {
-    name: "lg",
-    className: "font-sans text-lg leading-normal",
-    sample: "A lede paragraph in DM Sans",
-  },
-  {
-    name: "base",
-    className: "font-sans text-base leading-body",
-    sample: "Body copy at sixteen to seventeen and a half pixels.",
-  },
-  {
-    name: "sm",
-    className: "font-sans text-sm leading-normal",
-    sample: "Caption and metadata text.",
-  },
-  {
-    name: "xs · mono",
-    className: "mono-label text-clay-ink",
-    sample: "Confidence: high · tlp:clear",
-  },
-  { name: "hand", className: "font-hand text-2xl leading-none", sample: "a rare handwritten note" },
-] as const;
-
-function capitalise(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
 function GallerySection({
-  index,
+  id,
   title,
   children,
 }: {
-  readonly index: string;
-  readonly title: string;
-  readonly children: ReactNode;
+  id: string;
+  title: string;
+  children: ReactNode;
 }) {
-  const id = `design-${index}`;
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-6 border-t border-line pt-10">
-      <div className="flex flex-col gap-1">
-        <p className="mono-label text-clay-ink">{index}</p>
-        <h2 id={id} className="font-serif text-2xl leading-tight font-medium text-ink">
-          {title}
-        </h2>
-      </div>
+    <section
+      id={id}
+      aria-labelledby={`${id}-heading`}
+      className="flex scroll-mt-5 flex-col gap-5 border-t border-line pt-5"
+    >
+      <SectionHeader headingId={`${id}-heading`} label={title} />
       {children}
     </section>
   );
 }
 
-/** Holds the hover or pressed state on its children, for display only. */
-function Force({
-  state,
+function AvatarSpecimen({
+  caption,
+  dark,
+  reference,
   children,
 }: {
-  readonly state: "hover" | "active";
-  readonly children: ReactNode;
+  caption: string;
+  dark?: boolean;
+  reference?: boolean;
+  children: ReactNode;
 }) {
   return (
-    <div
-      data-force-hover={state === "hover" ? "" : undefined}
-      data-force-active={state === "active" ? "" : undefined}
-      className="inline-block"
+    <figure
+      className={
+        reference
+          ? "col-span-2 flex min-w-0 flex-col gap-2 md:col-span-1"
+          : "flex min-w-0 flex-col gap-2"
+      }
     >
-      {children}
-    </div>
-  );
-}
-
-function SwatchGroup({
-  heading,
-  theme,
-}: {
-  readonly heading: string;
-  readonly theme: "light" | "dark";
-}) {
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="mono-label text-ink-muted">{heading}</p>
-      <div className="flex flex-col gap-6 rounded-md border border-line p-5">
-        {TOKEN_GROUPS.map((group) => (
-          <div key={group.heading} className="flex flex-col gap-3">
-            <p className="text-sm font-medium text-ink">{group.heading}</p>
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-              {group.names.map((name) => (
-                <Swatch key={name} name={name} theme={theme} />
-              ))}
-            </ul>
-          </div>
-        ))}
+      <div
+        data-theme={dark ? "dark" : "light"}
+        className={
+          reference
+            ? "grid min-h-44 place-items-center rounded-lg border border-line bg-avatar-stage md:aspect-square md:px-6"
+            : "grid aspect-square place-items-center rounded-lg border border-line bg-avatar-stage px-3 sm:px-6"
+        }
+      >
+        {children}
       </div>
+      <figcaption className="text-sm text-ink-muted">{caption}</figcaption>
+    </figure>
+  );
+}
+
+function Palette({ theme }: { theme: "light" | "dark" }) {
+  return (
+    <div data-theme={theme} className="rounded-lg border border-line bg-surface p-4 sm:p-5">
+      <h3 className="mb-4 font-serif text-lg text-ink">{theme === "light" ? "Light" : "Dark"}</h3>
+      <ul className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5">
+        {PALETTE.map(([label, name]) => {
+          const token = `--${name}`;
+          return (
+            <li key={name} className="flex min-w-0 flex-col gap-1.5">
+              <span
+                className="h-9 rounded-sm border border-line"
+                style={{ backgroundColor: `var(${token})` }}
+                aria-hidden="true"
+              />
+              <span className="text-sm text-ink">{label}</span>
+              <code className="text-xs text-ink-muted">{TOKENS[theme][token]}</code>
+            </li>
+          );
+        })}
+      </ul>
     </div>
-  );
-}
-
-function Swatch({ name, theme }: { readonly name: string; readonly theme: "light" | "dark" }) {
-  const value = TOKENS[theme][name] ?? TOKENS.light[name];
-  if (value === undefined) throw new Error(`Design token ${name} does not exist`);
-  return (
-    <li className="flex items-center gap-3">
-      <span
-        aria-hidden="true"
-        className="size-9 shrink-0 rounded-sm border border-line shadow-sm"
-        style={{ backgroundColor: value }}
-      />
-      <span className="flex min-w-0 flex-col">
-        <code className="truncate font-mono text-sm text-ink">{name}</code>
-        <span className="truncate mono-label text-ink-muted">{value}</span>
-      </span>
-    </li>
-  );
-}
-
-function TypeSpecimen() {
-  return (
-    <dl className="flex flex-col divide-y divide-line">
-      {TYPE_STEPS.map((step) => (
-        <Fragment key={step.name}>
-          <dt className="mt-4 mono-label text-ink-muted">{step.name}</dt>
-          <dd className={cn("mt-1 text-ink", step.className)}>{step.sample}</dd>
-        </Fragment>
-      ))}
-    </dl>
   );
 }

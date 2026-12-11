@@ -479,3 +479,25 @@ these choices alongside keyboard order and the two-click recruiter paths during 
 Use the existing email fragment representation if configured and reveal the address
 through the contact panel on demand. Use verified profile links as alternative contacts.
 Keep the alias as the only public identity and verify the dialog's focus behavior.
+
+### D-048 — Preserve the avatar's sampled marker colors · `decided`
+
+The reference's black ink, red pupils, blush, white fill and gray stripes are independent
+of the site's theme. Trace the source contours and keep the seven layers in one SVG component.
+The trace uses flat samples from the original brush colors. Close the white interior where
+the boundary joins the original white background. Keep the source PNG for future comparisons.
+Use a warm backdrop value on the dark gallery preview so the unchanged marker outline reads.
+
+### D-049 — Keep the core Ember palette and tune its interaction partners · `decided`
+
+The test suite requires an additional 0.25 contrast margin. Use a darker text token on
+the light Ember wash and a deeper warm text color on the dark primary fill. Apply Ember wash
+to interactive highlights. Use surface and border tokens for static and loading placeholders.
+
+### D-050 — Keep trace recording out of the frame probe · `decided`
+
+Playwright's retained trace captured screenshots while the performance test sampled
+animation frames. The same Chromium build and assertions passed twice when the recorder was
+off. Disable it for the frame probe and keep the recorded frame data and failure screenshots.
+Other suites retain their trace configuration. The measured frame and layout thresholds
+are unchanged.

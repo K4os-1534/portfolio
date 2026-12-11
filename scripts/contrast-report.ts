@@ -42,7 +42,7 @@ async function main(): Promise<number> {
 
   console.log(table);
   console.log(
-    `\n${summary.measured} enforced pairs × light and dark. Lowest light ratio: ` +
+    `\n${summary.measured} enforced comparisons across light and dark. Lowest light ratio: ` +
       `${summary.lowest.light?.ratio.toFixed(2)} (${summary.lowest.light?.pair.id}); ` +
       `lowest dark ratio: ${summary.lowest.dark?.ratio.toFixed(2)} (${summary.lowest.dark?.pair.id}).`,
   );

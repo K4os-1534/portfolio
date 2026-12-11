@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { type ReactNode } from "react";
-import { Download, Send, BookOpen, Fingerprint, Award } from "lucide-react";
+import { Avatar } from "@/components/brand/avatar";
+import { Icon } from "@/components/ui/icon";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Card, CardTitle, CardMeta } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
@@ -157,11 +158,11 @@ export function DossierSections({
             download
             className={buttonClasses("primary")}
           >
-            <Download aria-hidden="true" size={18} />
+            <Icon name="download" className="size-5" />
             Download Full Dossier {sampleCv && <span className="text-xs">SAMPLE PDF</span>}
           </MotionTarget>
           <MotionTarget as="a" data-sparkle href="#contact" className={buttonClasses("secondary")}>
-            <Send aria-hidden="true" size={16} />
+            <Icon name="mail" className="size-4" />
             Establish Contact
           </MotionTarget>
         </div>
@@ -184,7 +185,7 @@ export function DossierSections({
           <Hillside />
         </SkyBand>
         <div className="flex flex-wrap gap-2">
-          <Chip tone="sage">HTB CPTS</Chip>
+          <Chip tone="ember">HTB CPTS</Chip>
           {[
             [data.ctf_events.length, "CTF"],
             [data.tools.length, "tool"],
@@ -220,7 +221,7 @@ export function DossierSections({
               unoptimized
             />
           ) : (
-            <Fingerprint size={42} strokeWidth={1.5} />
+            <Avatar className="size-16" />
           )}
         </AvatarFrame>
         <div>
@@ -336,7 +337,7 @@ export function DossierSections({
             <CardTitle>{credential?.name ?? "Certified Penetration Testing Specialist"}</CardTitle>
           </Card.Header>
           <Card.Body>
-            <Award aria-hidden="true" className="text-sage-ink" />
+            <Icon name="award" className="text-sage-ink" />
             <p>HTB CPTS · Practical penetration testing and reporting.</p>
             {!verify && (
               <p className="text-sm text-ink-muted">
@@ -359,7 +360,7 @@ export function DossierSections({
     intel: (
       <>
         <ReportCards data={data} />
-        <ButtonLink variant="link" href="/blog" icon={<BookOpen size={18} />}>
+        <ButtonLink variant="link" href="/blog" icon={<Icon name="book" className="size-5" />}>
           All intel reports
         </ButtonLink>
       </>

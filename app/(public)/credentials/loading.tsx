@@ -5,8 +5,8 @@ export default function Loading() {
       className="flex max-w-120 flex-col gap-4 rounded-md border border-line bg-surface p-6"
     >
       <p className="font-serif text-xl">Opening the dossier…</p>
-      <div aria-hidden="true" className="h-3 w-2/3 rounded-full bg-sage-subtle" />
-      <div aria-hidden="true" className="h-3 w-1/2 rounded-full bg-sage-subtle" />
+      <div aria-hidden="true" className="h-3 w-2/3 rounded-full bg-line" />
+      <div aria-hidden="true" className="h-3 w-1/2 rounded-full bg-line" />
     </div>
   );
 }

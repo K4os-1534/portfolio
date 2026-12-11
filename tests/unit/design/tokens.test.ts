@@ -19,6 +19,11 @@ export const CORE_TOKENS = [
   "--border",
   "--text",
   "--text-muted",
+  "--ember",
+  "--ember-ink",
+  "--ember-wash",
+  "--blush",
+  "--honey",
   "--sage",
   "--sage-ink",
   "--clay",
@@ -30,7 +35,7 @@ describe("tokens.css", () => {
     expect(missing).toEqual([]);
   });
 
-  it("keeps all nine core palette tokens under their spec names in both themes", () => {
+  it("keeps the core palette tokens under their spec names in both themes", () => {
     for (const token of CORE_TOKENS) {
       const name = token.slice(2);
       expect(tokens.light.get(name), `light ${token}`).toMatch(/^#[0-9a-f]{6}$/i);
@@ -45,6 +50,11 @@ describe("tokens.css", () => {
       "--border": "#cbbba1",
       "--text": "#2f2a24",
       "--text-muted": "#5e5548",
+      "--ember": "#a8483f",
+      "--ember-ink": "#8f3b34",
+      "--ember-wash": "#e3c5b5",
+      "--blush": "#e8c3c0",
+      "--honey": "#e6c48a",
       "--sage": "#7a8b6a",
       "--sage-ink": "#4f6043",
       "--clay": "#b8836a",
@@ -59,6 +69,10 @@ describe("tokens.css", () => {
       "--bg": "#24231f",
       "--surface": "#2e2c27",
       "--text": "#eae0cf",
+      "--ember": "#c9695e",
+      "--ember-ink": "#e29a90",
+      "--ember-wash": "#4a2e2a",
+      "--blush": "#d9a9a8",
       "--sage": "#9caf8a",
       "--clay": "#d0a088",
     };
@@ -93,7 +107,10 @@ describe("tokens.css", () => {
   it("the dark theme overrides every colour the light theme defines", () => {
     const colours = [...tokens.light.keys()].filter(
       (name) =>
-        !name.startsWith("font-") && !name.startsWith("text-") && !name.startsWith("leading"),
+        !name.startsWith("font-") &&
+        !name.startsWith("text-") &&
+        !name.startsWith("leading") &&
+        !name.startsWith("avatar-"),
     );
     const notOverridden = colours.filter(
       (name) =>
@@ -104,6 +121,17 @@ describe("tokens.css", () => {
         name !== "shadow-lg",
     );
     expect(notOverridden).toEqual([]);
+  });
+
+  it("preserves the sampled avatar colors in both themes", () => {
+    const avatarColors = [...tokens.light.keys()].filter(
+      (name) => name.startsWith("avatar-") && name !== "avatar-stage",
+    );
+    expect(avatarColors).toHaveLength(7);
+    for (const name of avatarColors) {
+      expect(tokens.dark.has(name)).toBe(false);
+      expect(resolve(tokens, name, "dark")).toBe(resolve(tokens, name, "light"));
+    }
   });
 
   it("shadows are tinted with the warm brown token, never grey or black", () => {

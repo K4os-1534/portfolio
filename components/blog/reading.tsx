@@ -35,12 +35,22 @@ export function ReadingTools({ headings }: { headings: Heading[] }) {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measure);
     }
+    function followHeadingAnchor() {
+      const target = elements.find((node) => node && "#" + node.id === location.hash);
+      if (!target) return;
+      // Keyboard focus can start a competing smooth scroll as a link activates.
+      // Place the new fragment before the outline measures the reading position.
+      target.scrollIntoView({ behavior: "instant" });
+      update();
+    }
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+    window.addEventListener("hashchange", followHeadingAnchor);
     update();
     return () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      window.removeEventListener("hashchange", followHeadingAnchor);
       cancelAnimationFrame(frame);
     };
   }, [headings]);

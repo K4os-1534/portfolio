@@ -25,7 +25,7 @@ export async function GET(
         color: theme["--text"],
       }}
     >
-      <span style={{ fontSize: 34, color: theme["--sage-ink"] }}>
+      <span style={{ fontSize: 34, color: theme["--ember-ink"] }}>
         K4os / {post.is_sample !== false ? "SAMPLE / " : ""}Intel report
       </span>
       <span style={{ fontSize: 68, lineHeight: 1.15, fontWeight: 700 }}>{post.title}</span>

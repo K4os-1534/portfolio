@@ -52,8 +52,8 @@ describe("generated design tokens", () => {
 /** The one file where a colour value may be written. */
 const TOKENS_FILE = "styles/tokens.css";
 
-const SCAN_ROOTS = ["app", "components", "lib", "styles", "scripts", "proxy.ts"];
-const SCANNED_EXTENSIONS = new Set([".ts", ".tsx", ".css", ".mjs"]);
+const SCAN_ROOTS = ["app", "components", "lib", "styles", "scripts", "public/brand", "proxy.ts"];
+const SCANNED_EXTENSIONS = new Set([".ts", ".tsx", ".css", ".mjs", ".svg"]);
 
 function scannedFiles(): string[] {
   const files = SCAN_ROOTS.flatMap((dir) =>
@@ -63,7 +63,12 @@ function scannedFiles(): string[] {
       // Vendored fonts and their licence texts are not source code.
       if (file.startsWith(path.join("styles", "fonts"))) return true;
       // The generated token module is a copy of tokens.css by definition.
-      if (file === GENERATED_TOKENS_PATH) return true;
+      if (
+        file === GENERATED_TOKENS_PATH ||
+        file === path.join("public", "brand", "k4os-avatar.svg")
+      ) {
+        return true;
+      }
       return file === TOKENS_FILE;
     }),
   );
@@ -164,6 +169,11 @@ describe("colour lives in one file", () => {
       ),
     );
     expect(offenders, "Use a token (var(--…) or a Tailwind utility)").toEqual([]);
+  });
+
+  it("retires the pale sage interaction tint", () => {
+    const files = [...scannedFiles(), TOKENS_FILE, GENERATED_TOKENS_PATH];
+    expect(files.filter((file) => /#d(?:8ddc5|9dfc6)|sage-subtle/i.test(read(file)))).toEqual([]);
   });
 
   it("the detector itself catches each kind of literal", () => {

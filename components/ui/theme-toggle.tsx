@@ -1,15 +1,15 @@
 "use client";
 
-import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 import { usePreferences } from "@/components/providers/preferences-provider";
 import { cn } from "@/lib/cn";
 import { DEFAULT_THEME_CHOICE, THEME_LABELS, type ThemeChoice } from "@/lib/preferences/theme";
 
-const OPTIONS: readonly { readonly choice: ThemeChoice; readonly icon: LucideIcon }[] = [
-  { choice: "light", icon: Sun },
-  { choice: "dark", icon: Moon },
-  { choice: "system", icon: Monitor },
+const OPTIONS: readonly { readonly choice: ThemeChoice; readonly icon: IconName }[] = [
+  { choice: "light", icon: "sun" },
+  { choice: "dark", icon: "moon" },
+  { choice: "system", icon: "monitor" },
 ];
 
 /**
@@ -33,7 +33,7 @@ export function ThemeToggle({ className }: { readonly className?: string }) {
         className,
       )}
     >
-      {OPTIONS.map(({ choice, icon: Icon }) => (
+      {OPTIONS.map(({ choice, icon }) => (
         <button
           key={choice}
           type="button"
@@ -44,7 +44,7 @@ export function ThemeToggle({ className }: { readonly className?: string }) {
           onClick={() => setTheme(choice)}
           className="inline-flex tab-target cursor-pointer items-center justify-center rounded-[calc(var(--radius-sm)-2px)]"
         >
-          <Icon className="size-4" />
+          <Icon name={icon} className="size-4" />
         </button>
       ))}
     </div>

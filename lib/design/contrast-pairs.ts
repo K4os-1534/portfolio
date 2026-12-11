@@ -26,7 +26,7 @@ export interface ContrastPair {
 
 const text = (requirement: ContrastRequirement, where: string) => ({ requirement, where });
 
-const SUBTLE_FILLS = ["sage-subtle", "clay-subtle"] as const;
+const SUBTLE_FILLS = ["ember-wash", "clay-subtle"] as const;
 const STATUS_FILLS = ["info-subtle", "success-subtle", "warning-subtle", "danger-subtle"] as const;
 const STATUS_INKS = ["info", "success", "warning", "danger"] as const;
 
@@ -48,20 +48,18 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
       ...text("text", "Secondary copy, captions, metadata"),
     },
   ]),
-  ...SUBTLE_FILLS.flatMap((bg) => [
-    {
-      id: `text-on-${bg}`,
-      foreground: "text",
-      background: bg,
-      ...text("text", "Chips, table heads, inline code, soft buttons, highlights"),
-    },
-    {
-      id: `text-muted-on-${bg}`,
-      foreground: "text-muted",
-      background: bg,
-      ...text("text", "Secondary copy inside chips and highlights"),
-    },
-  ]),
+  ...SUBTLE_FILLS.map((bg) => ({
+    id: `text-on-${bg}`,
+    foreground: "text",
+    background: bg,
+    ...text("text", "Chips, table heads, inline code, soft buttons, highlights"),
+  })),
+  {
+    id: "text-muted-on-clay-subtle",
+    foreground: "text-muted",
+    background: "clay-subtle",
+    ...text("text", "Secondary copy inside clay highlights"),
+  },
   ...STATUS_FILLS.flatMap((bg) => [
     {
       id: `text-on-${bg}`,
@@ -78,12 +76,31 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   ]),
 
   // ---- Links (4.5:1) ----
-  ...["bg", "surface", "surface-raised", "sage-subtle"].flatMap((bg) => ({
-    id: `sage-ink-on-${bg}`,
-    foreground: "sage-ink",
+  ...PANELS.map((bg) => ({
+    id: `ember-ink-on-${bg}`,
+    foreground: "ember-ink",
     background: bg,
-    ...text("text", "Links and sage-coloured text"),
+    ...text("text", "Links and tooltip triggers"),
   })),
+
+  {
+    id: "ember-wash-ink-on-ember-wash",
+    foreground: "ember-wash-ink",
+    background: "ember-wash",
+    ...text("text", "Chips, active navigation and brand hover"),
+  },
+  {
+    id: "sage-ink-on-surface",
+    foreground: "sage-ink",
+    background: "surface",
+    ...text("text", "Supporting evidence and credential details"),
+  },
+  {
+    id: "text-on-selection",
+    foreground: "selection-text",
+    background: "selection-bg",
+    ...text("text", "Selected text"),
+  },
 
   // ---- Accent text (4.5:1). The clay accent itself is 2.3:1 on sand, so it is
   //      never used as text; this darker derivation is. ----
@@ -111,9 +128,9 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   ]),
 
   // ---- Primary button label in every state (4.5:1) ----
-  ...["sage-ink", "sage-ink-hover", "sage-ink-pressed"].map((state) => ({
-    id: `on-sage-ink-on-${state}`,
-    foreground: "on-sage-ink",
+  ...["ember", "ember-hover", "ember-pressed"].map((state) => ({
+    id: `on-ember-on-${state}`,
+    foreground: "on-ember",
     background: state,
     ...text("text", "Primary button label"),
   })),
@@ -133,7 +150,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     background: bg,
     ...text("ui", "Form control edge"),
   })),
-  ...["bg", "surface", "surface-raised", "sage-subtle", "clay-subtle"].map((bg) => ({
+  ...["bg", "surface", "surface-raised", "ember-wash", "clay-subtle"].map((bg) => ({
     id: `focus-ring-on-${bg}`,
     foreground: "focus-ring",
     background: bg,
@@ -142,7 +159,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   {
     id: "confidence-bar-fill-on-track",
     foreground: "sage-ink",
-    background: "sage-subtle",
+    background: "surface-raised",
     ...text("ui", "Confidence bar fill against its track"),
   },
   {

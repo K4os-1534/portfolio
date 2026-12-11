@@ -112,10 +112,16 @@
     --color-clay: var(--clay);
 
     /* Colour — derived */
-    --color-sage-ink-hover: var(--sage-ink-hover);
-    --color-sage-ink-pressed: var(--sage-ink-pressed);
-    --color-on-sage-ink: var(--on-sage-ink);
-    --color-sage-subtle: var(--sage-subtle);
+    --color-ember: var(--ember);
+    --color-ember-ink: var(--ember-ink);
+    --color-ember-hover: var(--ember-hover);
+    --color-ember-pressed: var(--ember-pressed);
+    --color-on-ember: var(--on-ember);
+    --color-ember-wash: var(--ember-wash);
+    --color-ember-wash-ink: var(--ember-wash-ink);
+    --color-blush: var(--blush);
+    --color-honey: var(--honey);
+    --color-avatar-stage: var(--avatar-stage);
     --color-clay-subtle: var(--clay-subtle);
     --color-clay-ink: var(--clay-ink);
     --color-focus-ring: var(--focus-ring);
@@ -221,7 +227,7 @@
     color: var(--selection-text);
   }
 
-  /* One focus treatment for the whole site: a sage ring with a gap. It is
+  /* One focus treatment for the whole site: an Ember ring with a gap. It is
      never removed; components may add to it. */
   :focus-visible {
     outline: 2px solid var(--focus-ring);
@@ -336,7 +342,7 @@ html:not(.js) [data-needs-js] {
     [data-theme-option]:hover,
     [data-force-hover] [data-theme-option] {
       color: var(--text);
-      background-color: var(--sage-subtle);
+      background-color: var(--ember-wash);
     }
   }
 
@@ -351,7 +357,7 @@ html:not(.js) [data-needs-js] {
   }
 
   [data-motion-track] {
-    background-color: var(--sage-subtle);
+    background-color: var(--border);
     transition: background-color var(--duration-base) var(--ease-out-soft);
   }
 
@@ -362,11 +368,11 @@ html:not(.js) [data-needs-js] {
   }
 
   html[data-motion="on"] [data-motion-track] {
-    background-color: var(--sage-ink);
+    background-color: var(--ember);
   }
 
   html[data-motion="on"] [data-motion-knob] {
-    background-color: var(--on-sage-ink);
+    background-color: var(--on-ember);
     transform: translateX(16px);
   }
 
@@ -449,7 +455,7 @@ body:has(dialog[open]) {
 /* ------------------------------------------------------------------ */
 
 /*
- * A tiny static noise tile over the whole viewport. It is a separate,
+ * A tiny static noise tile over the viewport. It is a separate,
  * pointer-transparent layer with plain alpha, so it composites cheaply and
  * costs nothing while scrolling. `html[data-grain="off"]` removes it.
  */
@@ -461,8 +467,9 @@ body:has(dialog[open]) {
     pointer-events: none;
     user-select: none;
     background-image: var(--grain-url);
-    background-size: 180px 180px;
+    background-size: 96px 96px;
     opacity: var(--grain-opacity);
+    will-change: opacity; /* Composite the grain separately from the moving scene. */
   }
 
   html[data-grain="off"] [data-paper-grain] {
@@ -513,4 +520,57 @@ body:has(dialog[open]) {
 @utility tab-target {
   min-width: var(--tap-target);
   min-height: var(--tap-target);
+}
+
+@utility paper-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 2 * var(--gutter)), 28rem);
+  max-height: calc(100% - 2 * var(--gutter));
+  overflow: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+
+  &::backdrop {
+    background: var(--overlay);
+  }
+}
+
+@utility paper-spinner {
+  flex: none;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--ember-ink);
+  border-radius: var(--radius-full);
+  animation: spin 1s linear infinite;
+  animation-play-state: var(--motion-allowed);
+}
+
+@utility gallery-link {
+  color: var(--ember-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@utility paper-tooltip {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: var(--z-raised);
+  width: min(13rem, 72vw);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+  visibility: hidden;
+
+  :is(:hover, :focus-within) > &:not([data-dismissed]) {
+    visibility: visible;
+  }
 }

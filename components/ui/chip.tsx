@@ -11,11 +11,11 @@ import { cn } from "@/lib/cn";
  * area to the 44px tap-target floor.
  */
 
-export type ChipTone = "neutral" | "sage" | "clay" | "info" | "success" | "warning" | "danger";
+export type ChipTone = "neutral" | "ember" | "clay" | "info" | "success" | "warning" | "danger";
 
 const TONE_CLASSES: Record<ChipTone, string> = {
   neutral: "border border-line bg-surface text-ink-muted",
-  sage: "bg-sage-subtle text-sage-ink",
+  ember: "bg-ember-wash text-ember-wash-ink",
   clay: "bg-clay-subtle text-clay-ink",
   info: "bg-info-subtle text-info",
   success: "bg-success-subtle text-success",
@@ -60,7 +60,7 @@ export function ChipButton({
           ? cn("shadow-sm", TONE_CLASSES[tone])
           : cn(
               "border border-line bg-surface-raised text-ink-muted",
-              "hover:border-line-strong hover:bg-sage-subtle hover:text-ink",
+              "hover:border-line-strong hover:bg-ember-wash hover:text-ink",
             ),
         className,
       )}

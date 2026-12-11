@@ -57,9 +57,9 @@ describe("button classes", () => {
   });
 
   it("only the filled variant carries its own text colour and shadow", () => {
-    expect(classesOf(buttonClasses("primary"))).toContain("text-on-sage-ink");
-    expect(classesOf(buttonClasses("primary"))).toContain("bg-sage-ink");
-    expect(classesOf(buttonClasses("ghost"))).not.toContain("bg-sage-ink");
+    expect(classesOf(buttonClasses("primary"))).toContain("text-on-ember");
+    expect(classesOf(buttonClasses("primary"))).toContain("bg-ember");
+    expect(classesOf(buttonClasses("ghost"))).not.toContain("bg-ember");
     expect(classesOf(buttonClasses("link"))).toContain("underline");
   });
 

@@ -69,7 +69,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             key={key}
             href={adminLink(area, key!)}
             aria-current={key === screen ? "page" : undefined}
-            className="inline-flex tab-target items-center text-sage-ink underline"
+            className="inline-flex tab-target items-center text-ember-ink underline"
           >
             {text}
           </Link>

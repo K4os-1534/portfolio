@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Icon } from "@/components/ui/icon";
 import { useEffect, useRef, useState } from "react";
 
 import { MotionToggle } from "@/components/ui/motion-toggle";
@@ -41,9 +41,9 @@ export function MobileMenu() {
         aria-controls={MOBILE_MENU_ID}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="inline-flex tab-target cursor-pointer items-center justify-center gap-2 rounded-sm px-2 text-sm font-medium text-ink transition-colors duration-fast ease-gentle hover:bg-sage-subtle active:translate-y-px"
+        className="inline-flex tab-target cursor-pointer items-center justify-center gap-2 rounded-sm px-2 text-sm font-medium text-ink transition-colors duration-fast ease-gentle hover:bg-ember-wash active:translate-y-px"
       >
-        <Menu className="size-5" />
+        <Icon name="menu" className="size-5" />
         <span>Menu</span>
       </button>
 
@@ -65,10 +65,10 @@ export function MobileMenu() {
               ref={closeButtonRef}
               type="button"
               onClick={() => setOpen(false)}
-              className="inline-flex tab-target cursor-pointer items-center justify-center gap-2 rounded-sm px-2 text-sm font-medium text-ink transition-colors duration-fast ease-gentle hover:bg-sage-subtle active:translate-y-px"
+              className="inline-flex tab-target cursor-pointer items-center justify-center gap-2 rounded-sm px-2 text-sm font-medium text-ink transition-colors duration-fast ease-gentle hover:bg-ember-wash active:translate-y-px"
             >
               <span>Close</span>
-              <X className="size-5" />
+              <Icon name="close" className="size-5" />
             </button>
           </div>
 

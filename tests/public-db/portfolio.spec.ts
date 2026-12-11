@@ -509,6 +509,7 @@ test("scheduled report, exact legacy redirects, RSS and article tools share the 
       .getByRole("navigation", { name: "On this page" })
       .getByRole("link", { name: "Second section" });
     await chapter.press("Enter");
+    await expect(page).toHaveURL(/#section-second-section$/);
     await expect(chapter).toHaveAttribute("aria-current", "location");
     await expect
       .poll(() =>

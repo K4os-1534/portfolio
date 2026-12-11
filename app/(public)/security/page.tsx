@@ -17,7 +17,7 @@ export default function Page() {
       </p>
       <a
         href="/.well-known/security.txt"
-        className="inline-flex tab-target items-center text-sage-ink underline"
+        className="inline-flex tab-target items-center text-ember-ink underline"
       >
         Security contact record
       </a>

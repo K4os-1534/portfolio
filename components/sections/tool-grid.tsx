@@ -19,7 +19,7 @@ export function ToolGrid({ tools }: { tools: Dossier["tools"] }) {
           <Card.Footer>
             <Link
               href={`/tools/${tool.slug}`}
-              className="inline-flex tab-target items-center text-sage-ink underline"
+              className="inline-flex tab-target items-center text-ember-ink underline"
             >
               Inspect {tool.name}
             </Link>

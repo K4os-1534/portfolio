@@ -66,7 +66,7 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
                     ["RSS", "/feed.xml"],
                   ].map(([label, href]) => (
                     <a
-                      className="inline-flex tab-target items-center text-sage-ink underline"
+                      className="inline-flex tab-target items-center text-ember-ink underline"
                       key={label}
                       href={href}
                     >

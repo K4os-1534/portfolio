@@ -81,6 +81,11 @@ async function sampleFrames(page: Page) {
   });
 }
 
+// Playwright's trace filmstrip captures the moving viewport while it is
+// sampled. The probe writes frame-budget.json instead so capture work does
+// not compete with the scene for the frame budget.
+test.use({ trace: "off" });
+
 test("recorded frame budget and title-card paint check", async ({ browser, browserName }, info) => {
   test.skip(
     browserName !== "chromium",

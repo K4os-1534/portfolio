@@ -501,3 +501,12 @@ animation frames. The same Chromium build and assertions passed twice when the r
 off. Disable it for the frame probe and keep the recorded frame data and failure screenshots.
 Other suites retain their trace configuration. The measured frame and layout thresholds
 are unchanged.
+
+### D-051 — Deliver replaceable room layers with a static first paint · `decided`
+
+Author art in SVG components with palette tokens and render a wide and portrait
+pair of SVG layers for each theme. Let the avatar, heading and actions paint
+before requesting those layers, and keep a no-script rendering of the same art.
+The scene uses fixed golden-hour composition in both themes. Keep See my work
+as the primary Home action. The first motion pass can reuse the existing prop
+groups and depth planes.

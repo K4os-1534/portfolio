@@ -55,3 +55,28 @@ three sheet transition frames at 70, 200 and 420 ms. The full matrix is in
 | Navigation and Contact        | Verified the active underline, separate CV and Contact actions and the change from the compact menu at 768 px to the navbar at 1440 px. The mobile sheet and Contact fit without horizontal overflow. The transition frames show the sheet moving over stationary page content. |
 | Work, details and Credentials | Cards stack at phone widths and spread at larger widths. The typography, evidence buttons, sample labels and filters remain readable in both themes. Tool and project illustrations are tracked in R3.                                                                          |
 | Home, About and error states  | The trace reads on both themes. The Home action identifies the sample PDF. The error preview presents a legible recovery link at phone widths. The plain avatar stage serves as the interim Home composition and is replaced by the R3 room.                                    |
+
+## R3 room and catalog illustrations
+
+The first review used 16 Home and gallery captures. The revised matrix has
+112 captures of Home, the illustration gallery, Work, both detail types,
+Credentials and Writeups at 390, 768, 1440 and 1920 px in each theme and motion
+preference. The 16 Home captures use the final paint-deferred build. The full
+files are in `test-results/redesign-r3/visual/` under `initial/` and `final/`.
+[Room matrix](docs/reports/redesign-r3-room.webp) ·
+[Catalog and prop overview](docs/reports/redesign-r3-catalog.webp)
+
+| Surface                           | Initial evidence and weakest detail                                                                                                                                 | Revision and verdict                                                                                                                                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wide room and avatar              | `initial/1440-dark-home.png`. The sharp light bands crossed the headline. Shared vertical padding also pushed the footer below the 900 px frame.                    | Softened the light edges, reduced opacity and adjusted the Home inset. The avatar remains the focal point, copy sits in calm space, and the composition and footer fit at 1440 and 1920 px.                                     |
+| Portrait, window and sakura       | `initial/390-light-home.png`, `initial/768-dark-home.png`. The first phone crop put too much window frame off the left edge.                                        | Shifted the window to retain more of the blossoms and used a shallower upper-left light spread. Repositioned the desk props for the portrait composition. The landscape and portrait both show the same furnishings.            |
+| Desk, monitor and lamp            | `initial/390-dark-gallery.png`, `initial/1440-dark-home.png`. The monitor stand and lamp stem lost definition on the dark wall.                                     | Brought the pair inward from the wide right edge, added a reflected edge on the monitor stand and warmed the stem. They read as separate silhouettes in the room and in the standalone specimens.                               |
+| Plant, cup, steam and petals      | `initial/390-dark-gallery.png`, `initial/390-light-home.png`. The foreground grouped too tightly on the wide right side and the cup shadow competed with the steam. | Spaced the cup from the monitor, preserved the warm rightward shadows and kept the plant on its own side. The highlights and the steam curls are visible at phone size. Reviewed the individual props against the shared grain. |
+| Tool, project and Writeups covers | `initial/390-dark-gallery.png`. The common cover light patch competed with the objects.                                                                             | Muted and curved the light patch. The terminal, picture lens, project notes and notebook read at card size. The two tool motifs carry through to Writeups.                                                                      |
+| Skill tiles and CPTS illustration | `initial/390-dark-gallery.png`. Small strokes were the least legible when the tiles were viewed at full-page scale.                                                 | Reviewed cropped specimens at their rendered sizes. Added two short highlights to the CPTS surround. The light paper keeps the mapping and evidence icons distinct in both themes without expanding their slots.                |
+| Share image                       | `app/opengraph-image.png`. The room crop needs a larger avatar to stay readable when shared at thumbnail size.                                                      | Composited the traced avatar at 330 px in the wide room above the desk. The window, desk and avatar remain distinct at reduced sizes.                                                                                           |
+
+The art is ready for the static R3 composition. The strokes and simplified
+painted shapes keep the illustration consistent with the catalog. Props remain
+in distinct source components for replacing them or animating them within the
+room. The upper-right space is reserved for the R4 live stats.

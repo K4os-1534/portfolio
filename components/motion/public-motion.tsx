@@ -41,7 +41,6 @@ export function PublicMotion() {
       y = 0;
       room?.style.removeProperty("--room-x");
       room?.style.removeProperty("--room-y");
-      room?.style.removeProperty("--room-scale");
     };
 
     const update = (time: number) => {
@@ -78,10 +77,6 @@ export function PublicMotion() {
           y += (pointerY - y) * 0.09;
           room.style.setProperty("--room-x", `${x.toFixed(2)}px`);
           room.style.setProperty("--room-y", `${y.toFixed(2)}px`);
-          room.style.setProperty(
-            "--room-scale",
-            (1 + Math.max(Math.abs(x) / 440, Math.abs(y) / 320)).toFixed(3),
-          );
         }
       }
       frame = requestAnimationFrame(update);

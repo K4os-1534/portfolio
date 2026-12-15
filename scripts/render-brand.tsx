@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 
 import { Avatar } from "@/components/brand/avatar";
+import { RoomArt, type RoomLayer } from "@/components/illustrations/room-art";
 import { parseHex } from "@/lib/design/color";
 import { TOKENS } from "@/lib/design/tokens.generated";
 
@@ -38,8 +39,8 @@ function renderGrain(theme: "light" | "dark") {
 async function renderBrand() {
   const avatar = svgBuffer(renderToStaticMarkup(<Avatar />));
   const sizedAvatar = (size: number) => sharp(avatar).resize(size, size);
-  const socialLayer = (layer: "back" | "desk") =>
-    sharp("public/illustrations/room-light-wide-" + layer + ".svg")
+  const socialLayer = (layer: RoomLayer) =>
+    sharp(svgBuffer(renderToStaticMarkup(<RoomArt format="wide" layer={layer} />)))
       .resize(1200, 630, { fit: "fill" })
       .png()
       .toBuffer();

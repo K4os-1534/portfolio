@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/feedback";
 import { adminRequest, uploadFile, fieldClass } from "./api";
 import type { Tables } from "@/supabase/types/database";
 
@@ -68,7 +69,10 @@ export function CvVersions({ versions }: { versions: Tables<"cv_versions">[] }) 
         </p>
       )}
       {versions.length === 0 ? (
-        <p>No CV versions yet.</p>
+        <EmptyState
+          title="No CV versions yet"
+          description="Upload a PDF to create the first version."
+        />
       ) : (
         <ul className="flex flex-col gap-3">
           {versions.map((row) => (

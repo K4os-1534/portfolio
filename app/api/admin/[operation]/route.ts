@@ -19,6 +19,8 @@ const validOperation = z.enum([
   "save",
   "delete",
   "reorder",
+  "reorder-writeups",
+  "hide-samples",
   "upload",
   "publish-cv",
   "backup",
@@ -61,6 +63,40 @@ export async function POST(request: Request, { params }: RouteContext<"/api/admi
       if (error) throw new InputError("That CV version could not be published.");
       invalidatePublic();
       return reply({ ok: true });
+    }
+    if (job === "hide-samples") {
+      if (
+        !z
+          .object({})
+          .strict()
+          .safeParse(await jsonBody(request)).success
+      )
+        throw new InputError("Invalid sample action.");
+      const { data, error } = await client.rpc("hide_sample_content");
+      if (error) throw new InputError("Sample content could not be hidden.", 503);
+      invalidatePublic();
+      return reply({ count: data });
+    }
+    if (job === "reorder-writeups") {
+      const input = z
+        .object({
+          order: z
+            .array(z.object({ id: z.guid(), updatedAt: z.iso.datetime({ offset: true }) }).strict())
+            .min(1)
+            .max(1000),
+        })
+        .strict()
+        .safeParse(await jsonBody(request));
+      if (!input.success) throw new InputError("Invalid writeup order.");
+      const { data, error } = await client.rpc("reorder_writeups", {
+        ordered: input.data.order.map(({ id }) => id),
+        versions: input.data.order.map(({ updatedAt }) => updatedAt),
+      });
+      if (error?.code === "40001")
+        throw new InputError("The writeup list changed. Reload before reordering.", 409);
+      if (error || !data) throw new InputError("The writeup order could not be saved.");
+      invalidatePublic();
+      return reply({ rows: data });
     }
     if (job === "reorder") {
       const input = z

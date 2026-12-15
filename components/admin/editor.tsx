@@ -1,6 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { WriteupCard } from "@/components/sections/writeup-card";
+import { Chip } from "@/components/ui/chip";
+import { EmptyState } from "@/components/ui/feedback";
+import { allowedWriteupUrl, WRITEUP_MOTIFS } from "@/lib/site/writeups";
+import { storagePath } from "@/lib/site/request";
 import { Button } from "@/components/ui/button";
 import {
   assetFields,
@@ -53,11 +58,13 @@ export function AdminEditor({
   initial,
   refs,
   campaignLinks,
+  blogHosts,
 }: {
   entity: Entity;
   initial: AdminRecord[];
   refs: References;
   campaignLinks: CampaignLinks;
+  blogHosts?: string;
 }) {
   const first = initial[0] ?? null;
   const [rows, setRows] = useState(initial);
@@ -72,13 +79,29 @@ export function AdminEditor({
   const [issues, setIssues] = useState<Record<string, string>>({});
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("all");
   const [dragged, setDragged] = useState<string | null>(null);
   const flight = useRef(false);
   const draftVersion = useRef(0);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const deleteDialog = useRef<HTMLDialogElement>(null);
   const cancelDelete = useRef<HTMLButtonElement>(null);
+  const writeups = entity === "blog_cards";
+  const orderable = writeups || entity === "certifications";
+  const canReorder = orderable && rows.length <= 1000 && filter === "all";
+  const visible = rows.filter(
+    (row) => filter === "all" || (row.is_sample === true) === (filter === "samples"),
+  );
   const editable = Object.keys(forms[entity].shape);
+  const previewUrl = writeups
+    ? allowedWriteupUrl(String(fields.url ?? "").trim(), blogHosts)
+    : undefined;
+  const cover = storagePath.safeParse(String(fields.cover_path ?? "").split("/"));
+  const previewCover =
+    cover.success && cover.data[0] !== "drafts"
+      ? "/media/" + cover.data.map(encodeURIComponent).join("/")
+      : undefined;
+  const motif = WRITEUP_MOTIFS.find((item) => item === fields.motif) ?? "notebook";
 
   useEffect(() => {
     if (!dirty) return;
@@ -87,7 +110,12 @@ export function AdminEditor({
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", listener);
-    return () => window.removeEventListener("beforeunload", listener);
+    const signedOut = () => window.removeEventListener("beforeunload", listener);
+    window.addEventListener("admin-signed-out", signedOut);
+    return () => {
+      signedOut();
+      window.removeEventListener("admin-signed-out", signedOut);
+    };
   }, [dirty]);
 
   function edit(name: string, value: EditorValue) {
@@ -101,7 +129,10 @@ export function AdminEditor({
   function select(row: AdminRecord | null) {
     if (dirty && !window.confirm("Discard unsaved changes?")) return;
     setVersion(row);
-    setFields(valuesOf(entity, row));
+    const values = valuesOf(entity, row);
+    if (writeups && !row && rows.length)
+      values.sort_order = Math.min(1_000_000, Number(rows.at(-1)?.sort_order ?? 0) + 1);
+    setFields(values);
     setDirty(false);
     setIssues({});
     setError("");
@@ -143,11 +174,16 @@ export function AdminEditor({
         }
         if (!result.row) throw new Error("Could not save the record.");
         const row = result.row;
-        setRows((old) =>
-          old.some((item) => item.id === row.id)
+        setRows((old) => {
+          const updated = old.some((item) => item.id === row.id)
             ? old.map((item) => (item.id === row.id ? row : item))
-            : [row, ...old],
-        );
+            : [row, ...old];
+          return entity === "blog_cards"
+            ? updated.sort(
+                (a, b) => Number(a.sort_order) - Number(b.sort_order) || a.id.localeCompare(b.id),
+              )
+            : updated;
+        });
         setVersion(row);
         if (submitted === draftVersion.current) {
           setDirty(false);
@@ -165,12 +201,12 @@ export function AdminEditor({
     [entity, fields, version],
   );
   useEffect(() => {
-    if (entity !== "blog_cards" || fields.published !== false || !dirty) return;
+    if (!writeups || fields.published !== false || version?.published === true || !dirty) return;
     const timer = setTimeout(() => {
       void save(true);
     }, 2200);
     return () => clearTimeout(timer);
-  }, [dirty, entity, fields.published, save]);
+  }, [dirty, writeups, fields.published, version?.published, save]);
 
   async function remove() {
     if (!version || flight.current) return;
@@ -217,7 +253,7 @@ export function AdminEditor({
     }
   }
   async function reorder(from: string, to: string) {
-    if (from === to || flight.current) return;
+    if (from === to || flight.current || dirty || !canReorder) return;
     const next = [...rows];
     const fromIndex = next.findIndex((row) => row.id === from),
       toIndex = next.findIndex((row) => row.id === to);
@@ -226,13 +262,23 @@ export function AdminEditor({
     flight.current = true;
     setPending(true);
     setError("");
+    setStatus("");
     try {
-      await adminRequest("reorder", { ids: next.map((row) => row.id) });
-      setRows(next);
-      setStatus("Certificate order saved.");
-      window.location.reload();
+      if (writeups) {
+        const { rows: ordered } = await adminRequest<{ rows: AdminRecord[] }>("reorder-writeups", {
+          order: next.map(({ id, updated_at }) => ({ id, updatedAt: updated_at })),
+        });
+        const selected = ordered.find((row) => row.id === version?.id) ?? null;
+        setRows(ordered);
+        setVersion(selected);
+        setFields(valuesOf(entity, selected));
+        setStatus("Writeup order saved.");
+      } else {
+        await adminRequest("reorder", { ids: next.map((row) => row.id) });
+        window.location.reload();
+      }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not reorder the certificates.");
+      setError(cause instanceof Error ? cause.message : "Could not save the order.");
     } finally {
       flight.current = false;
       setPending(false);
@@ -264,7 +310,13 @@ export function AdminEditor({
       id: fieldId,
       className: fieldClass,
       "aria-invalid": invalid,
-      "aria-describedby": invalid ? "issue-" + name : undefined,
+      "aria-describedby":
+        [
+          invalid && "issue-" + name,
+          writeups && (name === "title" || name === "description") && "count-" + name,
+        ]
+          .filter(Boolean)
+          .join(" ") || undefined,
     };
     const options =
       name === "kind"
@@ -277,7 +329,7 @@ export function AdminEditor({
         <input
           id={fieldId}
           type="checkbox"
-          className="size-6"
+          className="size-6 accent-ember"
           checked={value === true}
           onChange={(event) => onEdit(event.target.checked)}
         />
@@ -324,6 +376,7 @@ export function AdminEditor({
           {...common}
           value={String(value ?? "")}
           rows={3}
+          maxLength={writeups && name === "description" ? 160 : undefined}
           onChange={(event) => onEdit(event.target.value || null)}
         />
       );
@@ -331,6 +384,20 @@ export function AdminEditor({
       <input
         {...common}
         value={String(value ?? "")}
+        maxLength={
+          writeups && name === "title" ? 80 : writeups && name === "url" ? 2048 : undefined
+        }
+        onBlur={
+          writeups && name === "url"
+            ? () => {
+                if (fields.url && !previewUrl)
+                  setIssues((old) => ({
+                    ...old,
+                    url: "Use an HTTPS article URL on an approved blog host.",
+                  }));
+              }
+            : undefined
+        }
         type={numberFields.has(name) ? "number" : dateFields.has(name) ? "date" : "text"}
         onChange={(event) =>
           onEdit(
@@ -353,14 +420,48 @@ export function AdminEditor({
             New record
           </Button>
         )}
-        {rows.length === 0 && <p>No records yet.</p>}
+        <label className="flex w-full flex-col gap-1 text-sm font-medium">
+          Sample filter
+          <select
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            className={fieldClass}
+          >
+            <option value="all">All records</option>
+            <option value="samples">Sample records</option>
+            <option value="owner">Owner records</option>
+          </select>
+        </label>
+        {orderable && filter !== "all" && (
+          <p className="text-sm text-ink-muted">Show all records to change their order.</p>
+        )}
+        {orderable && rows.length > 1000 && (
+          <p className="text-sm text-ink-muted">
+            Use the sort order field for catalogs over 1,000 records.
+          </p>
+        )}
+        {visible.length === 0 && (
+          <EmptyState
+            title={rows.length ? "No matching records" : "No records yet"}
+            description={
+              rows.length
+                ? "Choose a different sample filter to see more records."
+                : "Add a record to start this collection."
+            }
+          />
+        )}
         <ul className="flex w-full flex-col gap-2">
-          {rows.map((row, index) => (
+          {visible.map((row, index) => (
             <li
               className="flex flex-col items-start gap-1 rounded-sm border border-line bg-surface p-2 wrap-anywhere"
               key={row.id}
-              draggable={entity === "certifications" && !dirty}
-              onDragStart={() => setDragged(row.id)}
+              draggable={canReorder && !dirty && !pending}
+              onDragStart={(event) => {
+                event.dataTransfer.setData("text/plain", row.id);
+                event.dataTransfer.effectAllowed = "move";
+                setDragged(row.id);
+              }}
+              onDragEnd={() => setDragged(null)}
               onDragOver={(event) => {
                 if (dragged) event.preventDefault();
               }}
@@ -378,7 +479,13 @@ export function AdminEditor({
               >
                 {title(row)}
               </Button>
-              {entity === "certifications" && (
+              <div className="flex flex-wrap items-center gap-1.5 px-1.5">
+                <Chip>
+                  {(writeups ? row.published : row.is_public) === true ? "Published" : "Draft"}
+                </Chip>
+                {row.is_sample && <Chip tone="ember">Sample</Chip>}
+              </div>
+              {canReorder && (
                 <div className="flex flex-wrap gap-1">
                   <Button
                     size="sm"
@@ -405,94 +512,135 @@ export function AdminEditor({
         </ul>
       </section>
       <div className="flex min-w-0 flex-col gap-6">
-        <form
-          onSubmit={(event: FormEvent<HTMLFormElement>) => {
-            event.preventDefault();
-            void save();
-          }}
-          className="flex min-w-0 flex-col items-start gap-5"
+        <div
+          className={
+            writeups ? "grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.84fr)]" : ""
+          }
         >
-          <h2 ref={titleRef} tabIndex={-1} className="font-serif text-2xl">
-            {version ? "Edit record" : "New record"}
-          </h2>
-          {dirty && <p className="text-sm text-ink-muted">Unsaved changes</p>}
-          {editable.some((name) => assetFields.has(name)) && (
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-6"
-                checked={visibility === "public"}
-                onChange={(event) => setVisibility(event.target.checked ? "public" : "private")}
-              />{" "}
-              Upload media to the public bucket
-            </label>
-          )}
-          <fieldset className="grid w-full min-w-0 gap-4">
-            <legend className="sr-only">{entityLabels[entity]} fields</legend>
-            {editable.map((name) => (
-              <div className="flex min-w-0 flex-col gap-1" key={name}>
-                <label className="font-medium" htmlFor={"field-" + name}>
-                  {label(name)}
-                </label>
-                {editor(name)}
-                {assetFields.has(name) && (
-                  <div
-                    className="rounded-sm border border-line p-3"
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      const file = event.dataTransfer.files[0];
-                      if (file) void sendFile(name, file);
-                    }}
-                  >
-                    <label className="flex flex-col gap-2 text-sm">
-                      Upload or drop {label(name).toLowerCase()}
-                      <input
-                        className={fieldClass}
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,video/mp4"
-                        onChange={(event) => {
-                          const file = event.target.files?.[0];
-                          event.target.value = "";
-                          if (file) void sendFile(name, file);
-                        }}
-                      />
-                    </label>
-                  </div>
-                )}
-                {issues[name] && (
-                  <p id={"issue-" + name} role="alert" className="text-sm text-danger">
-                    {issues[name]}
-                  </p>
-                )}
-              </div>
-            ))}
-          </fieldset>
-          {issues.form && (
-            <p role="alert" className="text-danger">
-              {issues.form}
-            </p>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <Button type="submit" loading={pending}>
-              Save record
-            </Button>
-            {version && (
-              <Button
-                variant="secondary"
-                disabled={pending}
-                aria-haspopup="dialog"
-                onClick={() => {
-                  setError("");
-                  deleteDialog.current?.showModal();
-                  cancelDelete.current?.focus();
-                }}
-              >
-                Delete record
-              </Button>
+          <form
+            data-admin-unsaved={dirty || undefined}
+            onSubmit={(event: FormEvent<HTMLFormElement>) => {
+              event.preventDefault();
+              void save();
+            }}
+            className="flex min-w-0 flex-col items-start gap-5"
+          >
+            <h2 ref={titleRef} tabIndex={-1} className="font-serif text-2xl">
+              {version ? "Edit record" : "New record"}
+            </h2>
+            {dirty && <p className="text-sm text-ink-muted">Unsaved changes</p>}
+            {editable.some((name) => assetFields.has(name)) && (
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-6 accent-ember"
+                  checked={visibility === "public"}
+                  onChange={(event) => setVisibility(event.target.checked ? "public" : "private")}
+                />{" "}
+                Upload media to the public bucket
+              </label>
             )}
-          </div>
-        </form>
+            <fieldset className="grid w-full min-w-0 gap-4">
+              <legend className="sr-only">{entityLabels[entity]} fields</legend>
+              {editable.map((name) => (
+                <div className="flex min-w-0 flex-col gap-1" key={name}>
+                  <label className="font-medium" htmlFor={"field-" + name}>
+                    {label(name)}
+                  </label>
+                  {editor(name)}
+                  {writeups && (name === "title" || name === "description") && (
+                    <p id={"count-" + name} className="text-sm text-ink-muted">
+                      {String(fields[name] ?? "").length} / {name === "title" ? 80 : 160} characters
+                    </p>
+                  )}
+                  {assetFields.has(name) && (
+                    <div
+                      className="rounded-sm border border-line p-3"
+                      onDragOver={(event) => event.preventDefault()}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        const file = event.dataTransfer.files[0];
+                        if (file) void sendFile(name, file);
+                      }}
+                    >
+                      <label className="flex flex-col gap-2 text-sm">
+                        Upload or drop {label(name).toLowerCase()}
+                        <input
+                          className={fieldClass}
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,video/mp4"
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            event.target.value = "";
+                            if (file) void sendFile(name, file);
+                          }}
+                        />
+                      </label>
+                    </div>
+                  )}
+                  {issues[name] && (
+                    <p id={"issue-" + name} role="alert" className="text-sm text-danger">
+                      {issues[name]}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </fieldset>
+            {issues.form && (
+              <p role="alert" className="text-danger">
+                {issues.form}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit" loading={pending}>
+                Save record
+              </Button>
+              {version && (
+                <Button
+                  variant="secondary"
+                  disabled={pending}
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    setError("");
+                    deleteDialog.current?.showModal();
+                    cancelDelete.current?.focus();
+                  }}
+                >
+                  Delete record
+                </Button>
+              )}
+            </div>
+          </form>
+          {writeups && (
+            <section
+              aria-label="Card preview"
+              className="flex min-w-0 flex-col gap-3 xl:sticky xl:top-5"
+            >
+              <h2 className="font-serif text-xl">Card preview</h2>
+              <p className="text-sm text-ink-muted">
+                {fields.published ? "Published" : "Draft"}
+                {dirty ? " · Unsaved changes" : ""}
+              </p>
+              <WriteupCard
+                preview
+                title={String(fields.title ?? "") || "Writeup title"}
+                description={
+                  String(fields.description ?? "") || "The article summary appears here."
+                }
+                cover={previewCover}
+                motif={motif}
+                tag={typeof fields.tag === "string" ? fields.tag : null}
+                url={previewUrl}
+                sample={fields.is_sample === true}
+              />
+              {cover.success && cover.data[0] === "drafts" && (
+                <p className="text-sm text-ink-muted">
+                  This cover is private. The preview shows the selected motif.
+                </p>
+              )}
+            </section>
+          )}
+        </div>
         <dialog
           ref={deleteDialog}
           aria-label="Confirm deletion"
@@ -529,17 +677,6 @@ export function AdminEditor({
           <p role="alert" className="text-danger">
             {error}
           </p>
-        )}
-        {entity === "blog_cards" && (
-          <section
-            aria-label="Card preview"
-            className="w-full rounded-md border border-line bg-surface p-5 wrap-anywhere"
-          >
-            <h2 className="font-serif text-xl">Card preview</h2>
-            <p className="font-medium">{String(fields.title ?? "Writeup title")}</p>
-            <p className="line-clamp-2">{String(fields.description ?? "")}</p>
-            <p className="text-sm text-ink-muted">{fields.published ? "Published" : "Draft"}</p>
-          </section>
         )}
         {entity === "campaigns" && version && (
           <div className="flex flex-col items-start gap-3">

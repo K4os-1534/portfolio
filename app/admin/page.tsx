@@ -1,7 +1,10 @@
 import { connection } from "next/server";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
+import { Dashboard } from "@/components/admin/dashboard";
+import { PreferenceControls } from "@/components/layout/preference-controls";
+import { buttonClasses } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/feedback";
 import { Login, Logout, Mfa } from "@/components/admin/auth";
 import { AdminEditor } from "@/components/admin/editor";
 import { BackupDownload, CvVersions } from "@/components/admin/maintenance";
@@ -52,12 +55,19 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           ? "Content backup"
           : "Admin dashboard";
   return (
-    <main id="main-content" className="container-page flex min-w-0 flex-col gap-8 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="container-page flex min-w-0 flex-col gap-7 py-8"
+    >
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface px-5 py-5 shadow-sm sm:px-7">
         <h1 className="font-serif text-3xl">{title}</h1>
         <Logout area={area} />
-      </div>
-      <nav aria-label="Admin sections" className="flex flex-wrap gap-x-4 border-y border-line py-2">
+      </header>
+      <nav
+        aria-label="Admin sections"
+        className="flex flex-wrap gap-1 rounded-md border border-line bg-surface-raised p-2"
+      >
         {[
           ["dashboard", "Dashboard"],
           ...entities.map((name) => [name, entityLabels[name]]),
@@ -65,14 +75,14 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           ["audit", "Audit log"],
           ["backup", "Backup"],
         ].map(([key, text]) => (
-          <Link
+          <a
             key={key}
             href={adminLink(area, key!)}
             aria-current={key === screen ? "page" : undefined}
-            className="inline-flex tab-target items-center text-ember-ink underline"
+            className={buttonClasses(key === screen ? "secondary" : "ghost", "sm")}
           >
             {text}
-          </Link>
+          </a>
         ))}
       </nav>
       {entity ? (
@@ -84,53 +94,10 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       ) : screen === "backup" ? (
         <BackupDownload />
       ) : (
-        <Dashboard client={session.client} />
+        <Dashboard client={session.client} area={area} />
       )}
+      <PreferenceControls className="flex-row flex-wrap items-center border-t border-line pt-4" />
     </main>
-  );
-}
-async function Dashboard({ client }: { client: AdminClient }) {
-  const counts = await Promise.all(
-    entities.map(async (entity) => {
-      const { count, error } = await client
-        .from(entity)
-        .select("id", { head: true, count: "exact" });
-      if (error) throw new Error("Unable to load dashboard counts.");
-      return [entity, count] as const;
-    }),
-  );
-  const { data, error } = await client
-    .from("audit_log")
-    .select("id,occurred_at,operation,table_name")
-    .order("id", { ascending: false })
-    .limit(5);
-  if (error) throw new Error("Unable to load recent changes.");
-  return (
-    <div className="flex flex-col gap-7">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {counts.map(([entity, count]) => (
-          <div className="rounded-md border border-line bg-surface p-4" key={entity}>
-            <dt>{entityLabels[entity]}</dt>
-            <dd className="font-serif text-2xl">{count}</dd>
-          </div>
-        ))}
-      </dl>
-      <section>
-        <h2 className="font-serif text-xl">Recent changes</h2>
-        {data.length ? (
-          <ul className="mt-3 flex flex-col gap-2">
-            {data.map((row) => (
-              <li key={row.id}>
-                {row.operation} · {row.table_name} ·{" "}
-                <time dateTime={row.occurred_at}>{row.occurred_at.slice(0, 10)}</time>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No recorded changes.</p>
-        )}
-      </section>
-    </div>
   );
 }
 async function Content({
@@ -177,6 +144,7 @@ async function Content({
       initial={initial}
       refs={refs}
       campaignLinks={campaignLinks}
+      blogHosts={process.env.BLOG_ALLOWED_HOSTS}
     />
   );
 }
@@ -215,6 +183,9 @@ async function Audit({ client }: { client: AdminClient }) {
       ))}
     </ol>
   ) : (
-    <p>No recorded changes.</p>
+    <EmptyState
+      title="No recorded changes"
+      description="Saved edits and publication changes will appear here."
+    />
   );
 }

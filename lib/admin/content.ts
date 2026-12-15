@@ -19,7 +19,7 @@ export async function records(
   for (let offset = 0; ; offset += 500) {
     const query = client.from(entity).select("*");
     const sorted =
-      entity === "certifications"
+      entity === "certifications" || entity === "blog_cards"
         ? query.order("sort_order").order("id")
         : query.order("updated_at", { ascending: false }).order("id");
     const { data, error } = await sorted.range(offset, offset + 499);

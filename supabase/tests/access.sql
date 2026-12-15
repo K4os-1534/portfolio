@@ -25,6 +25,8 @@ do $$
 declare
   t text; persona text; db_role text; uid text; aal text;
   can_edit boolean; row_data jsonb; n integer; predicate text; source text;
+  ordered uuid[]; versions timestamptz[]; sample_total integer;
+  owner_before bigint; owner_after bigint;
   content_tables text[] := array['profile','skills','certifications','ctf_events','tools','campaigns','blog_cards','links','campaign_tools','campaign_blog_cards'];
 begin
   -- Fail closed if a new application table is added without a role test.
@@ -104,6 +106,50 @@ begin
         raise exception 'Rate limit RPC exposed';
       exception when insufficient_privilege then null; end;
     end if;
+    if persona='admin-aal2' then
+      select array_agg(id order by sort_order desc,id desc), array_agg(updated_at order by sort_order desc,id desc)
+        into ordered,versions from public.blog_cards;
+      begin
+        perform public.reorder_writeups(ordered,versions);
+        if (select array_agg(id order by sort_order,id) from public.blog_cards) <> ordered
+          then raise exception 'Writeup order did not persist'; end if;
+        begin
+          perform public.reorder_writeups(ordered, array_fill('2000-01-01'::timestamptz,array[cardinality(ordered)]));
+          raise exception 'Stale writeup versions accepted';
+        exception when serialization_failure then null; end;
+        begin
+          perform public.reorder_writeups(array[ordered[1],ordered[1]], array[versions[1],versions[1]]);
+          raise exception 'Duplicate writeup IDs accepted';
+        exception when invalid_parameter_value then null; end;
+        sample_total := 0;
+        foreach t in array array['profile','skills','certifications','ctf_events','tools','campaigns','links','blog_cards'] loop
+          source := case when t='blog_cards' then 'published' else 'is_public' end;
+          execute format('select count(*) from public.%I where is_sample and %I',t,source) into n;
+          sample_total := sample_total + n;
+        end loop;
+        select count(*) into owner_before from public.blog_cards where published and not is_sample;
+        if public.hide_sample_content() <> sample_total or public.hide_sample_content() <> 0
+          then raise exception 'Hide samples count or retry failed'; end if;
+        foreach t in array array['profile','skills','certifications','ctf_events','tools','campaigns','links','blog_cards'] loop
+          source := case when t='blog_cards' then 'published' else 'is_public' end;
+          perform pg_temp.rows_are(format('select 1 from public.%I where is_sample and %I',t,source),0);
+        end loop;
+        select count(*) into owner_after from public.blog_cards where published and not is_sample;
+        if owner_before<>owner_after then raise exception 'Owner visibility changed'; end if;
+        raise sqlstate 'P0901' using message='rollback admin workflow checks';
+      exception when sqlstate 'P0901' then null;
+      end;
+    else
+      begin
+        perform public.hide_sample_content();
+        raise exception 'Hide samples RPC exposed';
+      exception when insufficient_privilege then null; end;
+      begin
+        perform public.reorder_writeups(null,null);
+        raise exception 'Writeup reorder RPC exposed';
+      exception when insufficient_privilege then null; end;
+    end if;
+
     reset role;
     raise notice 'PASS %: 10 content and relationship tables, 4 operational tables and RPC',persona;
   end loop;

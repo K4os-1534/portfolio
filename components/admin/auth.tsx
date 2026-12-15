@@ -171,10 +171,16 @@ export function Logout({ area }: { area: string }) {
         size="sm"
         loading={pending}
         onClick={async () => {
+          if (
+            document.querySelector("[data-admin-unsaved]") &&
+            !window.confirm("Discard unsaved changes and sign out?")
+          )
+            return;
           setPending(true);
           setError("");
           try {
             await adminRequest("logout");
+            window.dispatchEvent(new Event("admin-signed-out"));
             location.assign(adminLink(area, "login"));
           } catch (cause) {
             setError(cause instanceof Error ? cause.message : "Unable to sign out.");

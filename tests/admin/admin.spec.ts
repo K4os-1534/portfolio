@@ -125,6 +125,7 @@ test("every admin screen requires sign-in and rejects a non-allowlisted account"
   const missing = await call(request, "login", { email: "unknown-" + email, password });
   expect(await response.json()).toEqual(await missing.json());
   expect((await call(request, "save", {})).status()).toBe(401);
+  expect((await call(request, "hide-samples")).status()).toBe(401);
 });
 
 test("browser password and MFA enrollment enforce AAL2, wrong codes, and replay", async () => {
@@ -137,6 +138,7 @@ test("browser password and MFA enrollment enforce AAL2, wrong codes, and replay"
   const id = await sessionId(signedContext.request);
   expect(id).toMatch(/^[a-f0-9-]{36}$/);
   expect((await call(signedContext.request, "save", {})).status()).toBe(403);
+  expect((await call(signedContext.request, "hide-samples")).status()).toBe(403);
   expect(
     (await signedContext.request.get(root + "?screen=blog_cards", { maxRedirects: 0 })).headers()
       .location,
@@ -376,6 +378,10 @@ test("certificate reorder and campaign relationships apply atomically", async ()
   const page = await signedContext.newPage();
   try {
     await page.goto(root + "?screen=certifications");
+    const sampleFilter = page.getByLabel("Sample filter");
+    await sampleFilter.selectOption("samples");
+    await expect(page.getByText("Show all records to change their order.")).toBeVisible();
+    await sampleFilter.selectOption("all");
     const down = page.getByRole("button", { name: /^Move .+ down$/ }).first();
     await down.press("Enter");
     await expect
@@ -557,6 +563,219 @@ test("editors are keyboard labelled, preview writeup cards, autosave and confirm
     "Record deleted.",
   );
   await page.close();
+});
+
+test("Writeups validates input, warns about unsaved work, and saves drag and keyboard ordering", async () => {
+  const page = await signedContext.newPage();
+  const baseUrl = "https://k4os-1534.github.io/posts/r6-admin-fixture/";
+  const label = "R6 draft fixture";
+  const secondLabel = "R6 reorder fixture";
+  const original = succeeded(await service.from("blog_cards").select("id,sort_order"));
+  try {
+    await page.goto(root + "?screen=blog_cards");
+    await page.getByRole("button", { name: "New record", exact: true }).click();
+    await page.getByLabel("Title", { exact: true }).fill(label);
+    await page.getByLabel("Description", { exact: true }).fill("Example summary.");
+    await expect(page.getByText("16 / 160 characters")).toBeVisible();
+    await page.getByLabel("URL", { exact: true }).fill("https://example.invalid/article");
+    await page.getByLabel("URL", { exact: true }).press("Tab");
+    await expect(
+      page.getByText("Use an HTTPS article URL on an approved blog host."),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        window.dispatchEvent(new Event("beforeunload", { cancelable: true })),
+      ),
+    ).toBe(false);
+    const confirmation = page.waitForEvent("dialog", { timeout: 5000 });
+    const selection = page.getByRole("button", { name: "New record", exact: true }).click();
+    const dialog = await confirmation;
+    expect(dialog.message()).toBe("Discard unsaved changes?");
+    await dialog.dismiss();
+    await selection;
+    await expect(page.getByLabel("Title", { exact: true })).toHaveValue(label);
+    await page.getByLabel("URL", { exact: true }).fill(baseUrl);
+    await page.getByRole("button", { name: "Save record" }).click();
+    await expect(page.getByRole("status")).toHaveText(/Record saved|Draft autosaved/);
+    await page.getByLabel("Published", { exact: true }).check();
+    await page.getByRole("button", { name: "Save record" }).click();
+    await expect(page.getByRole("status")).toHaveText("Record saved.");
+    await expect(
+      page
+        .getByRole("region", { name: "Card preview" })
+        .getByRole("link", { name: /Read on blog/ }),
+    ).toHaveAttribute("href", baseUrl);
+    const published = succeeded(
+      await service.from("blog_cards").select("published").eq("url", baseUrl).single(),
+    );
+    expect(published.published).toBe(true);
+    await page.getByLabel("Published", { exact: true }).uncheck();
+    await page.getByRole("button", { name: "Save record" }).click();
+    await expect(page.getByRole("status")).toHaveText("Record saved.");
+
+    succeeded(
+      await service
+        .from("blog_cards")
+        .insert({
+          title: secondLabel,
+          url: baseUrl + "second/",
+          description: "Reorder fixture.",
+          sort_order: 99999,
+        })
+        .select("id"),
+    );
+    await page.reload();
+    const records = page.getByRole("region", { name: "Records" });
+    const first = records
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("button", { name: label, exact: true }) });
+    const second = records
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("button", { name: secondLabel, exact: true }) });
+    await second.dragTo(first);
+    await expect(page.getByRole("status")).toHaveText("Writeup order saved.");
+    await page.reload();
+    const labels = () => records.getByRole("listitem").allTextContents();
+    expect((await labels()).findIndex((value) => value.includes(secondLabel))).toBeLessThan(
+      (await labels()).findIndex((value) => value.includes(label)),
+    );
+    await records.getByRole("button", { name: `Move ${secondLabel} down` }).press("Enter");
+    await expect(page.getByRole("status")).toHaveText("Writeup order saved.");
+
+    const stale = succeeded(
+      await service.from("blog_cards").select("id,updated_at").order("sort_order").order("id"),
+    );
+    succeeded(
+      await service
+        .from("blog_cards")
+        .update({ description: "Changed elsewhere." })
+        .eq("url", baseUrl)
+        .select("id"),
+    );
+    expect(
+      (
+        await call(signedContext.request, "reorder-writeups", {
+          order: stale.map((row) => ({ id: row.id, updatedAt: row.updated_at })),
+        })
+      ).status(),
+    ).toBe(409);
+  } finally {
+    await page.close();
+    await service
+      .from("blog_cards")
+      .delete()
+      .in("url", [baseUrl, baseUrl + "second/"]);
+    await Promise.all(
+      original.map(async ({ id, sort_order }) =>
+        succeeded(
+          await service
+            .from("blog_cards")
+            .update({ sort_order })
+            .eq("id", id)
+            .neq("sort_order", sort_order)
+            .select("id"),
+        ),
+      ),
+    );
+  }
+});
+
+test("sample filtering and dashboard hide-all keep owner records published", async () => {
+  const page = await signedContext.newPage();
+  const sampleUrl = "https://k4os-1534.github.io/posts/r6-sample-fixture/";
+  const ownerUrl = "https://k4os-1534.github.io/posts/r6-owner-fixture/";
+  const visibility = [
+    ["profile", "is_public"],
+    ["skills", "is_public"],
+    ["certifications", "is_public"],
+    ["ctf_events", "is_public"],
+    ["tools", "is_public"],
+    ["campaigns", "is_public"],
+    ["links", "is_public"],
+    ["blog_cards", "published"],
+  ];
+  const restore = visibility
+    .map(([table, field]) => {
+      const ids = sql(`select id from public.${table} where is_sample and ${field};`)
+        .trim()
+        .split("\n")
+        .filter(Boolean);
+      return ids.length
+        ? `update public.${table} set ${field}=true where id in (${ids.map((id) => `'${id}'`).join(",")});`
+        : "";
+    })
+    .join("\n");
+  try {
+    succeeded(
+      await service
+        .from("blog_cards")
+        .insert([
+          {
+            title: "R6 sample fixture",
+            description: "Sample test.",
+            url: sampleUrl,
+            is_sample: true,
+            published: true,
+          },
+          {
+            title: "R6 owner fixture",
+            description: "Owner test.",
+            url: ownerUrl,
+            is_sample: false,
+            published: true,
+          },
+        ])
+        .select("id"),
+    );
+    await page.goto(root + "?screen=blog_cards");
+    await page.getByLabel("Sample filter").selectOption("samples");
+    await expect(
+      page.getByRole("button", { name: "R6 sample fixture", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "R6 owner fixture", exact: true })).toHaveCount(
+      0,
+    );
+    await page
+      .getByRole("navigation", { name: "Admin sections" })
+      .getByRole("link", { name: "Dashboard", exact: true })
+      .click();
+    const hideAll = page.getByRole("button", { name: "Hide all samples", exact: true });
+    await page.route(
+      "**/api/admin/hide-samples",
+      (route) =>
+        route.fulfill({
+          status: 503,
+          json: { error: "Sample content could not be hidden." },
+        }),
+      { times: 1 },
+    );
+    await hideAll.click();
+    await expect(page.getByRole("alert").filter({ hasText: "could not be hidden" })).toBeVisible();
+    await expect(hideAll).toBeEnabled();
+    await hideAll.click();
+    await expect(page.getByRole("status").filter({ hasText: /samples? hidden/ })).toBeVisible();
+    await expect(page.getByText("0 published", { exact: true })).toBeVisible();
+    await expect(hideAll).toBeDisabled();
+    expect(await (await signedContext.request.get("/writeups")).text()).toContain(
+      "R6 owner fixture",
+    );
+    expect(await (await signedContext.request.get("/writeups")).text()).not.toContain(
+      "R6 sample fixture",
+    );
+    expect(await (await call(signedContext.request, "hide-samples")).json()).toEqual({ count: 0 });
+    await page.goto(root + "?screen=blog_cards");
+    await page.getByLabel("Sample filter").selectOption("samples");
+    await expect(
+      page
+        .getByRole("button", { name: "R6 sample fixture", exact: true })
+        .locator("..")
+        .getByText("Draft"),
+    ).toBeVisible();
+  } finally {
+    await page.close();
+    await service.from("blog_cards").delete().in("url", [sampleUrl, ownerUrl]);
+    if (restore) sql(restore);
+  }
 });
 
 test("expired sessions fail and global sign-out revokes a second browser session", async ({

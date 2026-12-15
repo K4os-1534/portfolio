@@ -509,10 +509,34 @@ export type Database = {
         Args: { key_hash: string; max_hits: number; window_seconds: number };
         Returns: boolean;
       };
+      hide_sample_content: { Args: Record<PropertyKey, never>; Returns: number };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_admin_identity: { Args: Record<PropertyKey, never>; Returns: boolean };
       publish_cv: { Args: { version: string }; Returns: undefined };
       reorder_certificates: { Args: { ordered: string[] }; Returns: undefined };
+      reorder_writeups: {
+        Args: { ordered: string[]; versions: string[] };
+        Returns: {
+          cover_path: string | null;
+          created_at: string;
+          description: string;
+          id: string;
+          is_sample: boolean;
+          motif: Database["public"]["Enums"]["writeup_motif"];
+          published: boolean;
+          sort_order: number;
+          tag: string | null;
+          title: string;
+          updated_at: string;
+          url: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "blog_cards";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       replace_campaign_links: {
         Args: { campaign: string; cards: string[]; tools: string[] };
         Returns: undefined;

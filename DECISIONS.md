@@ -524,3 +524,14 @@ Use separate layers for the drifting dust, changing light and rising steam. The
 first desktop probe showed slow frames while these effects were animated inside
 the room SVG. The revised layers keep their artwork in the same positions and
 animate independently.
+
+### D-053 — Use the public card for previews and preserve sortable drafts · `decided`
+
+The Writeups editor renders the same card as the public catalog. A private image
+uses its selected illustration in the preview until an approved public copy is
+available. Drafts autosave and publication requires an explicit save.
+
+Both reorder controls submit the complete ordered list and its row versions.
+Reject stale lists and ask the administrator to reload. The dashboard unpublishes
+sample content in a single database transaction so the editors retain the sample
+records, related records and media for later review.

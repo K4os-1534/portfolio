@@ -11,6 +11,11 @@
 The sample preview and the database seed share fixtures from `lib/content/`.
 The prior article bodies and timeline fixtures are retained in the R0 archive.
 
+Select **Sample records** in an admin editor to find its flagged content.
+**Hide all samples** on the dashboard unpublishes flagged database records in
+one action. Hidden records remain available as drafts in their editors. The
+bundled sample preview and sample PDF are managed through their own configuration.
+
 `SHOW_SAMPLE_BADGES=0` hides the public content badges while keeping the same
 visible records. The separate **Sample PDF** label remains on the bundled CV.
 Contact falls back to the known GitHub profile when a published owner email is

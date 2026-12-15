@@ -16,7 +16,7 @@ verification continue to apply wherever v2 leaves them in place. Use the
 | R3 Illustrations      | Assemble the golden-hour room, portrait composition, avatar, window, desk, lamp, cup, plant and depth layers. Build separate replaceable SVG components for props, tool and project covers, skills, CPTS and Writeup motifs.                                                                 | [R3 verification](docs/reports/redesign-r3-illustrations.md), Playwright visual matrix and compressed scene asset budget.                               |
 | R4 Public pages       | Complete Home, Work and details, Credentials, Writeups, About, Contact, 404, error, loading and empty states. Connect live stats, correct outbound links, CV and sample badges, then verify portrait layout and print.                                                                       | [R4 verification](docs/reports/redesign-r4-public-pages.md), [checklist](#r4-checklist) and [visual review](VISUAL-REVIEW.md#r4-public-pages).          |
 | R5 Motion             | Add shared wind, petals in depth planes, lighting, dust, branch, steam, avatar breathing and blink, hover effects, fine-pointer parallax and scroll reveals.                                                                                                                                 | [R5 verification](docs/reports/redesign-r5-motion.md), [checklist](#r5-checklist) and [visual review](VISUAL-REVIEW.md#r5-motion).                      |
-| R6 Admin              | Complete Writeups CRUD, preview, counters, reorder, publication, drafts and unsaved changes. Keep existing MFA, roles, audit and other editors; add sample filtering and transactional hide-all.                                                                                             | Admin tests in Chromium, Firefox and WebKit, policy matrix, replacement backup round trip and visual review.                                            |
+| R6 Admin              | Complete Writeups CRUD, preview, counters, reorder, publication, drafts and unsaved changes. Keep existing MFA, roles, audit and other editors; add sample filtering and transactional hide-all.                                                                                             | [R6 verification](docs/reports/redesign-r6-admin.md), [checklist](#r6-checklist) and [visual review](VISUAL-REVIEW.md#r6-admin).                        |
 | R7 Hardening and QA   | Review headers, role boundaries, dependencies, privacy, copy, visual consistency, responsive and accessible states, broken links and active controls. Run Lighthouse, secret scan and defensive verification of configured access controls and ordinary authorized flows.                    | Evidence against each v1/v2 quality gate, with precise records for anything still unverified.                                                           |
 | R8 Launch kit         | Document deployment, smoke tests, social previews, announcement and rollback. Assemble final evidence, samples list and illustration handoff where needed.                                                                                                                                   | Launch checklist and final report, including any remaining verification requiring a deployment or owner-supplied content.                               |
 
@@ -91,3 +91,12 @@ as the reference when comparing both the trace and its derived assets.
 - [x] Connect the motion preference and verify system reduced motion, hidden and offscreen pause, still no-JS art and mobile limits.
 - [x] Measure scene bytes, frame timings and slow-frame degradation.
 - [x] Complete the screenshot review, record Lighthouse and browser regressions, and finish the verification report.
+
+## R6 checklist
+
+- [x] Complete Writeups CRUD, live preview, URL validation, counters and publication controls.
+- [x] Verify draft autosave, unsaved warnings and version-checked reorder with drag and keyboard.
+- [x] Add sample filters to every content editor and transactional hide-all to the restyled dashboard.
+- [x] Keep the role gates, MFA, audit log, CV, project relationships and backup workflows.
+- [x] Rehearse migration apply and reversal, and verify backup restore on separate local stacks.
+- [x] Finish browser regressions, visual review and the verification report.

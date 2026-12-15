@@ -92,7 +92,11 @@ Phase 4 environment-based CV pointer.
 
 Run `pnpm exec playwright test -c playwright.admin.config.ts` against the dedicated
 seeded local Supabase project. The suite provisions temporary accounts, so the
-local allowlist slot needs to be empty. Use the Backup screen to export a version 2 archive of
+local allowlist slot needs to be empty. Set `PORTFOLIO_TEST_DB_CONTAINER` to the
+matching Docker database container when using a custom local stack. Set
+`PHASE5_ALL_ENGINES=1` to include Firefox and WebKit.
+
+Use the Backup screen to export a version 2 archive of
 content and Storage files. The export accepts up to 1,000 files and 64 MiB of
 Storage data. To restore, use a target with the same migrations and
 empty content tables and Storage buckets. Run `node --import tsx scripts/restore-backup.ts <archive.zip>`
@@ -103,11 +107,17 @@ Auth settings and audit history need their own provisioning and retention.
 ## Writeups
 
 Use **Writeups** in the admin panel to edit external cards. The title is limited
-to 80 characters, description to 160 and optional tag to 40. Set an integer
-sort order to place published cards in the catalog. The catalog links to the
-original articles. Use `BLOG_ALLOWED_HOSTS` to set a comma-separated list of
-exact host names. A missing configuration uses the existing GitHub Pages blog.
-Set `SHOW_SAMPLE_BADGES=0` to hide the catalog’s sample badges.
+to 80 characters, description to 160 and optional tag to 40. The card preview
+updates as you edit. Drafts autosave. To publish or unpublish, change **Published**
+and select **Save record**. Choose **All records** to drag cards into order or use
+their **Up** and **Down** buttons. The **Sort order** field also accepts an integer.
+Use `BLOG_ALLOWED_HOSTS` to set a comma-separated list of exact host names. A
+missing configuration uses the existing GitHub Pages blog.
+
+Editors have a **Sample content** checkbox and a **Sample filter**. On the
+dashboard, **Hide all samples** unpublishes every published database sample
+and keeps it available as a draft. Set `SHOW_SAMPLE_BADGES=0` to hide the
+public badge labels.
 
 `/blog` and its descendants redirect to `/writeups` with 301. `/security`
 redirects to Home with 301. `/feed.xml` returns 410.

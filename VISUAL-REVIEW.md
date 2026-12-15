@@ -135,3 +135,23 @@ scenery moves.
 [Room contact sheet](docs/reports/redesign-r5-room.webp) ·
 [Catalog contact sheet](docs/reports/redesign-r5-catalog.webp) ·
 [Shared wind contact sheet](docs/reports/redesign-r5-gusts.webp)
+
+## R6 admin
+
+The first pass captured the dashboard, Writeups and CV at 390 and 1440 px in
+both themes. The revised Chromium production matrix contains 272 captures
+under `test-results/redesign-r6/final/`. It covers the 12 admin screens,
+including all eight editors, plus sign-in, TOTP, a filtered empty list, an
+invalid URL and the delete dialog. Each was captured at 390, 768, 1440 and
+1920 px in light and dark, with both system motion preferences. Every screen
+in the matrix fit within its viewport width.
+
+| Surface         | Initial review and revision                                                                                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard       | The count cards were tall at 390 px. The icon and title now share a row, and the counts sit beside Manage. The overview fits more cards in view while keeping the actions separate.                |
+| Writeups        | The wider view keeps the public card alongside the editor as the form scrolls. The mobile layout stacks the card after the fields. Ember checkbox accents match the save action.                   |
+| Empty and error | The first CV view had a plain empty message. It now uses the same illustrated state as the filtered editor. The invalid host message stays next to the URL and the preview omits the invalid link. |
+| Dialog and auth | The delete dialog keeps both choices visible at 390 px. Sign-in and TOTP fit both themes at the narrow and wide sizes. The review captures the TOTP entry screen without a setup secret.           |
+
+[Dashboard contact sheet](docs/reports/redesign-r6-dashboard.webp) ·
+[Editor and states contact sheet](docs/reports/redesign-r6-editor.webp)

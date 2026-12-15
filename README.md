@@ -121,6 +121,16 @@ node --import tsx scripts/convert-writeups.ts archive/pre-redesign
 See the [R2 verification report](docs/reports/redesign-r2-structure.md) for the
 migration order, counts and reversal procedure.
 
+## Public Contact
+
+In the Links editor, choose `email` and leave URL blank. Enter the local part
+(before the at sign) as the first email fragment and the domain as the next
+fragment. Publish the row and clear its Sample flag. The Contact panel requests
+the fragments when opened and builds a mailto link when a visitor chooses
+**Show email address**. About and Contact use the published profile links for
+GitHub, Hack The Box, TryHackMe, LinkedIn and Discord. The configured K4os
+GitHub profile remains available if an email address is pending.
+
 ## Motion and illustration
 
 The **Animations** control is available in the footer and the mobile menu. The

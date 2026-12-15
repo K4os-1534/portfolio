@@ -474,11 +474,12 @@ Use Contact as the primary navigation action and Download CV as the ghost button
 See my work as the room's sole Ember button so it reads as a single composition. Review
 these choices alongside keyboard order and the two-click recruiter paths during R4.
 
-### D-047 — Keep Contact on the existing protected data path · `planned`
+### D-047 — Keep Contact on the existing protected data path · `decided`
 
-Use the existing email fragment representation if configured and reveal the address
-through the contact panel on demand. Use verified profile links as alternative contacts.
-Keep the alias as the only public identity and verify the dialog's focus behavior.
+Use the v1 email-fragment option. The letter panel requests only public, non-sample
+contact details on open and assembles a mailto link after the visitor asks to see
+the address. The known GitHub profile is the fallback. Use the published profile
+links with supported service domains for the other handles.
 
 ### D-048 — Preserve the avatar's sampled marker colors · `decided`
 

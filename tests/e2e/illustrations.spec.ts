@@ -53,14 +53,19 @@ test("catalog artwork is decorative and its cards keep their original destinatio
       "true",
     );
   }
-  await expect(page.getByRole("link", { name: "Inspect Contact Sheet" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Open Contact Sheet" })).toHaveAttribute(
     "href",
     "/work/tools/contact-sheet",
   );
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await nav.getByRole("link", { name: "Credentials" }).click();
   await expect(page.locator('[data-illustration="cpts"]')).toBeVisible();
+  await page
+    .getByRole("button", { name: "Verify Certified Penetration Testing Specialist" })
+    .click();
+  await expect(page.getByRole("dialog", { name: "Verification link pending" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open HTB verifier" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await nav.getByRole("link", { name: "Writeups" }).click();
   await expect(page.locator('[data-illustration="writeup-terminal"]')).toBeVisible();
   await expect(page.getByRole("link", { name: /Read on blog: Cap/ })).toHaveAttribute(

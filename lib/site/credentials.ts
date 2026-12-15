@@ -1,3 +1,5 @@
+import { cpts } from "@/lib/content/sample-data";
+
 export interface Credential {
   id: string;
   name: string;
@@ -11,6 +13,14 @@ export interface Credential {
   alt: string | null;
   verify: string | null;
   sample: boolean;
+}
+
+export function isCpts(row: Credential) {
+  return row.kind === "professional" && row.name === cpts.name;
+}
+
+export function featuredCpts(rows: readonly Credential[]) {
+  return rows.find((row) => isCpts(row) && !row.sample) ?? rows.find(isCpts);
 }
 
 export const filterFields = ["year", "platform", "event", "rank"] as const;

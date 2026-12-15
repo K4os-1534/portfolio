@@ -22,7 +22,7 @@ export default function NotFound() {
         {failures[404].title}
       </h1>
       <p className="max-w-[60ch] text-lg text-ink-muted">{failures[404].description}</p>
-      <Avatar className="size-28" />
+      <Avatar className="size-28" pose="curious" />
       <ButtonLink href="/">Back to Home</ButtonLink>
     </main>
   );

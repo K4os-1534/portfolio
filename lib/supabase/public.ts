@@ -1,4 +1,5 @@
 import { sampleWriteups, type WriteupCard } from "@/lib/content/sample-writeups";
+import { contactEmail, HANDLE_KINDS, publicHandles } from "@/lib/site/contact";
 import { allowedWriteupUrl } from "@/lib/site/writeups";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPortfolioClient } from "./client";
@@ -66,13 +67,29 @@ export interface Portfolio {
   data: PortfolioContent;
   profile: typeof profile;
   credentials: Credential[];
-  links: { label: string; url: string; kind: string }[];
+  links: { label: string; url: string; kind: string; is_sample?: boolean }[];
   writeups: WriteupCard[];
   sample: boolean;
 }
 
 export function sampleMode() {
   return process.env.PORTFOLIO_SAMPLE_DATA === "1";
+}
+
+export async function getPublicContact() {
+  if (sampleMode()) return { handles: publicHandles([]), fragments: null };
+  const rows = await pages(
+    createPortfolioClient()
+      .from("links")
+      .select("kind,url,email_fragments")
+      .in("kind", ["email", ...HANDLE_KINDS])
+      .eq("is_sample", false)
+      .order("id"),
+  );
+  const fragments =
+    rows.find((row) => row.kind === "email" && contactEmail(row.email_fragments))
+      ?.email_fragments ?? null;
+  return { handles: publicHandles(rows), fragments };
 }
 
 async function loadPortfolio(): Promise<Portfolio> {

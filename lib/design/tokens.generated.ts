@@ -69,6 +69,8 @@ export const TOKENS: {
     "--leading-body": "1.65",
     "--on-ember": "#fff6e8",
     "--overlay": "rgb(47 42 36 / 0.5)",
+    "--print-ink": "#24211d",
+    "--print-paper": "#ffffff",
     "--prose-width": "680px",
     "--radius-full": "9999px",
     "--radius-lg": "24px",

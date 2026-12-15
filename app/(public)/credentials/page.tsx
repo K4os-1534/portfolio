@@ -1,12 +1,14 @@
 import { CredentialWall } from "@/components/sections/credential-wall";
 import { getPortfolio } from "@/lib/supabase/public";
-import { RecordPage } from "@/components/sections/record-page";
-export const metadata = { title: "Certificate wall" };
+import { showSampleBadges } from "@/lib/site/writeups";
+export const instant = false;
+export const metadata = { title: "Credentials", alternates: { canonical: "/credentials" } };
 export default async function Page() {
   const { credentials } = await getPortfolio();
   return (
-    <RecordPage label="Credentials" title="Certificate wall">
-      <CredentialWall rows={credentials} />
-    </RecordPage>
+    <section data-credentials-page className="flex flex-col gap-6">
+      <h1 className="font-serif text-4xl">Credentials</h1>
+      <CredentialWall rows={credentials} badges={showSampleBadges()} />
+    </section>
   );
 }

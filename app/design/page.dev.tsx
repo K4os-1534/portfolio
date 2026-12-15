@@ -10,7 +10,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Chip, type ChipTone } from "@/components/ui/chip";
 import { Dialog } from "@/components/ui/dialog";
-import { EmptyState, Loader } from "@/components/ui/feedback";
+import { EmptyState, Loader, PageLoading } from "@/components/ui/feedback";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { MotionToggle } from "@/components/ui/motion-toggle";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -273,6 +273,7 @@ export default function DesignPage() {
             A native dialog with keyboard focus containment and Escape to close.
           </Dialog>
           <Loader label="Loading credentials…" />
+          <PageLoading label="Loading work…" />
         </div>
         <EmptyState title="No matching credentials" description="Try a different filter." />
       </GallerySection>

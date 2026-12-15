@@ -64,6 +64,9 @@
   --section-padding: clamp(4rem, 2rem + 8.8889vw, 10rem); /* 64 → 160 */
   --tap-target: 44px;
 
+  --print-paper: #ffffff;
+  --print-ink: #24211d;
+
   /* Marker colours sampled from the supplied PNG. */
   --avatar-paper: #ffffff;
   --avatar-outline: #020204;

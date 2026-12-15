@@ -10,11 +10,15 @@ export function Dialog({
   triggerLabel,
   triggerVariant = "secondary",
   children,
+  onOpen,
+  className,
 }: {
   title: string;
   triggerLabel: string;
   triggerVariant?: "primary" | "secondary";
   children: ReactNode;
+  onOpen?: () => void;
+  className?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -29,6 +33,7 @@ export function Dialog({
         onClick={() => {
           dialog.current?.showModal();
           closeButton.current?.focus();
+          onOpen?.();
         }}
       >
         {triggerLabel}
@@ -36,7 +41,7 @@ export function Dialog({
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        className="paper-dialog"
+        className={className ? "paper-dialog " + className : "paper-dialog"}
         onKeyDown={(event) => {
           if (event.key !== "Tab") return;
           const stops = [

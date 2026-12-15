@@ -82,6 +82,7 @@ export const cpts: Certificate = {
 };
 
 interface CtfEvent {
+  is_sample?: boolean;
   name: string;
   year: number;
   team: string | null;

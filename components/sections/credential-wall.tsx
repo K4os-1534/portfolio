@@ -3,11 +3,20 @@
 import { CptsArt } from "@/components/illustrations/catalog-art";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { channels, cpts } from "@/lib/content/sample-data";
+import { channels } from "@/lib/content/sample-data";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardMeta, CardTitle } from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/feedback";
+import { SampleBadge } from "@/components/ui/sample-badge";
 import { ChipButton } from "@/components/ui/chip";
-import { filterCredentials, filterFields, type Credential } from "@/lib/site/credentials";
+import {
+  featuredCpts,
+  filterCredentials,
+  filterFields,
+  isCpts,
+  type Credential,
+} from "@/lib/site/credentials";
 
 type Field = (typeof filterFields)[number];
 const filterLabels: Record<Field, string> = {
@@ -29,16 +38,19 @@ function currentId() {
   return hash.startsWith("#certificate-") ? hash.slice("#certificate-".length) : "";
 }
 
-export function CredentialWall({ rows }: { rows: Credential[] }) {
+export function CredentialWall({ rows, badges = true }: { rows: Credential[]; badges?: boolean }) {
   const [filters, setFilters] = useState(blankFilters);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"recent" | "oldest" | "rank">("recent");
-  const active = useSyncExternalStore(subscribe, currentId, () => "");
+  const active = useSyncExternalStore(subscribe, currentId, () => null);
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const galleryHeading = useRef<HTMLHeadingElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const cpts = featuredCpts(rows);
+  const professional = rows.filter((row) => row.kind === "professional" && !isCpts(row));
+  if (cpts) professional.unshift(cpts);
   const ctf = rows.filter((row) => row.kind === "ctf");
   const result = filterCredentials(ctf, filters, query, sort);
   const gallery = result.filter((row) => row.image);
@@ -82,6 +94,25 @@ export function CredentialWall({ rows }: { rows: Credential[] }) {
 
   return (
     <div className="flex w-full flex-col gap-6">
+      {professional.map((row) => (
+        <Card key={row.id}>
+          {isCpts(row) && (
+            <div data-credential-art className="flex justify-center bg-surface-raised pt-2">
+              <CptsArt />
+            </div>
+          )}
+          <Card.Header>
+            <div className="flex flex-wrap items-center gap-2">
+              <CardMeta>{row.issuer}</CardMeta>
+              <SampleBadge shown={row.sample && badges} />
+            </div>
+            <CardTitle as="h2">{row.name}</CardTitle>
+          </Card.Header>
+          <Card.Footer>
+            <VerifyCredential row={row} />
+          </Card.Footer>
+        </Card>
+      ))}
       <dl className="flex flex-wrap gap-6 text-sm">
         <div>
           <dt>CTF certificates</dt>
@@ -95,47 +126,19 @@ export function CredentialWall({ rows }: { rows: Credential[] }) {
         </div>
         <div>
           <dt>Featured credentials</dt>
-          <dd className="font-serif text-2xl">{rows.length - ctf.length}</dd>
+          <dd className="font-serif text-2xl">{professional.length}</dd>
         </div>
       </dl>
-      {rows
-        .filter((row) => row.kind === "professional")
-        .map((row) => (
-          <Card key={row.id}>
-            {row.name === cpts.name && (
-              <div className="flex justify-center bg-surface-raised pt-2">
-                <CptsArt />
-              </div>
-            )}
-            <Card.Header>
-              <CardMeta>
-                {row.sample ? "SAMPLE · " : ""}
-                {row.issuer}
-              </CardMeta>
-              <CardTitle as="h2">{row.name}</CardTitle>
-            </Card.Header>
-            <Card.Body className="pb-5">
-              {row.verify ? (
-                <ButtonLink href={row.verify} variant="secondary">
-                  Verify {row.name}
-                </ButtonLink>
-              ) : (
-                <>
-                  <p>Individual verification link pending.</p>
-                  {row.name === cpts.name && (
-                    <ButtonLink href={channels.verifier} variant="secondary">
-                      Open HTB verifier
-                    </ButtonLink>
-                  )}
-                </>
-              )}
-            </Card.Body>
-          </Card>
-        ))}
       <h2 ref={galleryHeading} tabIndex={-1} className="font-serif text-2xl">
         CTF certificates
       </h2>
-      <div data-needs-js className="flex flex-col gap-4">
+      <fieldset
+        data-needs-js
+        data-credentials-controls
+        disabled={active === null}
+        aria-label="Certificate filters"
+        className="flex min-w-0 flex-col gap-4"
+      >
         <div className="flex flex-wrap gap-4">
           <label className="flex min-w-0 flex-1 basis-48 flex-col gap-1 text-sm">
             Search certificates
@@ -195,19 +198,19 @@ export function CredentialWall({ rows }: { rows: Credential[] }) {
             </Button>
           </div>
         )}
-      </div>
-      <p role="status" className="text-sm text-ink-muted">
+      </fieldset>
+      <p role="status" data-credentials-count className="text-sm text-ink-muted">
         {result.length} {result.length === 1 ? "certificate" : "certificates"} shown
       </p>
       {result.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {result.map((row) => (
             <Card key={row.id} as="li" className="min-w-0">
               <Card.Header>
-                <CardMeta>
-                  {row.sample ? "SAMPLE · " : ""}
-                  {row.issuer}
-                </CardMeta>
+                <div className="flex flex-wrap items-center gap-2">
+                  <CardMeta>{row.issuer}</CardMeta>
+                  <SampleBadge shown={row.sample && badges} />
+                </div>
                 <CardTitle>{row.name}</CardTitle>
               </Card.Header>
               <Card.Body>
@@ -244,21 +247,24 @@ export function CredentialWall({ rows }: { rows: Credential[] }) {
                 </p>
               </Card.Body>
               <Card.Footer>
-                {row.verify && (
-                  <ButtonLink size="sm" variant="secondary" href={row.verify}>
-                    Verify {row.name}
-                  </ButtonLink>
-                )}
+                <VerifyCredential row={row} />
               </Card.Footer>
             </Card>
           ))}
         </ul>
       ) : (
-        <p>
-          {ctf.length
-            ? "No certificates match those filters."
-            : "No CTF certificates have been published."}
-        </p>
+        <EmptyState
+          title={
+            ctf.length
+              ? "No certificates match those filters."
+              : "No CTF certificates have been published."
+          }
+          description={
+            ctf.length
+              ? "Try a different search or clear the filters."
+              : "Check back for upcoming events and results."
+          }
+        />
       )}
       <dialog
         ref={dialog}
@@ -331,5 +337,30 @@ export function CredentialWall({ rows }: { rows: Credential[] }) {
         )}
       </dialog>
     </div>
+  );
+}
+
+function VerifyCredential({ row }: { row: Credential }) {
+  const label = `Verify ${row.name}`;
+  if (row.verify)
+    return (
+      <ButtonLink href={row.verify} variant="secondary" size="sm">
+        {label}
+      </ButtonLink>
+    );
+  return (
+    <>
+      <Dialog title="Verification link pending" triggerLabel={label}>
+        <p>I’ll add the individual verification link once it’s ready.</p>
+        {isCpts(row) && (
+          <ButtonLink href={channels.verifier} variant="secondary" size="sm" className="mt-3">
+            Open HTB verifier
+          </ButtonLink>
+        )}
+      </Dialog>
+      <noscript>
+        <p className="text-sm text-ink-muted">Verification link pending.</p>
+      </noscript>
+    </>
   );
 }

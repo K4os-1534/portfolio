@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NavigationFeedback } from "./navigation-feedback";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { NAVIGATION } from "@/lib/site/config";
@@ -31,6 +32,7 @@ export function SiteNav({
                 )}
               >
                 {label}
+                <NavigationFeedback label={label.toLowerCase()} />
               </Link>
             </li>
           );

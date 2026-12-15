@@ -1,7 +1,7 @@
 import { CvLink } from "@/components/layout/cv-link";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/layout/brand";
-import { ContactPanel } from "@/components/layout/contact";
+import { ContactFallback, ContactPanel } from "@/components/layout/contact";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { PreferenceControls } from "@/components/layout/preference-controls";
 import { SiteNav } from "@/components/layout/site-nav";
@@ -18,6 +18,7 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
           <div className="hidden items-center gap-2 lg:flex">
             <CvLink />
             <ContactPanel />
+            <ContactFallback />
           </div>
           <div className="lg:hidden">
             <MobileMenu />
@@ -33,6 +34,7 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
           </noscript>
         </div>
       </header>
+      <div id="public-navigation-feedback" className="public-navigation-feedback" />
       <main
         id="main-content"
         tabIndex={-1}

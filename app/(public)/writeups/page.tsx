@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/feedback";
+import { SampleBadge } from "@/components/ui/sample-badge";
 import { Chip } from "@/components/ui/chip";
 import { Icon } from "@/components/ui/icon";
 import { WriteupMotif } from "@/components/illustrations/catalog-art";
@@ -39,7 +41,7 @@ export default async function WriteupsPage() {
                     <CardTitle as="h2">{card.title}</CardTitle>
                     <div className="flex flex-wrap gap-2">
                       {card.tag && <Chip>{card.tag}</Chip>}
-                      {card.is_sample && showSampleBadges() && <Chip tone="ember">Sample</Chip>}
+                      <SampleBadge shown={card.is_sample && showSampleBadges()} />
                     </div>
                   </Card.Header>
                   <Card.Body>
@@ -63,12 +65,14 @@ export default async function WriteupsPage() {
           })}
         </ul>
       ) : (
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-ink-muted">New writeups will appear here when they’re published.</p>
+        <EmptyState
+          title="No writeups yet"
+          description="New writeups will appear here when they’re published."
+        >
           <ButtonLink href={channels.blog} variant="secondary">
             Visit the blog
           </ButtonLink>
-        </div>
+        </EmptyState>
       )}
     </section>
   );

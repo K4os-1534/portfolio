@@ -70,6 +70,22 @@ main:has([data-room-hero]) {
     text-align: center;
   }
 
+  [data-room-stats] {
+    position: absolute;
+    z-index: 2;
+    inset: 1rem 0.65rem auto auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+  }
+
+  [data-room-stats] .mono-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.045em;
+    padding-inline: 0.36rem;
+  }
+
   [data-room-chat-slot] {
     position: absolute;
     inset: auto 1.5rem 1.5rem auto;
@@ -86,6 +102,17 @@ main:has([data-room-hero]) {
     [data-room-hero] {
       min-height: max(34rem, calc(100svh - 12rem));
       align-items: center;
+    }
+
+    [data-room-stats] {
+      inset: 2rem 2rem auto auto;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    [data-room-stats] .mono-label {
+      padding-inline: 0.62rem;
+      font-size: 0.7rem;
     }
 
     [data-room-subject] {

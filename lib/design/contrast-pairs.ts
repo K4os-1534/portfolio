@@ -33,6 +33,12 @@ const STATUS_INKS = ["info", "success", "warning", "danger"] as const;
 const PANELS: readonly TokenName[] = ["bg", "surface", "surface-raised"];
 
 export const CONTRAST_PAIRS: readonly ContrastPair[] = [
+  {
+    id: "credentials-print",
+    foreground: "print-ink",
+    background: "print-paper",
+    ...text("text", "Credentials print layout"),
+  },
   // ---- Body and secondary text on every surface it is placed on (4.5:1) ----
   ...PANELS.flatMap((bg) => [
     {

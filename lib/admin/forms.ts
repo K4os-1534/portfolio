@@ -1,3 +1,4 @@
+import { contactEmail } from "@/lib/site/contact";
 import { WRITEUP_MOTIFS, writeupUrl } from "@/lib/site/writeups";
 import { z } from "zod";
 import { routeSlug, storagePath } from "@/lib/site/request";
@@ -149,13 +150,13 @@ export const forms = {
     .refine(
       (row) =>
         row.kind === "email"
-          ? row.url === null &&
-            row.email_fragments !== null &&
-            row.email_fragments.length >= 2 &&
-            row.email_fragments.length <= 8 &&
-            !row.email_fragments.join("").includes("@")
+          ? row.url === null && Boolean(contactEmail(row.email_fragments))
           : Boolean(row.url) && row.email_fragments === null,
-      { path: ["url"], message: "Supply a URL for a public link or fragments for email." },
+      {
+        path: ["url"],
+        message:
+          "Supply an HTTPS URL for a profile or separate the email name and domain into fragments.",
+      },
     ),
 };
 

@@ -165,6 +165,7 @@ listed so that the decision is explicit.
 
 | Pair                                                        | Where it is used                                                  | Light             | Dark              | Minimum |
 | ----------------------------------------------------------- | ----------------------------------------------------------------- | ----------------- | ----------------- | ------- |
+| `credentials-print`<br>`#24211d` on `#ffffff`               | Credentials print layout                                          | 16.03             | 16.03             | 4.5:1   |
 | `text-on-bg`<br>`#2f2a24` on `#e6d9c3`                      | Body copy                                                         | 10.20             | 12.03             | 4.5:1   |
 | `text-muted-on-bg`<br>`#5e5548` on `#e6d9c3`                | Secondary copy, captions, metadata                                | 5.26              | 7.44              | 4.5:1   |
 | `text-on-surface`<br>`#2f2a24` on `#efe5d2`                 | Body copy                                                         | 11.38             | 10.67             | 4.5:1   |

@@ -110,7 +110,8 @@ describe("tokens.css", () => {
         !name.startsWith("font-") &&
         !name.startsWith("text-") &&
         !name.startsWith("leading") &&
-        !name.startsWith("avatar-"),
+        !name.startsWith("avatar-") &&
+        !name.startsWith("print-"),
     );
     const notOverridden = colours.filter(
       (name) =>

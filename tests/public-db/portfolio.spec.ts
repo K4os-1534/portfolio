@@ -76,10 +76,16 @@ test("filter, search, sort and empty state use the published certificate records
   await expect(
     page.getByRole("heading", { name: "Certified Penetration Testing Specialist" }),
   ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Verify Certified Penetration Testing Specialist" })
+    .click();
+  await expect(page.getByRole("dialog", { name: "Verification link pending" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open HTB verifier" })).toHaveAttribute(
     "href",
     "https://www.hackthebox.com/certificates",
   );
+
+  await page.keyboard.press("Escape");
   await page.getByLabel("Sort by").selectOption("rank");
   await expect(page.locator("main li h3").first()).toHaveText("Paper Cup");
   await page.getByRole("button", { name: "2025", exact: true }).click();
@@ -321,6 +327,124 @@ test("published writeups are clamped, labeled and limited to approved article li
           rows.map((row) => row.id),
         ),
     );
+    await refresh(request);
+  }
+});
+
+test("Home stats refresh from public records and Contact reveals only public fragments", async ({
+  page,
+  request,
+}) => {
+  const eventId = "fc340000-0000-0000-0000-000000000011";
+  const emailId = "fc340000-0000-0000-0000-000000000012";
+  const hiddenId = "fc340000-0000-0000-0000-000000000013";
+  const toolId = "fc340000-0000-0000-0000-000000000014";
+  const credentialId = "fc340000-0000-0000-0000-000000000015";
+  const verificationUrl = "https://example.com/verify-r4";
+  const address = "r4-test@example.invalid";
+  const fragments = ["r4-test", "example.invalid"];
+  try {
+    okay(
+      await db.from("ctf_events").insert({
+        id: eventId,
+        name: "R4 integration fixture",
+        year: 2026,
+        is_public: true,
+        is_sample: false,
+      }),
+    );
+    okay(
+      await db.from("links").insert([
+        {
+          id: emailId,
+          kind: "email",
+          label: "R4 email",
+          email_fragments: fragments,
+          is_public: true,
+          is_sample: false,
+        },
+        {
+          id: hiddenId,
+          kind: "email",
+          label: "R4 private email",
+          email_fragments: ["private-test", "example.invalid"],
+          is_public: false,
+          is_sample: false,
+        },
+      ]),
+    );
+    okay(
+      await db.from("tools").insert({
+        id: toolId,
+        slug: "r4-image-fixture",
+        name: "R4 image fixture",
+        purpose: "Verify an approved demo image.",
+        language: "TypeScript",
+        status: "Preview",
+        long_description_md: "Isolated integration fixture.",
+        demo_media_path: paths[0],
+        is_public: true,
+        is_sample: false,
+      }),
+    );
+    okay(
+      await db.from("certifications").insert({
+        id: credentialId,
+        name: "Certified Penetration Testing Specialist",
+        issuer: "Hack The Box",
+        kind: "professional",
+        verify_url: verificationUrl,
+        is_public: true,
+        is_sample: false,
+      }),
+    );
+    await refresh(request);
+    const response = await page.goto("/");
+    const initial = await response!.text();
+    expect(initial).not.toContain(address);
+    expect(initial).not.toContain("r4-test");
+    const stats = page.getByRole("list", { name: "Portfolio at a glance" });
+    await expect(stats.getByText(/1 CTF/)).not.toContainText("Sample");
+    await expect(stats.getByText(/1 tool/)).not.toContainText("Sample");
+    await expect(stats.getByText(/CPTS/)).not.toContainText("Sample");
+    await page.getByRole("button", { name: "Contact", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Contact K4os" });
+    const reveal = dialog.getByRole("button", { name: "Show email address" });
+    await expect(reveal).toBeVisible();
+    await expect(dialog.getByText(address)).toHaveCount(0);
+    await reveal.click();
+    await expect(dialog.getByRole("link", { name: address })).toHaveAttribute(
+      "href",
+      "mailto:" + address,
+    );
+
+    const contact = await request.get("/api/contact");
+    expect(contact.headers()["cache-control"]).toBe("no-store");
+    expect(contact.headers()["x-robots-tag"]).toBe("noindex");
+    expect((await contact.json()).fragments).toEqual(fragments);
+    expect(await contact.text()).not.toContain("private-test");
+    expect((await request.get("/api/contact?unexpected=1")).status()).toBe(400);
+
+    await page.goto("/credentials");
+    await expect(
+      page.getByRole("heading", { name: "Certified Penetration Testing Specialist" }),
+    ).toHaveCount(1);
+    await expect(
+      page.getByRole("link", { name: "Verify Certified Penetration Testing Specialist" }),
+    ).toHaveAttribute("href", verificationUrl);
+    await page.goto("/work/tools/r4-image-fixture");
+    const demo = page.getByRole("img", { name: "R4 image fixture demo" });
+    await expect(demo).toBeVisible();
+    await expect.poll(() => demo.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1);
+    okay(await db.from("ctf_events").update({ is_public: false }).eq("id", eventId));
+    await refresh(request);
+    await page.goto("/");
+    await expect(stats.getByText(/1 CTF/)).toContainText("Sample");
+  } finally {
+    okay(await db.from("links").delete().in("id", [emailId, hiddenId]));
+    okay(await db.from("certifications").delete().eq("id", credentialId));
+    okay(await db.from("tools").delete().eq("id", toolId));
+    okay(await db.from("ctf_events").delete().eq("id", eventId));
     await refresh(request);
   }
 });

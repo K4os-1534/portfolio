@@ -3,6 +3,7 @@ import { routeSlug } from "@/lib/site/request";
 import { notFound } from "next/navigation";
 import { getPortfolio } from "@/lib/supabase/public";
 import { RecordPage } from "@/components/sections/record-page";
+import { showSampleBadges } from "@/lib/site/writeups";
 export const instant = false;
 
 async function lookup(slug: string) {
@@ -26,7 +27,8 @@ export default async function Page({ params }: PageProps<"/work/projects/[slug]"
   if (!row) notFound();
   return (
     <RecordPage
-      label={row.is_sample === false ? "Project" : "SAMPLE · Project"}
+      label="Project"
+      sample={row.is_sample !== false && showSampleBadges()}
       title={row.title}
       back="/work"
     >

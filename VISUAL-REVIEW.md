@@ -110,3 +110,28 @@ labeled test certificate from the isolated database.
 The Home captures waited for both lazy room images to render. Print capture
 files use the `-credentials-print.png` suffix, with A4 PDFs at 1440 px in both
 themes. The final report records the browser and database verification results.
+
+## R5 motion
+
+The 216 captures cover the room and public routes at 390, 768, 1440 and
+1920 px in both themes and both system motion preferences. The captures under
+`test-results/redesign-r5/{initial,final}/` include the resting scene, a blink
+frame, the named-action sparkle, the catalog and detail pages, Contact and
+credential empty states, and the 404 and error pages. Eight additional frames
+record the shared gust near its peak, paired with the layer play states in
+`test-results/redesign-r5/motion-states.json`. Four follow-up captures under
+`test-results/redesign-r5/parallax-retest/` show the fixed-size desktop layers
+at 1440 and 1920 px in both themes. The room border stays filled while the
+scenery moves.
+
+| Piece                 | Initial review                                                                                                                                          | Revision and verdict                                                                                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Room and avatar       | Some foreground petals were prominent beside the avatar in the portrait dark scene. The closed-eye pose stretched each lid across the entire eye width. | Softened the foreground petals and shortened the eyelids in the closed frame. The silhouette and red pupils read in both themes. The still room retains its branch and steam.              |
+| Shared wind and light | The desktop frame probe dropped frames with the light, dust and steam moving inside the room SVG.                                                       | Moved those effects to separate layers. Steam stays aligned with the mug in both compositions and the light has room to shift without obscuring the heading. The final frame probe passed. |
+| Public catalog        | A wide field of foreground petals could compete with labels, search controls and dense tool details.                                                    | Kept the catalog paths at the outer edges in both depth planes. The cards, details, Contact panel and credential controls remain clear.                                                    |
+| Interactions          | The scroll reveal needed to preserve readable text throughout the effect.                                                                               | Kept reveal opacity at 99% or higher and shortened the rise to 7 px. The active nav line remains legible in the still view. Sparkles are brief and limited to Download CV and Contact.     |
+| Dark composition      | The room already has visible dust, a warm window and gentle movement around the avatar.                                                                 | Retained the same atmosphere across both themes. The dark scene keeps its own quieter backdrop.                                                                                            |
+
+[Room contact sheet](docs/reports/redesign-r5-room.webp) ·
+[Catalog contact sheet](docs/reports/redesign-r5-catalog.webp) ·
+[Shared wind contact sheet](docs/reports/redesign-r5-gusts.webp)

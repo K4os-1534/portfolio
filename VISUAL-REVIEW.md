@@ -80,3 +80,33 @@ The art is ready for the static R3 composition. The strokes and simplified
 painted shapes keep the illustration consistent with the catalog. Props remain
 in distinct source components for replacing them or animating them within the
 room. The upper-right space is reserved for the R4 live stats.
+
+## R4 public pages
+
+The review uses Chromium production captures under
+`test-results/redesign-r4/{initial,final}/`. The final matrix covers 390, 768,
+1440 and 1920 px in light and dark, with both `reduce` and `no-preference`.
+Full-page captures include the public catalog and status pages. Interaction
+captures include Contact before and after reveal, pending CPTS verification,
+credential search with no results, print and slow navigation. Another 48
+captures under `test-results/redesign-r4/live-visual/` show the certificate
+lightbox, empty Work and empty Writeups at the same widths, themes and motion
+settings. The Contact reveal uses a reserved test address. The lightbox uses a
+labeled test certificate from the isolated database.
+
+[Page contact sheet](docs/reports/redesign-r4-pages.webp) ·
+[State contact sheet](docs/reports/redesign-r4-states.webp) ·
+[Lightbox and empty catalog contact sheet](docs/reports/redesign-r4-live-states.webp)
+
+| Piece                         | Initial review                                                                                                               | Revision and verdict                                                                                                                                                                                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home                          | At 390 px the long CTF chip overlapped the sakura window frame.                                                              | Shortened the visible portrait label and kept “event” for assistive technology. The portrait scene keeps the window, three chips and controls distinct. The 1440 and 1920 captures fit within the viewport.                                                                 |
+| Work and details              | The tool cards had room for a clear action and compact metadata. Requirements took more prominence than the tools' features. | Added the status and sample chips beside the Open action. Detail pages lead with the art or demo media and put the features into a wrapping group. Project and skill sections preserve their own illustrated designs.                                                       |
+| Credentials and print         | The printed layout carried the full decorative banner, with content close to the page edge.                                  | Removed the banner from the printed layout and used dark ink on white paper with page margins. The light and dark A4 proofs keep the credential and event names on one page. The live lightbox keeps the full image, caption and focused close control within the viewport. |
+| Writeups and About            | The grid and illustrations held at the narrow sizes. The single seeded Writeups card leaves room for later records.          | Kept the responsive grid and the two-line description clamp. About places its short copy beside the curious avatar at larger widths and under it on mobile.                                                                                                                 |
+| Contact and verification      | The first Contact panel shared the generic dialog surface.                                                                   | Gave Contact a shallow gradient and Ember top edge. Its controls remain visible at 390 px. The pending verifier uses the quieter shared paper dialog.                                                                                                                       |
+| Loading, empty, 404 and error | The skeleton needs to read during a slow transition without moving the page.                                                 | The compact overlay clears after navigation. The empty, missing and error views use separate avatar poses and keep the next action in the normal reading order. The live empty layouts retain the Work section headings and the Writeups link to the external blog.         |
+
+The Home captures waited for both lazy room images to render. Print capture
+files use the `-credentials-print.png` suffix, with A4 PDFs at 1440 px in both
+themes. The final report records the browser and database verification results.

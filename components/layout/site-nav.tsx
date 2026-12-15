@@ -24,11 +24,11 @@ export function SiteNav({
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
+                data-nav-current={active || undefined}
                 onClick={onNavigate}
                 className={cn(
                   "relative inline-flex tab-target items-center rounded-sm px-2 font-medium text-ink hover:text-ember-ink",
-                  active &&
-                    "text-ember-ink after:absolute after:inset-x-2 after:bottom-1.5 after:h-0.5 after:-rotate-2 after:rounded-full after:bg-ember",
+                  active && "text-ember-ink",
                 )}
               >
                 {label}

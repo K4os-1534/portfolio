@@ -17,7 +17,7 @@ export function ToolGrid({
   return tools.length ? (
     <ul className="grid w-full gap-4 sm:grid-cols-2">
       {tools.map((tool) => (
-        <Card as="li" key={tool.slug} className="min-w-0">
+        <Card interactive as="li" key={tool.slug} className="min-w-0">
           <ToolCover kind={tool.slug === "contact-sheet" ? "lens" : "terminal"} />
           <Card.Header>
             <CardMeta>{tool.language}</CardMeta>

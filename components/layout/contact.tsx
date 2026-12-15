@@ -35,6 +35,7 @@ export function ContactPanel() {
     <Dialog
       title="Contact K4os"
       triggerLabel="Contact"
+      sparkle
       triggerVariant="primary"
       onOpen={load}
       className="contact-letter"

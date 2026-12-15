@@ -1,3 +1,5 @@
+import { PublicMotion } from "@/components/motion/public-motion";
+import { Petals } from "@/components/motion/petals";
 import { CvLink } from "@/components/layout/cv-link";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/layout/brand";
@@ -37,10 +39,13 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
       <div id="public-navigation-feedback" className="public-navigation-feedback" />
       <main
         id="main-content"
+        data-public-main
         tabIndex={-1}
         className="container-page w-full flex-1 py-10 focus-visible:outline-none lg:py-14"
       >
+        <Petals />
         {children}
+        <PublicMotion />
       </main>
       <footer id="footer" className="border-t border-line bg-surface">
         <div className="container-page flex flex-wrap items-center justify-between gap-4 py-5">

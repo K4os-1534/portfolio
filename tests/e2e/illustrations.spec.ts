@@ -86,6 +86,12 @@ test("the portrait room remains visible without JavaScript", async ({ browser })
     await expect(page.getByRole("heading", { name: "Hi, I’m K4os." })).toBeVisible();
     const art = page.locator("noscript picture[data-room-palette='dark'] img");
     await expect(art).toHaveCount(2);
+    await expect(
+      page.locator('noscript [data-room-moving="portrait"] [data-room-prop="sakura"]'),
+    ).toBeVisible();
+    await expect(page.locator("noscript [data-room-steam]")).toBeVisible();
+    await expect(page.locator("[data-petal]:visible")).toHaveCount(0);
+
     await expect
       .poll(() =>
         art.evaluateAll((images: HTMLImageElement[]) =>

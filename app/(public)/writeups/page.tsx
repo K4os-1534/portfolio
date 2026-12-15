@@ -23,8 +23,8 @@ export default async function WriteupsPage() {
           {writeups.map((card) => {
             const cover = publicMedia(card.cover_path);
             return (
-              <li key={card.id}>
-                <Card className="h-full">
+              <li key={card.id} data-scroll-reveal>
+                <Card interactive className="h-full">
                   {cover ? (
                     <Image
                       src={cover}

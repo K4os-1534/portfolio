@@ -136,3 +136,15 @@ GitHub profile remains available if an email address is pending.
 The **Animations** control is available in the footer and the mobile menu. The
 site starts with the system preference and remembers an explicit selection. The
 design gallery shows the layered avatar poses.
+
+## Room motion
+
+Home and the public catalog use the existing **Animations** switch in the
+footer and mobile menu. On the first visit the switch follows the system
+preference. A visitor's explicit choice is remembered. The room has still art
+when motion is off or JavaScript is unavailable.
+
+Run the artwork drift check with `pnpm design:room:check`. With a sample-mode
+production build running over the project's local HTTPS harness, run
+`node tests/support/measure-motion.mjs` to record frame times, long tasks,
+layout shift and particle counts at mobile and desktop widths in both themes.

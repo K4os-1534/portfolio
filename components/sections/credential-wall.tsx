@@ -203,7 +203,7 @@ export function CredentialWall({ rows, badges = true }: { rows: Credential[]; ba
         {result.length} {result.length === 1 ? "certificate" : "certificates"} shown
       </p>
       {result.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul data-scroll-reveal className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {result.map((row) => (
             <Card key={row.id} as="li" className="min-w-0">
               <Card.Header>

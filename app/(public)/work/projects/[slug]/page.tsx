@@ -58,28 +58,32 @@ export default async function Page({ params }: PageProps<"/work/projects/[slug]"
       ) : (
         <p>{row.tools.join(", ") || "No tools are listed."}</p>
       )}
-      <h2 className="font-serif text-xl">Lessons</h2>
-      <p>{row.lessons ?? "No lessons have been published for this project."}</p>
-      <h2 className="font-serif text-xl">Related writeups</h2>
-      {row.related_writeups?.length ? (
-        <ul>
-          {row.related_writeups.map((card) => (
-            <li key={card.id}>
-              <a
-                className="inline-flex tab-target items-center text-ember-ink underline"
-                href={card.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${card.title} (opens in a new tab)`}
-              >
-                {card.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>No related writeups have been published.</p>
-      )}
+      <section data-scroll-reveal className="flex flex-col items-start gap-5">
+        <h2 className="font-serif text-xl">Lessons</h2>
+        <p>{row.lessons ?? "No lessons have been published for this project."}</p>
+        <section data-scroll-reveal className="flex flex-col items-start gap-5">
+          <h2 className="font-serif text-xl">Related writeups</h2>
+          {row.related_writeups?.length ? (
+            <ul>
+              {row.related_writeups.map((card) => (
+                <li key={card.id}>
+                  <a
+                    className="inline-flex tab-target items-center text-ember-ink underline"
+                    href={card.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${card.title} (opens in a new tab)`}
+                  >
+                    {card.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No related writeups have been published.</p>
+          )}
+        </section>
+      </section>
       <p>Impact · {row.impact}</p>
     </RecordPage>
   );

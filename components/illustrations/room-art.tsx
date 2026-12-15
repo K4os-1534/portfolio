@@ -5,6 +5,11 @@ export const ROOM_SIZES = { wide: [1200, 640], portrait: [440, 720] } as const;
 export type RoomFormat = keyof typeof ROOM_SIZES;
 export type RoomLayer = "back" | "desk";
 
+const windowPosition = (portrait: boolean) =>
+  portrait ? "translate(-17 24) scale(.66)" : "translate(70 56) scale(1.03)";
+const cupPosition = (portrait: boolean) =>
+  portrait ? "translate(100 615) scale(.62)" : "translate(755 508) scale(.86)";
+
 const dust = [
   [194, 80, 2],
   [262, 107, 3],
@@ -19,7 +24,7 @@ const dust = [
   [356, 304, 2],
 ] as const;
 
-export function RoomWindow() {
+export function RoomWindow({ branch = true }: { branch?: boolean } = {}) {
   const id = useId();
   return (
     <g data-room-prop="window">
@@ -43,7 +48,7 @@ export function RoomWindow() {
           fill="var(--art-screen)"
           opacity=".82"
         />
-        <SakuraBranch />
+        {branch && <SakuraBranch />}
         <path
           d="M149 8v191M9 111h280"
           stroke="var(--art-wood-light)"
@@ -65,7 +70,7 @@ export function RoomWindow() {
   );
 }
 
-function RoomBackdrop({ portrait }: { portrait: boolean }) {
+function RoomBackdrop({ portrait, split }: { portrait: boolean; split: boolean }) {
   const id = useId();
   return (
     <>
@@ -90,12 +95,12 @@ function RoomBackdrop({ portrait }: { portrait: boolean }) {
         </linearGradient>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id}-wall)`} />
-      <g transform={portrait ? "translate(-17 24) scale(.66)" : "translate(70 56) scale(1.03)"}>
+      <g transform={windowPosition(portrait)}>
         <g filter={`url(#${id}-soft-edge)`}>
           <path d="M91 93l153-44L786 462 624 470Z" fill={`url(#${id}-light)`} opacity=".61" />
           <path d="M124 118l111-37 457 500-79 19Z" fill={`url(#${id}-light)`} opacity=".29" />
         </g>
-        <RoomWindow />
+        <RoomWindow branch={!split} />
         <g
           transform="translate(105 0)"
           fill="var(--art-petal-light)"
@@ -125,7 +130,7 @@ function RoomBackdrop({ portrait }: { portrait: boolean }) {
   );
 }
 
-function DeskArtwork({ portrait }: { portrait: boolean }) {
+function DeskArtwork({ portrait, split }: { portrait: boolean; split: boolean }) {
   const id = useId();
   return (
     <>
@@ -170,8 +175,8 @@ function DeskArtwork({ portrait }: { portrait: boolean }) {
       <g transform={portrait ? "translate(324 536) scale(.71)" : "translate(1034 409) scale(.95)"}>
         <Lamp />
       </g>
-      <g transform={portrait ? "translate(100 615) scale(.62)" : "translate(755 508) scale(.86)"}>
-        <Cup />
+      <g transform={cupPosition(portrait)}>
+        <Cup steam={!split} />
       </g>
       <path
         transform={portrait ? "translate(386 620) scale(.64)" : "translate(750 528)"}
@@ -182,7 +187,15 @@ function DeskArtwork({ portrait }: { portrait: boolean }) {
   );
 }
 
-export function RoomArt({ format, layer }: { format: RoomFormat; layer: RoomLayer }) {
+export function RoomArt({
+  format,
+  layer,
+  split = false,
+}: {
+  format: RoomFormat;
+  layer: RoomLayer;
+  split?: boolean;
+}) {
   const [width, height] = ROOM_SIZES[format];
   return (
     <svg
@@ -195,10 +208,40 @@ export function RoomArt({ format, layer }: { format: RoomFormat; layer: RoomLaye
       data-room-layer={layer}
     >
       {layer === "back" ? (
-        <RoomBackdrop portrait={format === "portrait"} />
+        <RoomBackdrop portrait={format === "portrait"} split={split} />
       ) : (
-        <DeskArtwork portrait={format === "portrait"} />
+        <DeskArtwork portrait={format === "portrait"} split={split} />
       )}
+    </svg>
+  );
+}
+
+/** Clip the swaying branch to the four panes in the corresponding room painting. */
+export function RoomBranch({ format }: { format: RoomFormat }) {
+  const id = useId();
+  const [width, height] = ROOM_SIZES[format];
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      data-room-moving={format}
+    >
+      <g transform={windowPosition(format === "portrait")}>
+        <defs>
+          <clipPath id={id + "-pane"}>
+            <rect x="12" y="12" width="266" height="180" rx="62" />
+          </clipPath>
+          <clipPath id={id + "-panels"}>
+            <path d="M12 12h133.5v95.5H12zM152.5 12H278v95.5H152.5zM12 114.5h133.5V192H12zM152.5 114.5H278V192H152.5z" />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${id}-pane)`}>
+          <g clipPath={`url(#${id}-panels)`}>
+            <SakuraBranch />
+          </g>
+        </g>
+      </g>
     </svg>
   );
 }

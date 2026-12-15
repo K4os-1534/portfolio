@@ -19,19 +19,19 @@ export default async function WorkPage() {
   return (
     <div className="flex flex-col gap-12">
       <h1 className="font-serif text-4xl">Work</h1>
-      <section aria-labelledby="tools-title" className="flex flex-col gap-4">
+      <section data-scroll-reveal aria-labelledby="tools-title" className="flex flex-col gap-4">
         <h2 id="tools-title" className="font-serif text-2xl">
           Tools
         </h2>
         <ToolGrid tools={data.tools} badges={badges} />
       </section>
-      <section aria-labelledby="projects-title" className="flex flex-col gap-4">
+      <section data-scroll-reveal aria-labelledby="projects-title" className="flex flex-col gap-4">
         <h2 id="projects-title" className="font-serif text-2xl">
           Projects
         </h2>
         <div className="grid gap-4 md:grid-cols-2">
           {data.campaigns.map((project) => (
-            <Card key={project.slug}>
+            <Card key={project.slug} interactive>
               <ProjectCover />
               <Card.Header>
                 <CardTitle as="h3">{project.title}</CardTitle>
@@ -56,7 +56,7 @@ export default async function WorkPage() {
           />
         )}
       </section>
-      <section aria-labelledby="skills-title" className="flex flex-col gap-4">
+      <section data-scroll-reveal aria-labelledby="skills-title" className="flex flex-col gap-4">
         <h2 id="skills-title" className="font-serif text-2xl">
           Skills
         </h2>

@@ -511,3 +511,16 @@ before requesting those layers, and keep a no-script rendering of the same art.
 The scene uses fixed golden-hour composition in both themes. Keep See my work
 as the primary Home action. The first motion pass can reuse the existing prop
 groups and depth planes.
+
+### D-052 — Use one paused clock for the room and keep the dark scene quiet · `decided`
+
+Drive the petals, sakura branch and steam from a single gust clock. Stop that
+clock when its scene leaves the viewport, the tab is hidden or the visitor
+switches animations off. Keep the night palette's light shafts, dust and petals
+as the only atmospheric effects. The dark review showed that this amount of
+motion leaves the avatar, stats and actions distinct.
+
+Use separate layers for the drifting dust, changing light and rising steam. The
+first desktop probe showed slow frames while these effects were animated inside
+the room SVG. The revised layers keep their artwork in the same positions and
+animate independently.

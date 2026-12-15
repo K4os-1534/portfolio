@@ -11,12 +11,14 @@ export function Dialog({
   triggerVariant = "secondary",
   children,
   onOpen,
+  sparkle = false,
   className,
 }: {
   title: string;
   triggerLabel: string;
   triggerVariant?: "primary" | "secondary";
   children: ReactNode;
+  sparkle?: boolean;
   onOpen?: () => void;
   className?: string;
 }) {
@@ -29,6 +31,7 @@ export function Dialog({
       <Button
         variant={triggerVariant}
         data-needs-js
+        data-motion-sparkle={sparkle || undefined}
         aria-haspopup="dialog"
         onClick={() => {
           dialog.current?.showModal();

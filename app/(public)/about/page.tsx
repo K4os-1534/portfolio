@@ -39,11 +39,13 @@ export default async function AboutPage() {
         </div>
         <p className="text-lg">{summary}</p>
         <HandleLinks handles={publicHandles(portfolio.links.filter((row) => !row.is_sample))} />
-        <h2 id="collaborate" className="scroll-mt-24 font-serif text-2xl">
-          Collaborate
-        </h2>
-        <p>Looking for a CTF teammate or want to help with a tool? Send me a note.</p>
-        <ContactPanel />
+        <section data-scroll-reveal className="flex flex-col items-start gap-4">
+          <h2 id="collaborate" className="scroll-mt-24 font-serif text-2xl">
+            Collaborate
+          </h2>
+          <p>Looking for a CTF teammate or want to help with a tool? Send me a note.</p>
+          <ContactPanel />
+        </section>
       </div>
     </section>
   );

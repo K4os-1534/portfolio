@@ -108,7 +108,21 @@ export function Lamp() {
   );
 }
 
-export function Cup() {
+export function Steam() {
+  return (
+    <path
+      data-room-prop="steam"
+      d="M38 43c-16-13 13-14 1-30m13 32c13-12-9-17 5-31"
+      fill="none"
+      stroke="var(--art-petal-light)"
+      strokeWidth="3"
+      strokeLinecap="round"
+      opacity=".78"
+    />
+  );
+}
+
+export function Cup({ steam = true }: { steam?: boolean } = {}) {
   return (
     <g data-room-prop="cup">
       <ellipse cx="54" cy="95" rx="42" ry="8" fill="var(--art-bark)" opacity=".34" />
@@ -117,15 +131,7 @@ export function Cup() {
       <path d="M53 58h16l-4 28q-5 10-16 10Z" fill="var(--art-clay)" opacity=".39" />
       <ellipse cx="45" cy="55" rx="24" ry="6" fill="var(--art-clay)" />
       <ellipse cx="45" cy="56" rx="19" ry="3.5" fill="var(--art-bark)" />
-      <path
-        data-room-prop="steam"
-        d="M38 43c-16-13 13-14 1-30m13 32c13-12-9-17 5-31"
-        fill="none"
-        stroke="var(--art-petal-light)"
-        strokeWidth="3"
-        strokeLinecap="round"
-        opacity=".78"
-      />
+      {steam && <Steam />}
     </g>
   );
 }

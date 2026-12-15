@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { RoomLayer } from "./room-art";
+import { RoomBranch, type RoomLayer } from "./room-art";
+import { Steam } from "./room-props";
 
 function RoomLayerImage({ layer, theme }: { layer: RoomLayer; theme: "light" | "dark" }) {
   return (
@@ -24,14 +25,28 @@ function RoomLayerImage({ layer, theme }: { layer: RoomLayer; theme: "light" | "
 }
 
 function Layers() {
-  return (
-    <>
-      <RoomLayerImage layer="back" theme="light" />
-      <RoomLayerImage layer="back" theme="dark" />
-      <RoomLayerImage layer="desk" theme="light" />
-      <RoomLayerImage layer="desk" theme="dark" />
-    </>
-  );
+  return (["back", "desk"] as const).map((layer) => (
+    <div data-room-scenery={layer} aria-hidden="true" key={layer}>
+      <RoomLayerImage layer={layer} theme="light" />
+      <RoomLayerImage layer={layer} theme="dark" />
+      {layer === "back" ? (
+        <>
+          <span data-room-light />
+          <RoomBranch format="portrait" />
+          <RoomBranch format="wide" />
+          <span data-room-motes />
+        </>
+      ) : (
+        <span data-room-steam>
+          <span data-room-steam-rise>
+            <svg viewBox="20 10 48 38" preserveAspectRatio="none" aria-hidden="true">
+              <Steam />
+            </svg>
+          </span>
+        </span>
+      )}
+    </div>
+  ));
 }
 
 export function RoomDecorations() {

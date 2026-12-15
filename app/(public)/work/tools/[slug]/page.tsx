@@ -89,32 +89,38 @@ export default async function Page({ params }: PageProps<"/work/tools/[slug]">) 
           </ul>
         </section>
       )}
-      <h2 className="font-serif text-xl">Usage</h2>
-      {row.usage_example ? (
-        <CopyUsage text={row.usage_example} />
-      ) : (
-        <p>No usage example has been published.</p>
-      )}
-      <h2 className="font-serif text-xl">Requirements</h2>
-      {row.requirements?.length ? (
-        <ul className="list-disc pl-6">
-          {row.requirements.map((requirement) => (
-            <li key={requirement}>{requirement}</li>
-          ))}
-        </ul>
-      ) : (
-        <p>No requirements have been published.</p>
-      )}
-      <h2 className="font-serif text-xl">Changelog</h2>
-      {row.changelog?.length ? (
-        <ul className="list-disc pl-6">
-          {row.changelog.map((change) => (
-            <li key={change}>{change}</li>
-          ))}
-        </ul>
-      ) : (
-        <p>No releases have been published.</p>
-      )}
+      <section data-scroll-reveal className="flex flex-col items-start gap-5">
+        <h2 className="font-serif text-xl">Usage</h2>
+        {row.usage_example ? (
+          <CopyUsage text={row.usage_example} />
+        ) : (
+          <p>No usage example has been published.</p>
+        )}
+        <section data-scroll-reveal className="flex flex-col items-start gap-5">
+          <h2 className="font-serif text-xl">Requirements</h2>
+          {row.requirements?.length ? (
+            <ul className="list-disc pl-6">
+              {row.requirements.map((requirement) => (
+                <li key={requirement}>{requirement}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>No requirements have been published.</p>
+          )}
+          <section data-scroll-reveal className="flex flex-col items-start gap-5">
+            <h2 className="font-serif text-xl">Changelog</h2>
+            {row.changelog?.length ? (
+              <ul className="list-disc pl-6">
+                {row.changelog.map((change) => (
+                  <li key={change}>{change}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>No releases have been published.</p>
+            )}
+          </section>
+        </section>
+      </section>
       <p>Use assessment tools only with explicit authorization and within the agreed scope.</p>
       {row.repo_url ? (
         <ButtonLink

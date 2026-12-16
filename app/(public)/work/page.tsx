@@ -11,7 +11,11 @@ import { showSampleBadges } from "@/lib/site/writeups";
 import { projectHref } from "@/lib/site/config";
 
 export const instant = false;
-export const metadata = { title: "Work", alternates: { canonical: "/work" } };
+export const metadata = {
+  title: "Work",
+  description: "Tools, projects and cybersecurity skills from K4os.",
+  alternates: { canonical: "/work" },
+};
 
 export default async function WorkPage() {
   const { data } = await getPortfolio();

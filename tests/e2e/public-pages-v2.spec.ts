@@ -93,7 +93,8 @@ test("credential empty and print states retain the portfolio content", async ({ 
   await expect(page.getByText("No certificates match those filters.")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page.getByText("No certificates match those filters.")).toBeHidden();
-  await page.emulateMedia({ media: "print" });
+  await page.emulateMedia({ media: "print", colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(
     page.getByRole("heading", { name: "Certified Penetration Testing Specialist" }),
   ).toBeVisible();

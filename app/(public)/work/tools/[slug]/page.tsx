@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/work/tools/[slug]
   if (!row) return { title: "Tool", robots: { index: false } };
   return {
     title: row.name,
+    description: row.purpose,
     robots: { index: row.is_sample === false },
     alternates: { canonical: `/work/tools/${slug}` },
   };

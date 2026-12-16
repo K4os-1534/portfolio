@@ -20,6 +20,11 @@
     margin: 18mm;
   }
 
+  html:has([data-credentials-page]) {
+    color-scheme: light;
+    background: var(--print-paper);
+  }
+
   body:has([data-credentials-page]) {
     page: credentials;
     display: block;

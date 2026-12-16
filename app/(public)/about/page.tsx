@@ -7,7 +7,11 @@ import { publicHandles } from "@/lib/site/contact";
 import { getPortfolio } from "@/lib/supabase/public";
 
 export const instant = false;
-export const metadata = { title: "About", alternates: { canonical: "/about" } };
+export const metadata = {
+  title: "About",
+  description: "Meet K4os, a cybersecurity student in Pakistan interested in red teaming.",
+  alternates: { canonical: "/about" },
+};
 
 const bio =
   "I’m a cybersecurity student in Pakistan, drawn to red team work and the craft of writing down what happened. I build small tools that make it easier to check my work and share evidence. I’m looking for a team where I can keep learning, test carefully, and make what I find useful.";

@@ -6,7 +6,11 @@ import { getPortfolio, publicMedia } from "@/lib/supabase/public";
 import { showSampleBadges } from "@/lib/site/writeups";
 
 export const instant = false;
-export const metadata = { title: "Writeups", alternates: { canonical: "/writeups" } };
+export const metadata = {
+  title: "Writeups",
+  description: "Browse K4os’s writeups and open the original articles on the blog.",
+  alternates: { canonical: "/writeups" },
+};
 
 export default async function WriteupsPage() {
   const { writeups } = await getPortfolio();

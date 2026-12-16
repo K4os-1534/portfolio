@@ -2,7 +2,11 @@ import { CredentialWall } from "@/components/sections/credential-wall";
 import { getPortfolio } from "@/lib/supabase/public";
 import { showSampleBadges } from "@/lib/site/writeups";
 export const instant = false;
-export const metadata = { title: "Credentials", alternates: { canonical: "/credentials" } };
+export const metadata = {
+  title: "Credentials",
+  description: "Browse K4os’s certifications and CTF events, with verification where available.",
+  alternates: { canonical: "/credentials" },
+};
 export default async function Page() {
   const { credentials } = await getPortfolio();
   return (

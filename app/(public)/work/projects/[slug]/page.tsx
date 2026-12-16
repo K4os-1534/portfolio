@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/work/projects/[sl
   if (!row) return { title: "Project", robots: { index: false } };
   return {
     title: row.title,
+    description: row.objective,
     robots: { index: row.is_sample === false },
     alternates: { canonical: `/work/projects/${slug}` },
   };

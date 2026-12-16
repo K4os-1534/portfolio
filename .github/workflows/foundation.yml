@@ -5,6 +5,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    env:
+      NEXT_PUBLIC_SITE_URL: "https://127.0.0.1:3100"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,6 +14,13 @@ jobs:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
+      - name: Set disposable values for the browser bundle check
+        run: |
+          {
+            echo "SUPABASE_SECRET_KEY=fixture-$(openssl rand -hex 32)"
+            echo "ADMIN_SESSION_KEY=$(openssl rand -hex 32)"
+            echo "PORTFOLIO_REVALIDATE_SECRET=fixture-$(openssl rand -hex 32)"
+          } >> "$GITHUB_ENV"
       - run: pnpm check
       - run: pnpm design:room:check
       - run: pnpm audit
@@ -27,9 +36,16 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src:ro" zricethezav/gitleaks:v8.24.3 git /src --redact
           docker run --rm -v "$PWD/.next/static:/assets:ro" zricethezav/gitleaks:v8.24.3 dir /assets --redact
-      - uses: treosh/lighthouse-ci-action@v12
+          node scripts/check-browser-secrets.mjs
+      - name: Collect and assert Lighthouse mobile budgets
         env:
           PORTFOLIO_SAMPLE_DATA: "1"
+        run: |
+          pnpm dlx @lhci/cli@0.17.0 collect --config=.github/lighthouserc.json
+          pnpm dlx @lhci/cli@0.17.0 assert --config=.github/lighthouserc.json
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          configPath: .github/lighthouserc.json
-          uploadArtifacts: true
+          name: lighthouse-evidence
+          path: .lighthouseci/
+          include-hidden-files: true

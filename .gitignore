@@ -1,17 +1,15 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
 .pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+.pnpm-store
 
 # testing
 /coverage
+/test-results
+/playwright-report
+/blob-report
+/.lighthouseci
 
 # next.js
 /.next/
@@ -23,6 +21,7 @@
 # misc
 .DS_Store
 *.pem
+*.tsbuildinfo
 
 # debug
 npm-debug.log*
@@ -30,12 +29,26 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files: only the template is tracked
+.env
+.env.*
+!.env.example
 
 # vercel
 .vercel
 
 # typescript
-*.tsbuildinfo
 next-env.d.ts
+
+# local Supabase stack state and generated types
+supabase/.temp
+.supabase
+
+# The real CV must never enter the repository (DECISIONS D-13).
+/public/cv.pdf
+
+# Local-only list of strings that must never appear in the public site
+.privacy-blocklist
+
+# Private local database snapshots taken before refactors
+/archive/pre-redesign/

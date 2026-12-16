@@ -1,3 +1,23 @@
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
+# pnpm 11+ blocks dependency build scripts until each one is reviewed
+# (`strictDepBuilds` defaults to true). Every package that ships an install
+# script must be listed here as `true` (allowed, with a reason) or `false`.
+#
+# Policy for this repo: NO dependency is allowed to run code at install time.
+# Each entry below works without its script because its native binary arrives
+# as an optional platform package; the script only verifies or shortcuts it.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+  esbuild: false
+
+# Supply-chain hygiene: refuse packages younger than 48 hours, so a hijacked or
+# broken release has time to be pulled before it reaches this project.
+# `strict` makes a violation fail the install instead of silently exempting it.
+minimumReleaseAge: 2880
+minimumReleaseAgeStrict: true
+
+# The Markdown math adapters still request KaTeX 0.16.x. Use the patched renderer
+# for both entry points until their declared dependency ranges are updated.
+overrides:
+  rehype-katex>katex: 0.19.1
+  micromark-extension-math>katex: 0.19.1

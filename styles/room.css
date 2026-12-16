@@ -1,0 +1,104 @@
+main:has([data-room-hero]) {
+  padding-block: 1rem;
+}
+
+@layer components {
+  [data-room-hero] {
+    position: relative;
+    display: grid;
+    min-height: 43rem;
+    place-items: start center;
+    overflow: clip;
+    isolation: isolate;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--art-wall);
+  }
+
+  [data-room-format] {
+    position: absolute;
+    inset: 0;
+  }
+
+  [data-room-format] > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  [data-room-format="wide"] {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    [data-room-format="portrait"] {
+      display: none;
+    }
+
+    [data-room-format="wide"] {
+      display: block;
+    }
+  }
+
+  [data-room-subject] {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    width: min(100%, 35rem);
+    flex-direction: column;
+    align-items: center;
+    gap: 0.72rem;
+    padding: 9.5rem 0.65rem 11.75rem;
+    text-align: center;
+  }
+
+  [data-room-stats] {
+    position: absolute;
+    z-index: 2;
+    inset: 1rem 0.65rem auto auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+  }
+
+  [data-room-stats] .mono-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.045em;
+    padding-inline: 0.36rem;
+  }
+
+  [data-room-chat-slot] {
+    position: absolute;
+    inset: auto 1.5rem 1.5rem auto;
+  }
+
+  @media (min-width: 48rem) and (max-width: 63.999rem) {
+    [data-room-hero] {
+      max-width: 38rem;
+      margin-inline: auto;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    [data-room-hero] {
+      min-height: max(34rem, calc(100svh - 12rem));
+      align-items: center;
+    }
+
+    [data-room-stats] {
+      inset: 2rem 2rem auto auto;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    [data-room-stats] .mono-label {
+      padding-inline: 0.62rem;
+      font-size: 0.7rem;
+    }
+
+    [data-room-subject] {
+      padding: 3rem 0.75rem 5.75rem;
+    }
+  }
+}

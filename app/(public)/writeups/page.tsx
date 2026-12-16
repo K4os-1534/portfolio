@@ -1,47 +1,44 @@
-import type { Metadata } from "next";
-import { getCachedPosts } from "@/lib/queries";
-import PostCard from "@/components/blog/PostCard";
+import { ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/feedback";
+import { WriteupCard } from "@/components/sections/writeup-card";
+import { channels } from "@/lib/content/sample-data";
+import { getPortfolio, publicMedia } from "@/lib/supabase/public";
+import { showSampleBadges } from "@/lib/site/writeups";
 
-export const metadata: Metadata = {
+export const instant = false;
+export const metadata = {
   title: "Writeups",
-  description:
-    "CTF writeups and machine walkthroughs covering web exploitation, binary exploitation, reverse engineering, and Active Directory.",
+  description: "Browse K4os’s writeups and open the original articles on the blog.",
+  alternates: { canonical: "/writeups" },
 };
 
-export const revalidate = 60
-
 export default async function WriteupsPage() {
-  const { docs: posts } = await getCachedPosts("writeup");
-
-  const postsForCard = posts.map((p) => ({
-    ...p,
-    frontmatter: {
-      title: p.title,
-      excerpt: p.excerpt ?? "",
-      date: p.publishedAt ? new Date(p.publishedAt).toISOString() : "",
-      tags: p.tags?.map((t: any) => t.tag) || [],
-      difficulty: p.difficulty ?? undefined,
-      event: p.event ?? undefined,
-    },
-  }));
-
+  const { writeups } = await getPortfolio();
   return (
-    <div className="min-h-screen pt-24 pb-20">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-12">
-          <span className="font-mono text-xs text-[#CB2957] tracking-widest uppercase">
-            // Technical Documentation
-          </span>
-          <h1 className="text-3xl font-bold text-[#EEEEEE] mt-2">Writeups</h1>
-          <p className="text-[#DDDDDD]/60 text-sm mt-3 leading-relaxed">
-            CTF writeups and machine walkthroughs. Detailed attack chains,
-            enumeration notes, and lessons learned from Hack The Box, CTF
-            competitions, and VulnHub.
-          </p>
-        </div>
-
-        <PostCard posts={postsForCard as any} type="writeups" />
-      </div>
-    </div>
+    <section className="flex flex-col gap-6">
+      <h1 className="font-serif text-4xl">Writeups</h1>
+      {writeups.length ? (
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {writeups.map((card) => (
+            <li key={card.id} data-scroll-reveal>
+              <WriteupCard
+                {...card}
+                cover={publicMedia(card.cover_path)}
+                sample={card.is_sample && showSampleBadges()}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          title="No writeups yet"
+          description="New writeups will appear here when they’re published."
+        >
+          <ButtonLink href={channels.blog} variant="secondary">
+            Visit the blog
+          </ButtonLink>
+        </EmptyState>
+      )}
+    </section>
   );
 }

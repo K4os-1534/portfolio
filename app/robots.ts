@@ -1,16 +1,8 @@
-import { MetadataRoute } from "next";
-
+import type { MetadataRoute } from "next";
+import { absoluteUrl } from "@/lib/site/config";
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://portfolio-k4os.vercel.app";
-
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: ["/admin", "/api/"],
-      },
-    ],
-    sitemap: `${siteUrl}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/", disallow: ["/design", "/admin", "/api/"] },
+    sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

@@ -1,50 +1,20 @@
-import { MetadataRoute } from "next";
-
-
+import type { MetadataRoute } from "next";
+import { connection } from "next/server";
+import { getPortfolio } from "@/lib/supabase/public";
+import { NAVIGATION, absoluteUrl, projectHref, toolHref } from "@/lib/site/config";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://portfolio-k4os.vercel.app";
-
-  const staticPages = [
-    { url: siteUrl, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 1 },
-    { url: `${siteUrl}/about`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${siteUrl}/timeline`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.9 },
-    { url: `${siteUrl}/hall-of-fame`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${siteUrl}/blog`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.9 },
-    { url: `${siteUrl}/writeups`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.9 },
+  await connection();
+  const { data, profile } = await getPortfolio();
+  return [
+    ...NAVIGATION.map(({ href }) => ({
+      url: absoluteUrl(href),
+      lastModified: href === "/" ? profile.last_updated || undefined : undefined,
+    })),
+    ...data.tools
+      .filter((row) => row.is_sample === false)
+      .map((row) => ({ url: absoluteUrl(toolHref(row.slug)) })),
+    ...data.campaigns
+      .filter((row) => row.is_sample === false)
+      .map((row) => ({ url: absoluteUrl(projectHref(row.slug)) })),
   ];
-
-  let blogPages: MetadataRoute.Sitemap = [];
-  let writeupPages: MetadataRoute.Sitemap = [];
-
-  try {
-    const { getPayloadClient } = await import("@/lib/payload");
-    const payload = await getPayloadClient();
-    const { docs: posts } = await payload.find({
-      collection: 'posts',
-      where: { status: { equals: 'published' } },
-      limit: 1000,
-    });
-
-    blogPages = posts
-      .filter((p) => p.type === "blog")
-      .map((p) => ({
-        url: `${siteUrl}/blog/${p.slug}`,
-        lastModified: p.updatedAt,
-        changeFrequency: "monthly" as const,
-        priority: 0.7,
-      }));
-
-    writeupPages = posts
-      .filter((p) => p.type === "writeup")
-      .map((p) => ({
-        url: `${siteUrl}/writeups/${p.slug}`,
-        lastModified: p.updatedAt,
-        changeFrequency: "monthly" as const,
-        priority: 0.7,
-      }));
-  } catch {
-    // DB unavailable at build time — skip dynamic pages
-  }
-
-  return [...staticPages, ...blogPages, ...writeupPages];
 }

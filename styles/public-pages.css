@@ -1,0 +1,71 @@
+@utility contact-letter {
+  &.paper-dialog {
+    border-block-start: 4px solid var(--ember);
+    background-image: linear-gradient(153deg, var(--surface-raised), var(--surface) 55%);
+  }
+}
+
+@utility public-navigation-feedback {
+  position: fixed;
+  z-index: var(--z-toast);
+  inset: 4.75rem max(var(--gutter), calc((100% - 70rem) / 2)) auto auto;
+  display: grid;
+  justify-items: end;
+  width: min(20rem, calc(100% - 2 * var(--gutter)));
+  pointer-events: none;
+}
+
+@media print {
+  @page credentials {
+    margin: 18mm;
+  }
+
+  html:has([data-credentials-page]) {
+    color-scheme: light;
+    background: var(--print-paper);
+  }
+
+  body:has([data-credentials-page]) {
+    page: credentials;
+    display: block;
+    color-scheme: light;
+    background: var(--print-paper);
+    color: var(--print-ink);
+  }
+
+  body:has([data-credentials-page])
+    :is(
+      header:has(nav),
+      #footer,
+      [data-paper-grain],
+      [data-needs-js],
+      dialog,
+      #public-navigation-feedback
+    ),
+  [data-credentials-page] [data-credentials-controls],
+  [data-credentials-page] [data-credentials-count],
+  [data-credentials-page] [data-credential-art] {
+    display: none !important;
+  }
+
+  body:has([data-credentials-page]) main {
+    max-width: none;
+    padding: 0;
+  }
+
+  [data-credentials-page] :is(article, li) {
+    break-inside: avoid;
+    background: var(--print-paper) !important;
+    color: var(--print-ink) !important;
+    box-shadow: none !important;
+  }
+
+  [data-credentials-page] .mono-label {
+    background: transparent;
+    color: var(--print-ink);
+  }
+
+  [data-credentials-page] :is(p, h1, h2, h3, dt, dd, a) {
+    color: var(--print-ink) !important;
+  }
+}

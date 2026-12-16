@@ -1,64 +1,38 @@
 import type { Metadata } from "next";
-import HeroSection from "@/components/home/HeroSection";
-import LiveStatsWidget from "@/components/home/LiveStatsWidget";
-import TimelinePreview from "@/components/home/TimelinePreview";
-import BlogPreview from "@/components/home/BlogPreview";
-import CurrentlyStudying from "@/components/home/CurrentlyStudying";
-import { getStats } from "@/lib/stats";
-import { getCachedCounts, getCachedTimeline, getCachedSiteSettings, getCachedRecentPosts } from "@/lib/queries";
+import { Avatar } from "@/components/brand/avatar";
+import { RoomScene } from "@/components/illustrations/room-scene";
+import { CvLink } from "@/components/layout/cv-link";
+import { ButtonLink } from "@/components/ui/button";
+import { HomeStats } from "@/components/sections/home-stats";
+import { getPortfolio, unlabel } from "@/lib/supabase/public";
+import { showSampleBadges } from "@/lib/site/writeups";
+import { NavigationFeedback } from "@/components/layout/navigation-feedback";
+import { hasSampleCv } from "@/lib/supabase/cv";
 
-export const metadata: Metadata = {
-  title: "Home",
-  description:
-    "Personal cybersecurity portfolio. Documenting the journey through certifications, CTF competitions, writeups, and security research.",
-};
-
-export const revalidate = 60
+export const instant = false;
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [
-    counts,
-    recentPosts,
-    recentTimeline,
-    siteSettings,
-    stats
-  ] = await Promise.all([
-    getCachedCounts(),
-    getCachedRecentPosts(),
-    getCachedTimeline(),
-    getCachedSiteSettings(),
-    getStats(),
-  ]);
-
-  const realStats = {
-    ...stats,
-    htbRank: siteSettings?.htbRank || stats.htbRank,
-    htbAcademyRank: siteSettings?.htbAcademyRank || stats.htbAcademyRank,
-    thmRank: siteSettings?.thmRank || stats.thmRank,
-    totalBlogPosts: counts.blogCount,
-    totalWriteups: counts.writeupCount,
-    ctfAwards: counts.ctfCount,
-  };
-
-  const studyingText = siteSettings?.currentlyStudying ?? null;
-
-  const blogPosts = recentPosts.docs.map((p) => ({
-    ...p,
-    frontmatter: {
-      title: p.title,
-      excerpt: p.excerpt ?? "",
-      date: p.publishedAt ? new Date(p.publishedAt).toISOString() : "",
-      tags: p.tags?.map((t: any) => t.tag) || [],
-    },
-  }));
-
+  const [sampleCv, portfolio] = await Promise.all([hasSampleCv(), getPortfolio()]);
+  const tagline = unlabel(portfolio.profile.tagline, portfolio.sample);
   return (
-    <>
-      <HeroSection />
-      <LiveStatsWidget stats={realStats} />
-      <TimelinePreview entries={recentTimeline.docs.slice(0, 4)} />
-      <BlogPreview posts={blogPosts as any} />
-      <CurrentlyStudying text={studyingText} />
-    </>
+    <RoomScene stats={<HomeStats portfolio={portfolio} badges={showSampleBadges()} />}>
+      <Avatar className="w-42 sm:w-48 lg:w-52 xl:w-56" label="K4os, a white cat with red pupils" />
+      <h1 id="room-title" className="font-serif text-display leading-tight">
+        Hi, I’m K4os.
+      </h1>
+      <p className="text-lg text-ink">{tagline}</p>
+      <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
+        <ButtonLink href="/work">
+          See my work
+          <NavigationFeedback label="work" />
+        </ButtonLink>
+        <ButtonLink href="/credentials" variant="secondary">
+          Credentials
+          <NavigationFeedback label="credentials" />
+        </ButtonLink>
+        <CvLink sample={sampleCv} />
+      </div>
+    </RoomScene>
   );
 }

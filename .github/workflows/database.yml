@@ -1,0 +1,31 @@
+name: Database
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.5.0
+      - run: docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 k4os-phase3-local
+      - run: supabase start --network-id k4os-phase3-local -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > /dev/null
+      - run: supabase db reset
+      - run: pnpm db:check
+      - run: pnpm test:db
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test -c playwright.public-db.config.ts
+      - run: pnpm exec playwright test -c playwright.admin.config.ts
+        env:
+          PHASE5_BACKUP_PROOF: ${{ runner.temp }}/portfolio-admin-proof.zip
+      - run: supabase db reset --no-seed
+      - run: node --import tsx tests/support/verify-backup-restore.ts "${{ runner.temp }}/portfolio-admin-proof.zip"
+      - if: always()
+        run: supabase stop

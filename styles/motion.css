@@ -1,0 +1,69 @@
+:root {
+  /* Durations */
+  --duration-fast: 150ms; /* hover, focus, colour changes */
+  --duration-base: 240ms; /* menus, toggles, small panels */
+  --duration-slow: 420ms; /* reveals, dialogs */
+
+  /* Easings — the one easing set */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1); /* arrives gently and settles */
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1); /* leaves and arrives evenly */
+  --ease-gentle: cubic-bezier(0.4, 0, 0.2, 1); /* general purpose */
+
+  /* Tailwind's own transition helpers read these */
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-gentle);
+}
+
+/*
+ * Reduced motion is honoured from two directions, and both must produce the
+ * identical result:
+ *   1. the visitor's system preference (`prefers-reduced-motion`), and
+ *   2. the site's own "Animations" toggle (`data-motion="off"`).
+ * A single switch variable keeps that from meaning duplicated rules: ambient
+ * effects key off `--motion-allowed`, which is `running` or `paused`.
+ */
+
+:root {
+  --motion-allowed: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The toggle may explicitly opt back in, so only pause when it has not. */
+  :root:not([data-motion="on"]) {
+    --motion-allowed: paused;
+  }
+}
+
+[data-motion="off"] {
+  --motion-allowed: paused;
+}
+
+/* When motion is off, transitions end immediately rather than being removed:
+   the end state is still reached, so nothing is left half-finished. */
+[data-motion="off"] {
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+  --duration-slow: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="on"]) {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+[data-hover-card] {
+  transition: translate var(--duration-base) var(--ease-out-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-hover-card]:is(:hover, :focus-within) {
+    box-shadow: var(--shadow-md);
+  }
+
+  html[data-motion="on"] [data-hover-card]:is(:hover, :focus-within) {
+    translate: 0 -3px;
+  }
+}

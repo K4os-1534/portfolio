@@ -44,6 +44,7 @@ test.describe("the document", () => {
     // always get the site; the tests must not quietly fall back to plain HTTP.
     expect(response!.url()).toMatch(/^https:/);
     expect(await page.evaluate(() => window.isSecureContext)).toBe(true);
+    expect(await page.evaluate(() => window.crossOriginIsolated)).toBe(true);
     // Pages carry a nonce, so no cache may store them.
     expect(response!.headers()["cache-control"]).toContain("no-store");
 
@@ -60,6 +61,31 @@ test.describe("the document", () => {
       ),
     );
     expect(stylesheetNonce).toEqual([nonce]);
+    const nextResponse = await page.reload();
+    expect(nextResponse!.headers()["content-security-policy"]).not.toContain(nonce);
+  });
+
+  test("sends defensive headers on pages, redirects and downloads", async ({ request }) => {
+    for (const [path, status] of [
+      ["/", 200],
+      ["/blog", 301],
+      ["/feed.xml", 410],
+      ["/cv", 200],
+      ["/missing-route", 404],
+    ] as const) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(status);
+      expect(response.headers(), path).toMatchObject({
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-embedder-policy": "require-corp",
+        "cross-origin-resource-policy": "same-origin",
+      });
+    }
   });
 
   test("loads its fonts from this origin and nothing from a third party", async ({

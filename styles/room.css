@@ -15,45 +15,27 @@ main:has([data-room-hero]) {
     background-color: var(--art-wall);
   }
 
-  [data-room-layer]:is(picture) {
+  [data-room-format] {
     position: absolute;
     inset: 0;
-    pointer-events: none;
   }
 
-  svg[data-room-layer] {
-    width: 100%;
-    height: auto;
-  }
-
-  [data-room-layer] > img {
+  [data-room-format] > svg {
+    display: block;
     width: 100%;
     height: 100%;
   }
 
-  [data-room-layer="back"] {
-    z-index: -1;
-  }
-
-  [data-room-layer="desk"] {
-    z-index: 1;
-  }
-
-  [data-room-palette="dark"],
-  [data-theme="dark"] [data-room-palette="light"] {
+  [data-room-format="wide"] {
     display: none;
   }
 
-  [data-theme="dark"] [data-room-palette="dark"] {
-    display: block;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) [data-room-palette="light"] {
+  @media (min-width: 64rem) {
+    [data-room-format="portrait"] {
       display: none;
     }
 
-    :root:not([data-theme]) [data-room-palette="dark"] {
+    [data-room-format="wide"] {
       display: block;
     }
   }

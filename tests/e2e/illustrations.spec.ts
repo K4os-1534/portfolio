@@ -6,38 +6,30 @@ test("the room uses the matching layout and palette and fits a normal desktop vi
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  const visibleArt = page.locator("picture[data-room-layer]:visible img");
+  const visibleArt = page.locator("[data-room-format]:visible > svg[data-room-layer]");
   await expect(visibleArt).toHaveCount(2);
-  await expect
-    .poll(() =>
-      visibleArt.evaluateAll((images: HTMLImageElement[]) =>
-        images.map((image) => (image.naturalWidth ? new URL(image.currentSrc).pathname : "")),
-      ),
-    )
-    .toEqual([
-      "/illustrations/room-light-wide-back.svg",
-      "/illustrations/room-light-wide-desk.svg",
-    ]);
+  for (const layer of ["back", "desk"]) {
+    await expect(
+      page.locator(`[data-room-format="wide"] svg[data-room-layer="${layer}"]`),
+    ).toBeVisible();
+  }
+  const wall = page.locator('[data-room-format]:visible [data-room-layer="back"] stop').first();
+  const lightFill = await wall.evaluate((element) => getComputedStyle(element).stopColor);
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
     .toBeLessThanOrEqual(900);
 
   await page.getByRole("button", { name: "Dark theme" }).click();
-  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect
-    .poll(() =>
-      visibleArt.evaluateAll((images: HTMLImageElement[]) =>
-        images.map((image) => [
-          image.naturalWidth ? new URL(image.currentSrc).pathname : "",
-          image.loading,
-          image.alt,
-        ]),
-      ),
-    )
-    .toEqual([
-      ["/illustrations/room-dark-portrait-back.svg", "lazy", ""],
-      ["/illustrations/room-dark-portrait-desk.svg", "lazy", ""],
-    ]);
+    .poll(() => wall.evaluate((element) => getComputedStyle(element).stopColor))
+    .not.toBe(lightFill);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const layer of ["back", "desk"]) {
+    const art = page.locator(`[data-room-format="portrait"] svg[data-room-layer="${layer}"]`);
+    await expect(art).toBeVisible();
+    await expect(art).toHaveAttribute("aria-hidden", "true");
+  }
   await expect(page.getByRole("heading", { name: "Hi, I’m K4os." })).toBeVisible();
   await expect(page.getByRole("link", { name: "See my work" })).toBeVisible();
   await expect(page.locator("[data-room-chat-slot]")).toBeHidden();
@@ -84,21 +76,13 @@ test("the portrait room remains visible without JavaScript", async ({ browser })
     const page = await context.newPage();
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Hi, I’m K4os." })).toBeVisible();
-    const art = page.locator("noscript picture[data-room-palette='dark'] img");
+    const art = page.locator('[data-room-format="portrait"]:visible svg[data-room-layer]');
     await expect(art).toHaveCount(2);
     await expect(
-      page.locator('noscript [data-room-moving="portrait"] [data-room-prop="sakura"]'),
+      page.locator('[data-room-moving="portrait"] [data-room-prop="sakura"]'),
     ).toBeVisible();
-    await expect(page.locator("noscript [data-room-steam]")).toBeVisible();
+    await expect(page.locator("[data-room-steam]")).toBeVisible();
     await expect(page.locator("[data-petal]:visible")).toHaveCount(0);
-
-    await expect
-      .poll(() =>
-        art.evaluateAll((images: HTMLImageElement[]) =>
-          images.every((image) => image.naturalWidth > 0),
-        ),
-      )
-      .toBe(true);
     await expect(page.getByRole("link", { name: "See my work" })).toBeVisible();
   } finally {
     await context.close();

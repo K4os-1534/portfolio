@@ -245,6 +245,11 @@
       will-change: transform;
     }
 
+    html[data-motion="on"] [data-motion-ready]:not([data-motion-quality="low"]) [data-room-format] {
+      /* Keep the static SVG filters separate from the moving props. */
+      will-change: transform;
+    }
+
     html[data-motion="on"]
       [data-motion-ready]:not([data-motion-quality="low"])
       [data-room-scenery="back"] {

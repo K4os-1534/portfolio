@@ -27,8 +27,8 @@ try {
           await page.goto(url);
           await page.waitForFunction(
             () =>
-              [...document.querySelectorAll("picture[data-room-layer] img")].filter(
-                (element) => element.getBoundingClientRect().width > 0 && element.naturalWidth > 0,
+              [...document.querySelectorAll("[data-room-format] svg[data-room-layer]")].filter(
+                (element) => element.getBoundingClientRect().width > 0,
               ).length === 2,
           );
           if (reducedMotion === "no-preference") {

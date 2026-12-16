@@ -17,7 +17,7 @@ verification continue to apply wherever v2 leaves them in place. Use the
 | R4 Public pages       | Complete Home, Work and details, Credentials, Writeups, About, Contact, 404, error, loading and empty states. Connect live stats, correct outbound links, CV and sample badges, then verify portrait layout and print.                                                                       | [R4 verification](docs/reports/redesign-r4-public-pages.md), [checklist](#r4-checklist) and [visual review](VISUAL-REVIEW.md#r4-public-pages).          |
 | R5 Motion             | Add shared wind, petals in depth planes, lighting, dust, branch, steam, avatar breathing and blink, hover effects, fine-pointer parallax and scroll reveals.                                                                                                                                 | [R5 verification](docs/reports/redesign-r5-motion.md), [checklist](#r5-checklist) and [visual review](VISUAL-REVIEW.md#r5-motion).                      |
 | R6 Admin              | Complete Writeups CRUD, preview, counters, reorder, publication, drafts and unsaved changes. Keep existing MFA, roles, audit and other editors; add sample filtering and transactional hide-all.                                                                                             | [R6 verification](docs/reports/redesign-r6-admin.md), [checklist](#r6-checklist) and [visual review](VISUAL-REVIEW.md#r6-admin).                        |
-| R7 Hardening and QA   | Review headers, role boundaries, dependencies, privacy, copy, visual consistency, responsive and accessible states, broken links and active controls. Run Lighthouse, secret scan and defensive verification of configured access controls and ordinary authorized flows.                    | Evidence against each v1/v2 quality gate, with precise records for anything still unverified.                                                           |
+| R7 Hardening and QA   | Review headers, role boundaries, dependencies, privacy, copy, visual consistency, responsive and accessible states, broken links and active controls. Run Lighthouse, secret scan and defensive verification of configured access controls and ordinary authorized flows.                    | [R7 verification](docs/reports/redesign-r7-hardening.md), [checklist](#r7-checklist) and [visual review](VISUAL-REVIEW.md#r7-hardening-and-qa).         |
 | R8 Launch kit         | Document deployment, smoke tests, social previews, announcement and rollback. Assemble final evidence, samples list and illustration handoff where needed.                                                                                                                                   | Launch checklist and final report, including any remaining verification requiring a deployment or owner-supplied content.                               |
 
 ## Migration checkpoints
@@ -100,3 +100,12 @@ as the reference when comparing both the trace and its derived assets.
 - [x] Keep the role gates, MFA, audit log, CV, project relationships and backup workflows.
 - [x] Rehearse migration apply and reversal, and verify backup restore on separate local stacks.
 - [x] Finish browser regressions, visual review and the verification report.
+
+## R7 checklist
+
+- [x] Harden response headers and verify the per-request CSP on production responses.
+- [x] Run the Supabase table, Storage, seed and schema checks on a disposable stack.
+- [x] Verify the admin boundaries, public regressions, mobile layouts and keyboard controls.
+- [x] Run the Lighthouse CI gate and verify the browser bundles.
+- [x] Review the design gallery, public captures, copy, links and credential print output.
+- [x] Finish the verification report with remaining deployment and device checks.

@@ -158,3 +158,25 @@ Run the artwork drift check with `pnpm design:room:check`. With a sample-mode
 production build running over the project's local HTTPS harness, run
 `node tests/support/measure-motion.mjs` to record frame times, long tasks,
 layout shift and particle counts at mobile and desktop widths in both themes.
+
+## Hardening and QA
+
+The [security verification checklist](SECURITY-TESTING.md) maps the local checks
+to their tests. Run the production Playwright and axe suite with
+`pnpm test:e2e`. Use the gallery config separately for the development-only
+`/design` route.
+
+Build with `PORTFOLIO_SAMPLE_DATA=1` and
+`NEXT_PUBLIC_SITE_URL=https://127.0.0.1:3100` for Lighthouse. With Chrome available
+on the machine, run the two commands below. The collector starts the local HTTPS
+test server and takes three mobile measurements per route.
+
+```sh
+pnpm dlx @lhci/cli@0.17.0 collect --config=.github/lighthouserc.json
+pnpm dlx @lhci/cli@0.17.0 assert --config=.github/lighthouserc.json
+```
+
+CI builds with synthetic values for the three server-only settings. Use those
+same values with `node scripts/check-browser-secrets.mjs` to check that they
+didn't reach the browser assets. Gitleaks scans the built assets and Git history
+separately.

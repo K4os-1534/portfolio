@@ -155,3 +155,22 @@ in the matrix fit within its viewport width.
 
 [Dashboard contact sheet](docs/reports/redesign-r6-dashboard.webp) ·
 [Editor and states contact sheet](docs/reports/redesign-r6-editor.webp)
+
+## R7 hardening and QA
+
+Reviewed 176 local Chromium captures at 390, 768, 1440 and 1920 px in both
+themes and both system motion preferences. The matrix includes Home, Work and
+its detail routes, Credentials, Writeups, About, Contact and the two error
+pages. The gallery tests verified the shared tokens, avatar, icons and
+interactive specimens. The public captures are under
+`test-results/redesign-r7/visual/`.
+
+| Surface                    | Finding and revision                                                                                                                                                                                                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home                       | The first render previously waited for room artwork. The revised static SVG layers retain the portrait and wide compositions, the avatar proportions and the same placement of the title and actions. Theme colors now update on the SVG layers with the page tokens. |
+| Components and public copy | Reviewed heading rhythm, Ember actions, badges, artwork, room alignment and state copy against the gallery and the approved earlier captures. Page descriptions now identify their own content.                                                                       |
+| Credentials print          | The first A4 PDF review found a dark sheet margin in dark mode. The print rules now set the root background to white as well as the body.                                                                                                                             |
+| Contact                    | The named dialog, close button, profile link and focus return are visible in the keyboard flows and accessibility tree. The phone view keeps controls within the dialog.                                                                                              |
+
+[Production contact sheet](docs/reports/redesign-r7-public.webp) ·
+[Print comparison](docs/reports/redesign-r7-print.webp)

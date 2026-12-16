@@ -535,3 +535,15 @@ Both reorder controls submit the complete ordered list and its row versions.
 Reject stale lists and ask the administrator to reload. The dashboard unpublishes
 sample content in a single database transaction so the editors retain the sample
 records, related records and media for later review.
+
+### D-054 — Paint the static room with the initial document · `decided`
+
+Render the two room compositions as decorative SVGs with the original theme
+tokens and viewport breakpoint. The earlier artwork request waited for
+hydration, entered the critical rendering path and became the mobile LCP.
+The standalone SVG exports still support the gallery and illustration handoff.
+The animation runtime keeps its existing reduced-motion and visibility checks.
+
+Lighthouse CI covers Home, Work, Credentials, Writeups and About. Tool and project
+details with sample content keep their existing noindex treatment and are
+covered by the browser suite.

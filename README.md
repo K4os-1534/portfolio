@@ -180,3 +180,9 @@ CI builds with synthetic values for the three server-only settings. Use those
 same values with `node scripts/check-browser-secrets.mjs` to check that they
 didn't reach the browser assets. Gitleaks scans the built assets and Git history
 separately.
+
+## Release handoff
+
+Use the [launch kit](LAUNCH.md) for the staged deployment, local and hosted
+smoke commands, social checks, rollback, and announcement checklist. The
+[content guide](CONTENT-GUIDE.md) lists the exact owner inputs and artwork slots.

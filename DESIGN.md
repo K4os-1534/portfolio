@@ -144,12 +144,12 @@ control itself. The gallery shows navigation, actions, skill and status
 marks, account handles, and preference controls.
 
 The layered avatar is in `components/brand/avatar.tsx`. Replace that
-component's artwork when commissioning a new rendering. Keep the owner PNG
+component's artwork when commissioning a new rendering. Keep the owner's source image
 and the SVG's independent body, head, ink, eye, pupil, blush and stripe
 layers. Run `node --import tsx scripts/render-brand.tsx` to regenerate the
 standalone trace, favicon PNGs, Apple icon, share image and grain tile.
-The generated share image is the R1 avatar preview. The room preview follows
-the room illustration.
+The generated share image shows K4os in the golden-hour room. The
+[artwork handoff](CONTENT-GUIDE.md#artwork-handoff) lists the replaceable slots.
 
 ## 8. Contrast record
 

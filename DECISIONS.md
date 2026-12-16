@@ -547,3 +547,11 @@ The animation runtime keeps its existing reduced-motion and visibility checks.
 Lighthouse CI covers Home, Work, Credentials, Writeups and About. Tool and project
 details with sample content keep their existing noindex treatment and are
 covered by the browser suite.
+
+### D-055 — Keep the release rehearsal local and stage the production build · `decided`
+
+The launch kit uses a staged production build so the tested Vercel deployment
+can be promoted with its intended environment. Public smoke tests accept a
+canonical override for a staged host. The owner-CV check prevents a labeled
+sample from satisfying the production handoff. Rollback verification used a
+disposable database restored from test content.

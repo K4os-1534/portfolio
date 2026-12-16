@@ -174,3 +174,13 @@ interactive specimens. The public captures are under
 
 [Production contact sheet](docs/reports/redesign-r7-public.webp) ·
 [Print comparison](docs/reports/redesign-r7-print.webp)
+
+## R8 social preview
+
+The production smoke run fetched the Open Graph and X metadata on Home, Work,
+Credentials, Writeups and About. The two card formats point to the same 1200 × 630
+PNG, which matched the approved image byte for byte. The avatar remains centered
+between the sakura window and the desk props. Hosted platform rendering and
+cache verification are part of the launch checklist.
+
+[Approved social artwork](app/opengraph-image.png) · [Launch kit](LAUNCH.md#smoke-checks)

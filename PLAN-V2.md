@@ -18,7 +18,7 @@ verification continue to apply wherever v2 leaves them in place. Use the
 | R5 Motion             | Add shared wind, petals in depth planes, lighting, dust, branch, steam, avatar breathing and blink, hover effects, fine-pointer parallax and scroll reveals.                                                                                                                                 | [R5 verification](docs/reports/redesign-r5-motion.md), [checklist](#r5-checklist) and [visual review](VISUAL-REVIEW.md#r5-motion).                      |
 | R6 Admin              | Complete Writeups CRUD, preview, counters, reorder, publication, drafts and unsaved changes. Keep existing MFA, roles, audit and other editors; add sample filtering and transactional hide-all.                                                                                             | [R6 verification](docs/reports/redesign-r6-admin.md), [checklist](#r6-checklist) and [visual review](VISUAL-REVIEW.md#r6-admin).                        |
 | R7 Hardening and QA   | Review headers, role boundaries, dependencies, privacy, copy, visual consistency, responsive and accessible states, broken links and active controls. Run Lighthouse, secret scan and defensive verification of configured access controls and ordinary authorized flows.                    | [R7 verification](docs/reports/redesign-r7-hardening.md), [checklist](#r7-checklist) and [visual review](VISUAL-REVIEW.md#r7-hardening-and-qa).         |
-| R8 Launch kit         | Document deployment, smoke tests, social previews, announcement and rollback. Assemble final evidence, samples list and illustration handoff where needed.                                                                                                                                   | Launch checklist and final report, including any remaining verification requiring a deployment or owner-supplied content.                               |
+| R8 Launch kit         | Document deployment, smoke tests, social previews, announcement and rollback. Assemble final evidence, samples list and illustration handoff where needed.                                                                                                                                   | [Launch kit](LAUNCH.md), [R8 checklist](#r8-checklist) and [final verification](docs/reports/redesign-r8-launch.md).                                    |
 
 ## Migration checkpoints
 
@@ -109,3 +109,11 @@ as the reference when comparing both the trace and its derived assets.
 - [x] Run the Lighthouse CI gate and verify the browser bundles.
 - [x] Review the design gallery, public captures, copy, links and credential print output.
 - [x] Finish the verification report with remaining deployment and device checks.
+
+## R8 checklist
+
+- [x] Write the Vercel and Supabase deployment steps, environment map, and rollback procedure.
+- [x] Rehearse local production smoke, verify the original archive, and restore and reverse the database on an isolated copy.
+- [x] Verify Open Graph and X metadata and review the served share image.
+- [x] Prepare the Search Console and announcement checklist and the owner content handoff.
+- [x] Complete the final verification report and record hosted checks and owner inputs.

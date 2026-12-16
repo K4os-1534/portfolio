@@ -40,7 +40,7 @@ function get(path) {
         reject(error);
       }
     });
-    call.setTimeout(15_000, () => call.destroy(new Error("Smoke request timed out.")));
+    call.setTimeout(15_000, () => call.destroy(new Error("Smoke request timed out for " + path)));
     call.on("error", reject);
     call.end();
   });
@@ -104,7 +104,12 @@ for (const [path, destination] of [
 ]) {
   const { status, headers } = await get(path);
   assert.equal(status, 301, path);
-  assert.equal(headers.location, new URL(destination, canonical).href, path);
+  assert(headers.location, path + " redirect location");
+  assert.equal(
+    new URL(headers.location, new URL(path, target)).href,
+    new URL(destination, canonical).href,
+    path,
+  );
 }
 assert.equal((await get("/feed.xml")).status, 410);
 for (const path of ["/design", "/admin", "/missing-launch-check"]) {

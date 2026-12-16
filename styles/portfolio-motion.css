@@ -68,6 +68,40 @@
     opacity: 0.74;
   }
 
+  [data-petal-field="room"] {
+    container-type: size;
+  }
+
+  [data-petal-field="room"] [data-petal] {
+    translate: calc(var(--wind) * 18px);
+  }
+
+  [data-petal-field="room"] [data-petal] > i {
+    height: calc(var(--petal-size) * 0.76);
+    border-radius: 0;
+    opacity: 1;
+    clip-path: polygon(
+      0 62%,
+      12% 30%,
+      42% 5%,
+      72% 0,
+      96% 10%,
+      82% 33%,
+      100% 30%,
+      93% 62%,
+      72% 86%,
+      37% 100%,
+      10% 86%
+    );
+    background: var(--art-petal-fold);
+  }
+
+  html[data-motion="on"] [data-motion-ready] [data-petal-field="room"] i {
+    animation: petal-flutter calc(var(--petal-duration) * 0.29) ease-in-out var(--petal-delay)
+      infinite;
+    animation-play-state: var(--ambient-play);
+  }
+
   [data-petal-field="page"] [data-petal] {
     translate: calc(var(--wind) * var(--petal-drift) * 4px);
   }
@@ -197,7 +231,9 @@
   }
 
   html[data-motion="on"] [data-motion-ready] [data-room-prop="sakura"] {
-    rotate: calc(-1.6deg * var(--wind));
+    animation: branch-bob 4.6s ease-in-out infinite alternate;
+    animation-play-state: var(--ambient-play);
+    rotate: calc(-2.4deg * var(--wind));
     transform-origin: 0 45px;
   }
 
@@ -295,24 +331,37 @@
   }
 }
 
+@keyframes branch-bob {
+  from {
+    transform: rotate(-1deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+
 @keyframes petal-drift {
+  from {
+    transform: translate(0, -4cqh);
+  }
+  to {
+    transform: translate(calc(var(--petal-drift) * 5cqw), 101cqh);
+  }
+}
+
+@keyframes petal-flutter {
   0%,
   100% {
-    transform: translate(0, -18px) rotate(-22deg);
-    opacity: 0;
+    transform: translate(-80%, 0) rotate(-35deg) scaleY(0.8);
   }
-  16% {
-    opacity: 0.69;
+  28% {
+    transform: translate(40%, 90%) rotate(15deg) scaleY(0.42);
   }
-  54% {
-    transform: translate(calc(var(--petal-drift) * 14px), 22px) rotate(64deg);
+  49% {
+    transform: translate(130%, 10%) rotate(68deg) scaleY(1);
   }
-  78% {
-    opacity: 0.56;
-  }
-  99% {
-    transform: translate(0, 63px) rotate(126deg);
-    opacity: 0;
+  76% {
+    transform: translate(30%, 70%) rotate(8deg) scaleY(0.68);
   }
 }
 

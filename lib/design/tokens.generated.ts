@@ -25,6 +25,8 @@ export const TOKENS: {
     "--art-leaf-light": "#acb28b",
     "--art-light-shaft": "linear-gradient(140deg, var(--art-sun), transparent 68%)",
     "--art-petal": "#dc9b9d",
+    "--art-petal-fold":
+      "linear-gradient( 150deg, var(--art-petal-light) 20%, var(--art-petal) 51%, var(--art-ember) 94% )",
     "--art-petal-light": "#f7e1d3",
     "--art-screen": "#f7d9a6",
     "--art-sky": "#edaf9f",

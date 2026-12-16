@@ -41,12 +41,39 @@ export function RoomWindow({ branch = true }: { branch?: boolean } = {}) {
       <rect width="291" height="205" rx="71" fill="var(--art-wood-light)" />
       <g clipPath={`url(#${id}-pane)`}>
         <rect x="12" y="12" width="266" height="180" fill={`url(#${id}-sky)`} />
-        <circle cx="208" cy="71" r="35" fill="var(--art-petal-light)" opacity=".83" />
-        <path d="M7 135q53-16 93 8t96-5 100-8v68H7Z" fill="var(--art-clay)" opacity=".46" />
+        <circle cx="208" cy="71" r="59" fill="var(--art-sun)" opacity=".32" />
+        <circle cx="208" cy="71" r="33" fill="var(--art-petal-light)" />
         <path
-          d="M4 151q64-4 100 13 40 18 98-10 47-20 91-12v54H4Z"
-          fill="var(--art-screen)"
-          opacity=".82"
+          d="M164 60q9-8 24-5t14 5zm62 19q12-11 21-7 10-10 39 3v4zM78 92q25-15 46-5l32 5Z"
+          fill="var(--art-petal-light)"
+          opacity=".68"
+        />
+        <path
+          d="M0 134 85 93l48 32 61-39 19 9 20-6 52 39v57H0Z"
+          fill="var(--art-clay)"
+          opacity=".48"
+        />
+        <path d="m155 111 39-25 19 9 20-6 24 19-24-11-12 6-24-8-8 7-3-4Z" fill="var(--art-sun)" />
+        <path d="M0 126q32-13 68 8t88 7q32-4 74-22t61-3v64H0Z" fill="var(--art-wood)" />
+        <path d="M0 145q77-5 145 4t155-4v55H0Z" fill="var(--art-screen)" />
+        <path
+          d="M179 154h56l-38 4 29 3-45 2 32 3-19 7 25 2-15 9-5-12 4-13Z"
+          fill="var(--art-sun)"
+        />
+        <path
+          d="M9 139q70-1 104 25l38 5-74 3 45 9-60 16H8Zm271-9-47 17 29 3-32 8 56-2Z"
+          fill="var(--art-leaf-dark)"
+          opacity=".79"
+        />
+        <path
+          d="M92 162v-25h24v25m-31-23q13-3 19-16 6 12 20 16l-3 3H88Zm3 11q11-3 16-11 6 8 17 11-15 5-33 0Z"
+          fill="var(--art-ink)"
+        />
+        <path d="M99 145v3m9-3v3m-9 7v5m9-5v5" stroke="var(--art-sun)" strokeWidth="3" />
+        <path
+          d="M20 13h67l-61 180H8ZM110 11h13L61 193H48Z"
+          fill="var(--art-petal-light)"
+          opacity=".16"
         />
         {branch && <SakuraBranch />}
         <path
@@ -66,6 +93,49 @@ export function RoomWindow({ branch = true }: { branch?: boolean } = {}) {
         strokeLinecap="round"
         opacity=".56"
       />
+    </g>
+  );
+}
+
+function WallShelf() {
+  return (
+    <g transform="translate(935 154)">
+      <path d="M0 122h221l52 48H62Z" fill="var(--art-bark)" opacity=".14" />
+      <g transform="rotate(-4 62 115)">
+        <rect x="20" y="4" width="91" height="116" rx="3" fill="var(--art-wood)" />
+        <path d="M25 9h81v105H25Z" fill="var(--art-petal-light)" />
+        <path d="M32 16h67v89H32Z" fill="var(--art-sky)" />
+        <circle cx="64" cy="48" r="20" fill="var(--art-sun)" />
+        <path d="m32 78 42-32 25 24v35H32Z" fill="var(--art-clay)" />
+        <path d="m54 61 20-15 14 14-13-5-5 6-1-6Z" fill="var(--art-petal-light)" />
+        <path d="M32 70q22 2 38 17l29-13v31H32Z" fill="var(--art-leaf-dark)" />
+        <path d="M32 91q41 6 67-4v18H32Z" fill="var(--art-screen)" />
+        <path d="M45 96h18m-4 5h16" stroke="var(--art-wood-light)" strokeWidth="2" />
+      </g>
+      <path d="M132 115V46h13v69m3 0V61h11v54" fill="var(--art-clay)" />
+      <path d="M134 53h9m-9 54h9m7-40h7m-7 33h7" stroke="var(--art-sun)" strokeWidth="3" />
+      <path d="M-2 113h226v10H-2Z" fill="var(--art-wood)" />
+      <path d="M-2 113h226" stroke="var(--art-wood-light)" strokeWidth="4" />
+      <path d="M169 76h47l-8 33q-17 6-31 0Z" fill="var(--art-screen)" />
+      <path d="M170 82h44" stroke="var(--art-clay)" strokeWidth="4" />
+      <path
+        d="M183 75q-10-39 23-52-1 31-23 52m11 0q18-37 40-23-10 26-40 23m-8 1q-22-1-26-33 25 8 26 33"
+        fill="var(--art-leaf-dark)"
+      />
+      <path
+        d="M183 75Q231 55 225 118t-26 74"
+        stroke="var(--art-leaf)"
+        fill="none"
+        strokeWidth="3"
+      />
+      {[0, 1, 2, 3, 4].map((index) => (
+        <path
+          key={index}
+          transform={`translate(${222 - (index - 1) ** 2 * 1.9} ${91 + index * 21}) rotate(${index * 8})`}
+          d="M0 1Q-29-14-20 14-8 13 0 1Q3-18 22-15 18 3 0 1Z"
+          fill={index % 2 ? "var(--art-leaf-dark)" : "var(--art-leaf)"}
+        />
+      ))}
     </g>
   );
 }
@@ -95,6 +165,14 @@ function RoomBackdrop({ portrait, split }: { portrait: boolean; split: boolean }
         </linearGradient>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id}-wall)`} />
+      <g transform={portrait ? "translate(-12 18) scale(.66)" : "translate(70 56) scale(1.03)"}>
+        <path
+          d="M-85 195 355 460H196L-85 259ZM-85 283l265 177H98L-85 331Z"
+          fill="var(--art-sun)"
+          opacity=".22"
+        />
+      </g>
+      {!portrait && <WallShelf />}
       <g transform={windowPosition(portrait)}>
         <g filter={`url(#${id}-soft-edge)`}>
           <path d="M91 93l153-44L786 462 624 470Z" fill={`url(#${id}-light)`} opacity=".61" />
@@ -111,20 +189,6 @@ function RoomBackdrop({ portrait, split }: { portrait: boolean; split: boolean }
             <circle key={cx} cx={cx} cy={cy} r={r} />
           ))}
         </g>
-      </g>
-      <g fill="var(--art-petal)" opacity=".8">
-        <path
-          transform={portrait ? "translate(197 185)" : "translate(410 201)"}
-          d="M0 0q8-9 15 0Q7 12 0 0Z"
-        />
-        <path
-          transform={portrait ? "translate(362 101) scale(.7)" : "translate(879 160)"}
-          d="M0 0q2-10 13-8Q15 3 0 0Z"
-        />
-        <path
-          transform={portrait ? "translate(44 289) scale(.63)" : "translate(299 295)"}
-          d="M0 0q-1-11 12-10Q15 2 0 0Z"
-        />
       </g>
     </>
   );
@@ -166,6 +230,30 @@ function DeskArtwork({ portrait, split }: { portrait: boolean; split: boolean })
         fill="none"
         strokeLinecap="round"
       />
+      <path
+        d={portrait ? "M0 646h54l83 42H68Z" : "M0 554h186l160 51H115ZM218 554h58l155 51h-56Z"}
+        fill="var(--art-sun)"
+        opacity=".36"
+      />
+      <g transform={portrait ? "translate(9 696) scale(.43)" : "translate(195 584)"}>
+        <ellipse cx="97" cy="-3" rx="97" ry="7" fill="var(--art-bark)" opacity=".32" />
+        {["var(--art-leaf-dark)", "var(--art-clay)", "var(--art-ink)"].map((color, index) => (
+          <g
+            key={color}
+            transform={`translate(${index === 1 ? 2 : 12} ${-18 * (index + 1)}) scale(${1 - index * 0.09} 1)`}
+          >
+            <path
+              d="M150 0H8Q-2 8 8 17h142"
+              fill="var(--art-screen)"
+              stroke={color}
+              strokeWidth="3"
+            />
+            <path d="M12 0h17v17H12Z" fill={color} />
+            <path d="M36 5h110M41 11h101" stroke="var(--art-wood-light)" />
+          </g>
+        ))}
+        <path d="M87-34h12l-4 25-6-6-7 4Z" fill="var(--art-ember)" />
+      </g>
       <g transform={portrait ? "translate(18 533) scale(.89)" : "translate(78 444) scale(.91)"}>
         <Plant />
       </g>
@@ -178,11 +266,6 @@ function DeskArtwork({ portrait, split }: { portrait: boolean; split: boolean })
       <g transform={cupPosition(portrait)}>
         <Cup steam={!split} />
       </g>
-      <path
-        transform={portrait ? "translate(386 620) scale(.64)" : "translate(750 528)"}
-        d="M0 0q10-8 17-3Q12 10 0 0Z"
-        fill="var(--art-petal-light)"
-      />
     </>
   );
 }

@@ -64,6 +64,12 @@
   --section-padding: clamp(4rem, 2rem + 8.8889vw, 10rem); /* 64 → 160 */
   --tap-target: 44px;
 
+  --art-petal-fold: linear-gradient(
+    150deg,
+    var(--art-petal-light) 20%,
+    var(--art-petal) 51%,
+    var(--art-ember) 94%
+  );
   --art-light-shaft: linear-gradient(140deg, var(--art-sun), transparent 68%);
 
   --print-paper: #ffffff;

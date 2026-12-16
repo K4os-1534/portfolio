@@ -1,21 +1,46 @@
+import { useId } from "react";
+
 export function Blossom({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <path
-        d="M0-3C-13-4-14-14-8-15Q-3-20 0-11Q3-21 9-15Q16-12 7-4Q21-3 14 5Q12 10 4 6Q8 20 0 18Q-8 19-5 7Q-15 14-17 4Q-21-5-7-4Z"
-        fill="var(--art-petal)"
-      />
-      <path
-        d="M-7-3Q-4-9-1-4Q2-8 5-4Q9 0 4 2Q4 7 0 4Q-4 7-5 2Z"
-        fill="var(--art-petal-light)"
-        opacity=".82"
-      />
-      <circle r="1.8" fill="var(--art-ember)" />
+      <g transform={`rotate(${x % 72})`}>
+        {[0, 72, 144, 216, 288].map((angle) => (
+          <g key={angle} transform={`rotate(${angle})`}>
+            <path d="M0 2C-7-2-11-13-3-17L0-14 3-17C11-14 7-2 0 2" fill="var(--art-petal)" />
+            <path
+              d="M0 0Q-10-10-3-16L0-13 3-16Q8-12 4-7L1-4Z"
+              fill="var(--art-petal-light)"
+              opacity=".87"
+            />
+            <path d="M0 0 1-7" stroke="var(--art-ember)" strokeWidth=".85" />
+            <circle cx="1" cy="-7" r="1.2" fill="var(--art-sun)" />
+          </g>
+        ))}
+        <circle r="2.6" fill="var(--art-ember)" />
+      </g>
     </g>
   );
 }
 
+const flowers = [
+  [62, 93, 0.65],
+  [87, 101, 0.48],
+  [225, 152, 0.64],
+  [137, 36, 0.44],
+  [48, 52, 0.76],
+  [89, 43, 0.9],
+  [118, 23, 0.64],
+  [117, 77, 1.03],
+  [152, 65, 0.65],
+  [173, 52, 0.72],
+  [154, 116, 0.59],
+  [185, 119, 0.91],
+  [225, 99, 0.72],
+  [248, 81, 0.62],
+] as const;
+
 export function SakuraBranch() {
+  const flower = useId();
   return (
     <g data-room-prop="sakura">
       <path
@@ -32,16 +57,28 @@ export function SakuraBranch() {
         stroke="var(--art-wood-light)"
         opacity=".65"
       />
-      <Blossom x={48} y={52} scale={0.76} />
-      <Blossom x={89} y={43} scale={0.9} />
-      <Blossom x={118} y={23} scale={0.64} />
-      <Blossom x={117} y={77} scale={1.03} />
-      <Blossom x={152} y={65} scale={0.65} />
-      <Blossom x={173} y={52} scale={0.72} />
-      <Blossom x={154} y={116} scale={0.59} />
-      <Blossom x={185} y={119} scale={0.91} />
-      <Blossom x={225} y={99} scale={0.72} />
-      <Blossom x={248} y={81} scale={0.62} />
+      <path
+        d="M69 60q-16-16-6-36 12 17 6 36m8-6q-3-16 6-26 7 12-6 26m44 28q-12-20 5-33 5 23-5 33m81 30q5-25 22-32-2 22-22 32m-66-10q-6 23 13 33 3-20-13-33"
+        fill="var(--art-leaf)"
+      />
+      <path
+        d="M80 64Q66 78 61 96M109 79q-9 19-23 25m101 12q29 20 38 38m-95-74q15-21 7-43"
+        fill="none"
+        stroke="var(--art-bark)"
+        strokeWidth="2"
+      />
+      <defs>
+        <g id={flower}>
+          <Blossom x={0} y={0} />
+        </g>
+      </defs>
+      {flowers.map(([x, y, scale]) => (
+        <use
+          key={x}
+          href={`#${flower}`}
+          transform={`translate(${x} ${y}) scale(${scale}) rotate(${x % 72})`}
+        />
+      ))}
     </g>
   );
 }
@@ -68,6 +105,13 @@ export function Monitor() {
         opacity=".51"
       />
       <circle cx="51" cy="32" r="14" fill="var(--art-sun)" opacity=".87" />
+      <path
+        d="M6 73 31 61l13 5 37-24 39 25 37-10 38 11v12q0 4-6 4H12q-6 0-6-6Z"
+        fill="var(--art-wood)"
+      />
+      <path d="M61 55 81 42l22 14-20-6-6 4-2-3Z" fill="var(--art-petal-light)" />
+      <path d="M11 84q44-22 78-9 40 8 89-13l17 4v13q0 5-6 5Z" fill="var(--art-leaf-dark)" />
+      <path d="M34 10h32L31 84H10Zm43 0h9L50 84h-9Z" fill="var(--art-petal-light)" opacity=".18" />
       <path d="M119 26h46v4h-46Zm0 11h32v3h-32Z" fill="var(--art-bark)" opacity=".32" />
       <path
         d="M16 92h49"
@@ -95,6 +139,8 @@ export function Lamp() {
       />
       <path d="M69 156q24-9 47 0l7 9H63Z" fill="var(--art-ink)" />
       <path d="M34 53q9-30 31-38 30-6 46 28Q76 56 34 53Z" fill="var(--art-clay)" />
+      <path d="M81 17q13 10 14 30l16-4q-14-24-30-26" fill="var(--art-bark)" opacity=".42" />
+      <circle cx="71" cy="58" r="10" fill="var(--art-petal-light)" />
       <path d="M34 53q40 1 77-10 4 8-7 11-33 12-64 7-7-1-6-8Z" fill="var(--art-sun)" />
       <path
         d="M44 49q5-16 17-23"
@@ -131,6 +177,7 @@ export function Cup({ steam = true }: { steam?: boolean } = {}) {
       <path d="M53 58h16l-4 28q-5 10-16 10Z" fill="var(--art-clay)" opacity=".39" />
       <ellipse cx="45" cy="55" rx="24" ry="6" fill="var(--art-clay)" />
       <ellipse cx="45" cy="56" rx="19" ry="3.5" fill="var(--art-bark)" />
+      <Blossom x={42} y={78} scale={0.67} />
       {steam && <Steam />}
     </g>
   );
@@ -159,6 +206,12 @@ export function Plant() {
         strokeLinecap="round"
       />
       <path d="M33 105h51l-6 34q-2 8-20 8-18-1-20-8Z" fill="var(--art-clay)" />
+      <path
+        d="m36 117 11 9 11-9 12 9 12-9m-44 14q23 5 42 0"
+        stroke="var(--art-sun)"
+        strokeWidth="2"
+        fill="none"
+      />
       <path d="M69 106h15l-6 33q-3 8-15 8Z" fill="var(--art-bark)" opacity=".24" />
       <path d="M32 102q27-6 54 0v8q-27 6-54 0Z" fill="var(--art-wood-light)" />
     </g>

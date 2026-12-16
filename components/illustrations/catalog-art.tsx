@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { WRITEUP_MOTIFS } from "@/lib/site/writeups";
 
 function PaintedCover({ children, name }: { children: ReactNode; name: string }) {
+  const sky = useId();
   return (
     <svg
       viewBox="0 0 320 140"
@@ -9,7 +10,17 @@ function PaintedCover({ children, name }: { children: ReactNode; name: string })
       aria-hidden="true"
       data-illustration={name}
     >
-      <path d="M0 0h320v140H0Z" fill="var(--art-wall-light)" />
+      <defs>
+        <linearGradient id={sky} x2=".85" y2="1">
+          <stop stopColor="var(--art-sky)" />
+          <stop offset=".62" stopColor="var(--art-wall-light)" />
+          <stop offset="1" stopColor="var(--art-wood-light)" />
+        </linearGradient>
+      </defs>
+      <path d="M0 0h320v140H0Z" fill={`url(#${sky})`} />
+      <circle cx="259" cy="38" r="26" fill="var(--art-sun)" />
+      <path d="M0 78 44 45 87 76 210 62 264 33 320 71V140H0Z" fill="var(--art-clay)" opacity=".5" />
+      <path d="M240 46 264 33l29 20-25-10-8 5-1-6Z" fill="var(--art-petal-light)" />
       <path d="M0 108q71 2 135-30 88-47 185-23v85H0Z" fill="var(--art-wall)" opacity=".81" />
       <path d="M0 34Q61 12 98 0h107Q95 46 17 87L0 82Z" fill="var(--art-sun)" opacity=".21" />
       <path
@@ -19,6 +30,17 @@ function PaintedCover({ children, name }: { children: ReactNode; name: string })
         strokeWidth="1.2"
         strokeLinecap="round"
         opacity=".62"
+      />
+      <path d="M0 121q68-7 133-5t187-16v40H0Z" fill="var(--art-wood)" opacity=".53" />
+      <path
+        d="M0 125Q38 100 24 64q-15 10-9 36Q11 78 0 80Zm19-5q34 4 41-36-36 5-41 36m301-38q-23 3-25 35-8-20-30-18 11 30 55 28Z"
+        fill="var(--art-leaf)"
+      />
+      <path
+        d="m5 124 16-33m1 29 27-26m249 27 18-31"
+        fill="none"
+        stroke="var(--art-leaf-light)"
+        strokeWidth="2"
       />
       {children}
     </svg>
@@ -48,6 +70,8 @@ function TerminalPainting() {
         strokeLinecap="round"
       />
       <path d="M3 69q81 3 151-3l12 9q-88 13-164 4Z" fill="var(--art-wood)" />
+      <path d="m67 72 27-1 5 5-36 1Z" fill="var(--art-ink)" opacity=".5" />
+      <path d="M80 10h18L70 64H52Z" fill="var(--art-petal-light)" opacity=".3" />
       <circle cx="25" cy="17" r="2.8" fill="var(--art-sun)" />
       <circle cx="34" cy="17" r="2.4" fill="var(--art-petal-light)" />
     </g>
@@ -62,6 +86,7 @@ function LensPainting() {
       <path d="m11 23 87-11 9 58-87 11Z" fill="var(--art-screen)" />
       <path d="M15 61q13-7 22-23l24 15 17-16 25 19 4 14-87 11Z" fill="var(--art-leaf)" />
       <circle cx="42" cy="35" r="9" fill="var(--art-sun)" />
+      <path d="m22 89 43-6m5-1 17-2" stroke="var(--art-clay)" strokeWidth="2" />
       <path d="M112 66l34 28q12 8 6 14-5 6-13-1l-34-32Z" fill="var(--art-clay)" />
       <circle
         cx="97"
@@ -96,6 +121,12 @@ function NotebookPainting({ project = false }: { project?: boolean }) {
         opacity=".43"
         strokeLinecap="round"
         fill="none"
+      />
+      <path
+        d="M15 5v11m13-13v11m13-12v11M54 2v11M67 2v11M80 2v11M93 3v11"
+        stroke="var(--art-ink)"
+        strokeLinecap="round"
+        strokeWidth="3"
       />
       <path d="M95 86l41-61 7 5-40 59-11 5Z" fill="var(--art-ember)" />
       <path d="m95 86 8 3-11 5Z" fill="var(--art-wood)" />
@@ -149,6 +180,15 @@ export function SkillArt({ kind }: { kind: "mapping" | "evidence" }) {
       data-illustration={`skill-${kind}`}
     >
       <path d="M8 29Q8 13 27 8q30-7 44 12t-1 40q-15 17-39 12T8 29Z" fill="var(--art-wall)" />
+      <circle
+        cx="40"
+        cy="40"
+        r="29"
+        fill="none"
+        stroke="var(--art-wood-light)"
+        strokeWidth="2"
+        strokeDasharray="4 4"
+      />
       {kind === "mapping" ? (
         <>
           <path
@@ -158,6 +198,7 @@ export function SkillArt({ kind }: { kind: "mapping" | "evidence" }) {
             strokeLinecap="round"
           />
           <circle cx="40" cy="39" r="8" fill="var(--art-clay)" />
+          <circle cx="40" cy="39" r="4" fill="var(--art-sun)" />
           <path
             d="M17 21q5-5 10 0t0 8q-7 4-11-1Zm35 0q5-6 12 0l1 8q-7 6-12 0Zm-16 35q6-6 13 0l1 8q-8 6-13-1Z"
             fill="var(--art-petal-light)"
@@ -194,6 +235,10 @@ export function CptsArt() {
         d="M25 34Q38 10 74 10q35 1 49 27t-1 59q-15 27-56 25T20 82q-8-22 5-48Z"
         fill="var(--art-wall)"
       />
+      <path
+        d="M40 101Q8 86 8 49q15 6 13 26-1-13 7-18 6 10 0 24 0-7 7-11l5 31m64 0q32-15 32-52-15 6-13 26 1-13-7-18-6 10 0 24 0-7-7-11Z"
+        fill="var(--art-leaf)"
+      />
       <path d="m48 88-8 34 24-8 12 15 9-32m1-11 14 31-24-5-15 9" fill="var(--art-clay)" />
       <path
         d="M73 21q11 4 19 11l18 8q2 11 1 22l-4 24-20 15-17 5-22-10L34 78l-3-24 8-16 15-8Z"
@@ -201,6 +246,7 @@ export function CptsArt() {
       />
       <path d="M73 26q17 12 31 17v23q-5 23-17 28l-17 8q-25-10-32-29l-2-27Z" fill="var(--art-sun)" />
       <path d="M72 39q11 8 23 11-1 27-23 39-22-12-24-36 11-4 24-14Z" fill="var(--art-leaf)" />
+      <path d="M72 39v50q22-12 23-39Z" fill="var(--art-leaf-dark)" opacity=".6" />
       <path
         d="m61 64 7 7 16-16"
         fill="none"

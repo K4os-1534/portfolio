@@ -84,6 +84,34 @@ test("the animation preference controls the scene and mobile reduces the petal c
   await expect(toggle).toHaveAttribute("aria-checked", "false");
 });
 
+test("each loose petal falls through the room and flutters", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("[data-public-main]")).toHaveAttribute("data-motion-running", "true");
+  const petals = page.locator("[data-room-hero] [data-petal]:visible");
+  await expect(petals).toHaveCount(12);
+  const travel = await petals.evaluateAll((elements) =>
+    elements.map((petal) => {
+      const fall = petal.getAnimations()[0]!;
+      const flutter = petal.querySelector("i")!.getAnimations()[0]!;
+      const timing = fall.effect!.getTiming();
+      const duration = Number(timing.duration);
+      fall.pause();
+      fall.currentTime = timing.delay! + duration * 0.25;
+      const start = petal.getBoundingClientRect().top;
+      fall.currentTime = timing.delay! + duration * 0.75;
+      return {
+        distance: petal.getBoundingClientRect().top - start,
+        flutter: flutter.playState,
+      };
+    }),
+  );
+  for (const petal of travel) {
+    expect(petal.distance).toBeGreaterThan(200);
+    expect(petal.flutter).toBe("running");
+  }
+});
+
 test("desktop parallax, edge petals and named interactions keep the real controls usable", async ({
   page,
 }) => {

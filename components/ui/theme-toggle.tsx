@@ -27,6 +27,7 @@ export function ThemeToggle({ className }: { readonly className?: string }) {
     <div
       role="group"
       aria-label="Colour theme"
+      data-theme-selector
       data-needs-js
       className={cn(
         "inline-flex items-center gap-0.5 rounded-sm border border-line bg-surface p-0.5",

@@ -35,6 +35,24 @@ test("the room uses the matching layout and palette and fits a normal desktop vi
   await expect(page.locator("[data-room-chat-slot]")).toBeHidden();
 });
 
+test("the desk spans short desktops and portrait screens", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const room = page.locator("[data-room-hero]");
+  const desk = room.locator('[data-room-layer="desk"]:visible');
+  for (const [width, height] of [
+    [1280, 768],
+    [768, 1024],
+    [320, 740],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const bounds = await room.boundingBox();
+    const painted = await desk.boundingBox();
+    expect(painted!.width).toBeCloseTo(bounds!.width, 0);
+    expect(painted!.y + painted!.height).toBeCloseTo(bounds!.y + bounds!.height, 0);
+  }
+});
+
 test("catalog artwork is decorative and its cards keep their original destinations", async ({
   page,
 }) => {
@@ -86,5 +104,57 @@ test("the portrait room remains visible without JavaScript", async ({ browser })
     await expect(page.getByRole("link", { name: "See my work" })).toBeVisible();
   } finally {
     await context.close();
+  }
+});
+
+test("the painted lamp is a keyboard switch and resets on theme or system changes", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  const lamp = page.getByRole("button", { name: "Desk lamp" });
+  const bulb = page.locator("[data-room-format]:visible [data-lamp-bulb]");
+  await expect(lamp).toHaveAttribute("aria-pressed", "false");
+  await expect(bulb).toHaveCSS("opacity", "0");
+  await lamp.focus();
+  await lamp.press("Space");
+  await expect(lamp).toBeFocused();
+  await expect(bulb).toHaveCSS("opacity", "1");
+  await expect(bulb).toHaveCSS("transition-duration", "0s");
+  await lamp.press("Enter");
+  await expect(bulb).toHaveCSS("opacity", "0");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(lamp).toHaveAttribute("aria-pressed", "true");
+  await expect(bulb).toHaveCSS("opacity", "1");
+  await lamp.click();
+  await expect(bulb).toHaveCSS("opacity", "0");
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect(bulb).toHaveCSS("opacity", "1");
+  await page.getByRole("button", { name: "Light theme" }).click();
+  await expect(bulb).toHaveCSS("opacity", "0");
+});
+
+test("the shade responds to touch in the portrait room", async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 740 },
+    hasTouch: true,
+    colorScheme: "light",
+    reducedMotion: "reduce",
+  });
+  try {
+    await page.goto("/");
+    const lamp = page.getByRole("button", { name: "Desk lamp" });
+    const box = await lamp.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    const bulb = page.locator("[data-room-format]:visible [data-lamp-bulb]");
+    const target = await bulb.boundingBox();
+    await page.touchscreen.tap(target!.x + target!.width / 2, target!.y + target!.height / 2);
+    await expect(lamp).toHaveAttribute("aria-pressed", "true");
+    await expect(bulb).toHaveCSS("opacity", "1");
+    await lamp.tap();
+    await expect(lamp).toHaveAttribute("aria-pressed", "false");
+  } finally {
+    await page.close();
   }
 });

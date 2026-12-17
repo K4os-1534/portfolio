@@ -1,10 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 
-test("recruiter actions and stats are available from Home", async ({ page, request }) => {
+test("Home keeps the recruiter actions without stat badges", async ({ page, request }) => {
   await page.goto("/");
-  await expect(page.getByRole("list", { name: "Portfolio at a glance" })).toContainText("CPTS");
-  await expect(page.locator("[data-room-stats]")).toContainText("2 tools");
+  await expect(page.locator("[data-room-stats]")).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Portfolio at a glance" })).toHaveCount(0);
   await expect(page.locator("main").getByRole("link", { name: "Download CV" })).toHaveAttribute(
     "href",
     "/cv",

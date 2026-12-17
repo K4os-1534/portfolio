@@ -1,18 +1,12 @@
 import type { CSSProperties } from "react";
 
 const roomPetals = [
-  [12, 0, 15, 12, -4],
-  [79, 0, 13, 14, -9],
-  [29, 0, 12, 16, -12],
-  [60, 0, 15, 13, -2],
-  [69, 0, 12, 15, -7],
-  [4, 0, 13, 14, -11],
-  [87, 0, 16, 12, -3],
-  [42, 0, 12, 17, -6],
-  [94, 0, 20, 10, -5],
-  [5, 0, 18, 11, -2],
-  [14, 0, 19, 9, -6],
-  [91, 0, 17, 11, -9],
+  [9, 0, 15, 18, -5],
+  [76, 0, 12, 22, -3],
+  [25, 0, 12, 23, -17],
+  [6, 0, 13, 21, -11],
+  [92, 0, 16, 17, -10],
+  [12, 0, 17, 16, -13],
 ] as const;
 
 const pagePetals = [
@@ -26,17 +20,18 @@ const pagePetals = [
 
 export function Petals({ room = false }: { room?: boolean }) {
   const petals = room ? roomPetals : pagePetals;
-  const split = room ? 8 : 4;
   return (
     <div aria-hidden="true" data-petal-field={room ? "room" : "page"}>
       {(["back", "front"] as const).map((plane) => (
         <div data-petal-plane={plane} key={plane}>
-          {(plane === "back" ? petals.slice(0, split) : petals.slice(split)).map(
+          {(plane === "back" ? petals.slice(0, 4) : petals.slice(4)).map(
             ([x, y, size, duration, delay], index) => (
               <span
                 key={x + ":" + y}
                 data-petal
-                data-petal-extra={index >= (plane === "back" ? (room ? 4 : 2) : 1) || undefined}
+                data-landing={(room && plane === "front" && index === 1) || undefined}
+                data-from-window={(room && plane === "back" && x < 15) || undefined}
+                data-petal-extra={index >= (plane === "back" ? 2 : 1) || undefined}
                 style={
                   {
                     "--petal-x": `${x}%`,

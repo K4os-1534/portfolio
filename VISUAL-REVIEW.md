@@ -184,3 +184,170 @@ between the sakura window and the desk props. Hosted platform rendering and
 cache verification are part of the launch checklist.
 
 [Approved social artwork](app/opengraph-image.png) · [Launch kit](LAUNCH.md#smoke-checks)
+
+## Golden-hour study revision
+
+The local HTTPS build uses the sample catalog. “See my work” remains the primary
+action. Sample labels identify the fixture counts and the PDF. Empty counters
+disappear independently. The SVG avatar and its existing eye and blink layers are
+unchanged.
+
+### Review and corrections
+
+- **Window and desk, 320–1440 px.** The first tablet composition stretched the
+  setting sun. The sample PDF label wrapped at 320 px, and short desktops needed
+  a small scroll. I separated the window and desk sizing from the wall, tightened
+  the action spacing and reserved room for the desktop footer.
+- **Short desktop and portrait desk.** In the [intermediate captures](docs/reports/golden-hour-draft.webp)
+  the desk stopped short of the right edge at 1280 × 768, and the two main links
+  stacked at 320 px. The desk now has an explicit full width and a separate
+  allowance for parallax. A browser test measures both dimensions against the
+  room with reduced motion. The narrow layout fits both links on one line.
+- **Curtain and petal movement.** The first full-width desk review showed the
+  curtain close to the first letter of the heading and a foreground petal passing
+  across Credentials at 320 px. I reduced the desktop window scale and placed the
+  foreground petals behind the portrait controls. The desk still sits behind
+  those petals.
+- **WebKit.** Even with an explicit width, the height limit reduced the desk
+  from 1120 to 1080 px at 1280 × 768 and from 512 to 481 px at 768 × 1024.
+  Matching the minimum width to the intended width fixed both. The
+  [WebKit comparison](docs/reports/golden-hour-webkit.webp) shows the initial
+  gap at top left, then the corrected desk with motion off and on. The right
+  column shows both corrected tablet views.
+
+### Final review
+
+The [room and motion sheet](docs/reports/golden-hour-room.webp) pairs the light
+and dark themes at 1440, 1920, 390, 768, 320, 1280 and 1024 px. The last row
+shows three moments from the same 1280 px dark session.
+
+- **Composition and light.** Ready. The avatar has a clear silhouette between
+  the sunset and shelf. The window keeps a round sun, the wall catches warm
+  light from the upper left and the lamp lights the keyboard. The ink outlines,
+  paper grain and warm shadows carry through from peach daylight to plum dusk.
+  The [social card](app/opengraph-image.png) keeps the same framing.
+- **Portrait.** Ready. The phone layout drops the shelf and open notebook and
+  moves the monitor to the center. At 320 px the keyboard and the cup motif
+  lose the most detail. Their silhouettes remain distinct and the actions
+  and sample label stay readable.
+- **Motion.** Ready. The wind moves the branch, curtain, bell, leaves and
+  steam. Loose petals flutter on separate paths, including two that drift
+  from the window and one that briefly settles near the books. The static
+  scene keeps the flowering branch and loses the loose petals.
+
+### Verification
+
+The production build, type checks, lint, formatting, generated assets and
+132 unit tests passed. The eight scene variants, original avatar and two grain
+tiles total 53,660 of 150,000 gzipped bytes.
+
+Across local HTTPS runs, 100 distinct Playwright checks passed in the illustration,
+motion, public page and axe suites. The 16 extra viewport and theme combinations
+run in Chromium only. I resumed interrupted runs in smaller groups and repeated
+21 Home checks across Chromium, Firefox and WebKit after the final width fix.
+The WebKit desk filled the room at 320, 768, 1280 and 1440 px with both motion
+preferences. Screenshot capture alone triggered WebKit’s inline stylesheet
+warning. The browser checks passed with the site's existing CSP unchanged.
+
+## Minimal study
+
+This revision supersedes the room and stat chips above. The owner asked for
+the badges to be removed completely. The avatar artwork remains unchanged.
+
+### First review
+
+The [window comparison](docs/reports/minimal-study-window.webp) shows the first
+pass on the left and the revision on the right at 1440 px in dark mode and
+390 px in light mode. The mountain haze ended in a visible horizontal line,
+the moving light had a hard edge on the wall and the phone crop hid too much
+of the branch. I extended the mist to the sill, feathered the sunlight, moved
+the sun slightly behind the ridge and lowered the portrait branch.
+
+### Final review
+
+The [final comparison](docs/reports/minimal-study.webp) pairs light and dark
+layouts at 1440, 1920, 390, 768, 320, 1280 and 1024 px. The bottom row shows
+three frames from one 1280 px dark session.
+
+- **Composition.** Ready. The bare wall leaves the original avatar, name and
+  primary action in focus. The desk has one plant, a mug, a monitor and a lamp.
+  The monitor echoes the window's hills in muted colors. Both use the room's
+  warm ink outlines, grain and upper-left light. The [share image](app/opengraph-image.png)
+  uses the same pared-down artwork.
+- **Portrait.** Ready. At 320 px the tiny blossom on the mug is the least
+  distinct detail. The mug silhouette still reads, the two actions fit on one
+  line and the CV retains its sample label.
+- **Motion.** Ready. Six petals drift over 16–23 seconds each. Portrait and
+  low-performance layouts use three. The branch and steam still respond to
+  the same breeze. With motion off the shapes and lighting stand on their own.
+
+### Verification
+
+The production build, TypeScript, ESLint, Prettier, generated asset checks
+and 132 unit tests passed. The eight scene variants, avatar and grain tiles
+total 41,662 of 150,000 gzipped bytes.
+
+All 33 focused Home checks passed across Chromium, Firefox and WebKit,
+including axe in both themes, reduced motion, no JavaScript, petal timing,
+desk coverage and the absence of stat badges. The default local database
+still has the pre-redesign schema. The additional Chromium integration test
+passed on the isolated v2 Supabase copy at port 55321. The badges stayed
+absent with published records and after a visibility change.
+
+## Interactive study lighting
+
+### First review and fixes
+
+The wall and lettering faded through similar colors during a theme change.
+The heading, tagline and CV label now switch ink together at 280 ms, halfway
+through the wall transition. Clipping the sun to the skyline keeps it behind
+the hills at dusk. A numeric SVG fallback also avoids a Firefox parsing error.
+The first pass had too much grain across the wall, so I reduced it.
+
+On a phone, invisible padding around the introduction intercepted taps on
+the lamp. Only the content receives pointer events there now. I also corrected
+the focus ring so its edge stays visible against both the desk and the glow.
+
+### Final review
+
+- **Composition and lighting.** Ready. The [room comparison](docs/reports/study-lighting.webp)
+  covers 320, 390, 768, 1024, 1280, 1440 and 1920 px in both themes before
+  the wall revision below. At dusk the lamp lights the desk,
+  mug and edge of the display. The open wall keeps the avatar and name in focus.
+- **Transitions and controls.** Ready. The [interaction frames](docs/reports/study-interactions.webp)
+  show the change to dusk at 0, 160, 365 and 610 ms and the return to daylight
+  at 160 and 365 ms. The text reads clearly in the sampled frames. The lamp
+  warms up after the room starts to darken. The same sheet shows manual lamp
+  overrides, keyboard focus, the theme indicator, navigation underline,
+  button press and CV hover.
+- **Motion.** Ready. Frame comparisons show the cursor response, a glance
+  toward a petal, the blink as the lamp comes on and a second blink. The
+  original avatar art is unchanged. One desktop petal settles on the desk
+  and lifts again while the steam changes shape. Phones and slower devices
+  keep three petals and omit the landing.
+- **Portrait and reduced motion.** Ready. The [390 × 844 phone captures](docs/reports/study-phones.webp)
+  show WebKit, Firefox and Chromium from left to right with reduced motion.
+  The lamp starts off in daylight and on at dusk in all three. The weakest
+  detail is the faint monitor reflection at 320 px. Keeping it subtle leaves
+  the light pool and the bulb as the clearest cues for the lamp's state.
+
+### Verification
+
+The local HTTPS production build passed 39 Home checks across Chromium,
+Firefox and WebKit. These include axe in both themes, keyboard and touch
+operation of the lamp, system theme changes, motion controls, the static
+page without JavaScript and the small-screen layout. The separate Chromium
+preferences run passed all 13 checks.
+
+TypeScript, ESLint, Prettier, the generated room and brand checks, and all
+132 unit tests passed. The eight room SVGs, avatar and two grain tiles total
+44,127 of 150,000 gzipped bytes. The brand source and exported avatar have
+no changes.
+
+### Wall revision
+
+The [updated room artwork](docs/reports/study-clear-wall.webp) shows the wide
+and portrait exports in both themes after removal of the sakura shadow.
+The branch and blossoms remain in the window. The wall below it is clear,
+and the desk shadows and lamp lighting are unchanged. The refreshed room
+assets, avatar and grain total 43,299 of 150,000 gzipped bytes.

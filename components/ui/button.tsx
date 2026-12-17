@@ -59,7 +59,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 
 const BASE_CLASSES = cn(
   "relative inline-flex items-center justify-center rounded-sm font-medium select-none",
-  "transition-[background-color,border-color,color,box-shadow,transform] duration-fast ease-gentle",
+  "transition-[background-color,border-color,color,box-shadow,transform,scale] duration-fast ease-gentle",
   "disabled:pointer-events-none disabled:opacity-50",
 );
 

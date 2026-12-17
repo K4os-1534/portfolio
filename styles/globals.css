@@ -354,8 +354,28 @@ html:not(.js) [data-needs-js] {
     html[data-theme-choice="system"] [data-theme-option="system"]
   ) {
     color: var(--text);
+  }
+
+  [data-theme-selector] {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-theme-selector]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0.125rem auto 0.125rem 0.125rem;
+    width: calc((100% - 0.5rem) / 3);
+    border-radius: calc(var(--radius-sm) - 2px);
     background-color: var(--surface-raised);
     box-shadow: var(--shadow-sm);
+    transition: translate var(--duration-base) var(--ease-out-soft);
+  }
+  html[data-theme-choice="dark"] [data-theme-selector]::before {
+    translate: calc(100% + 0.125rem);
+  }
+  html[data-theme-choice="system"] [data-theme-selector]::before {
+    translate: calc(200% + 0.25rem);
   }
 
   [data-motion-track] {

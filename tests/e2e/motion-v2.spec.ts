@@ -57,7 +57,7 @@ test("one gust reaches the branch, steam and petals, and pauses with the room", 
 test("the animation preference controls the scene and mobile reduces the petal count", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const room = page.locator("[data-room-hero]");
@@ -67,13 +67,18 @@ test("the animation preference controls the scene and mobile reduces the petal c
   await expect(avatar).toHaveCSS("animation-name", "none");
   const toggle = page.locator("footer").getByRole("switch", { name: "Animations" });
   await toggle.click();
-  await expect(petals).toHaveCount(5);
+  await expect(petals).toHaveCount(3);
   await expect(avatar).toHaveCSS("animation-name", "avatar-breathe");
   await expect(room.locator("[data-room-light]")).toHaveCSS("animation-name", "room-light");
-  await expect(room.locator('[data-avatar-layer="eyes"] > g').first()).toHaveCSS(
-    "animation-name",
-    "avatar-blink",
-  );
+  // The eyes animate in short bursts rather than on a continuous timer.
+  await page.evaluate(() => {
+    document.querySelector("[data-room-hero]")!.addEventListener("animationstart", (event) => {
+      if ((event as AnimationEvent).animationName === "avatar-blink")
+        document.documentElement.dataset.blinked = "true";
+    });
+  });
+  await page.getByRole("button", { name: "Desk lamp" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-blinked", "true", { timeout: 3000 });
   await page.mouse.move(310, 180);
   expect(await room.evaluate((el) => el.style.getPropertyValue("--room-x"))).toBe("");
   await toggle.click();
@@ -89,7 +94,7 @@ test("each loose petal falls through the room and flutters", async ({ page }) =>
   await page.goto("/");
   await expect(page.locator("[data-public-main]")).toHaveAttribute("data-motion-running", "true");
   const petals = page.locator("[data-room-hero] [data-petal]:visible");
-  await expect(petals).toHaveCount(12);
+  await expect(petals).toHaveCount(6);
   const travel = await petals.evaluateAll((elements) =>
     elements.map((petal) => {
       const fall = petal.getAnimations()[0]!;
@@ -101,12 +106,14 @@ test("each loose petal falls through the room and flutters", async ({ page }) =>
       const start = petal.getBoundingClientRect().top;
       fall.currentTime = timing.delay! + duration * 0.75;
       return {
+        duration,
         distance: petal.getBoundingClientRect().top - start,
         flutter: flutter.playState,
       };
     }),
   );
   for (const petal of travel) {
+    expect(petal.duration).toBeGreaterThanOrEqual(16_000);
     expect(petal.distance).toBeGreaterThan(200);
     expect(petal.flutter).toBe("running");
   }
@@ -118,7 +125,7 @@ test("desktop parallax, edge petals and named interactions keep the real control
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const room = page.locator("[data-room-hero]");
-  await expect(room.locator("[data-petal]:visible")).toHaveCount(12);
+  await expect(room.locator("[data-petal]:visible")).toHaveCount(6);
   await room.hover({ position: { x: 120, y: 100 } });
   await expect
     .poll(() => room.evaluate((el) => Number.parseFloat(el.style.getPropertyValue("--room-x"))))
@@ -165,7 +172,7 @@ test("sustained slow frames lower the particle count and turn off parallax", asy
   await page.goto("/");
   const main = page.locator("[data-public-main]");
   await expect(main).toHaveAttribute("data-motion-quality", "low", { timeout: 9000 });
-  await expect(main.locator('[data-petal-field="room"] [data-petal]:visible')).toHaveCount(5);
+  await expect(main.locator('[data-petal-field="room"] [data-petal]:visible')).toHaveCount(3);
   const room = main.locator("[data-room-hero]");
   await room.hover({ position: { x: 100, y: 100 } });
   expect(await room.evaluate((el) => el.style.getPropertyValue("--room-x"))).toBe("");

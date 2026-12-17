@@ -73,7 +73,19 @@
   }
 
   [data-petal-field="room"] [data-petal] {
-    translate: calc(var(--wind) * 18px);
+    translate: calc(var(--wind) * 18px) calc(var(--wind) * -8px);
+  }
+
+  [data-petal-field="room"] [data-petal-plane="front"] [data-petal] > i {
+    filter: blur(0.55px);
+  }
+
+  html[data-motion="on"] [data-motion-ready] [data-petal][data-from-window] {
+    animation-name: through-window;
+  }
+
+  [data-petal-field="room"] [data-petal-plane="back"] [data-petal] {
+    opacity: 0.84;
   }
 
   [data-petal-field="room"] [data-petal] > i {
@@ -115,6 +127,11 @@
   }
 
   @media (max-width: 63.999rem), (pointer: coarse) {
+    /* In portrait the actions span almost the entire path of the foreground petals. */
+    [data-petal-field="room"] [data-petal-plane="front"] {
+      z-index: 1;
+    }
+
     html[data-motion="on"] [data-motion-ready] [data-petal-extra] {
       display: none;
     }
@@ -130,22 +147,35 @@
     z-index: -2;
   }
 
-  [data-room-scenery="desk"] {
+  /* Anchor the tabletop and steam together without stretching the props. */
+  [data-room-hero] [data-room-scenery="desk"] {
+    top: auto;
+    /* WebKit can shrink the specified width when max-height caps the aspect ratio. */
+    width: var(--desk-width, 100%);
+    min-width: var(--desk-width, 100%);
+    aspect-ratio: 440 / 720;
+    max-height: 100%;
     z-index: 1;
   }
 
   [data-room-moving] {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0 auto auto 0;
+    width: min(100%, 22rem);
+    max-width: none;
+    height: auto;
   }
 
   [data-room-moving="wide"] {
+    /* Keep the sill clear of the center column. */
+    width: 86%;
     display: none;
   }
 
   @media (min-width: 64rem) {
+    [data-room-hero] [data-room-scenery="desk"] {
+      aspect-ratio: 1200 / 640;
+    }
     [data-room-moving="portrait"] {
       display: none;
     }
@@ -162,7 +192,10 @@
     width: 63%;
     height: 44%;
     background: var(--art-light-shaft);
-    clip-path: polygon(6% 14%, 24% 0, 100% 89%, 84% 100%);
+    mask-image:
+      linear-gradient(150deg, transparent 29%, var(--art-sun) 38%, transparent 49%),
+      radial-gradient(ellipse closest-side, var(--art-sun) 20%, transparent 100%);
+    mask-composite: intersect;
     opacity: 0;
     transform-origin: 14% 9%;
   }
@@ -231,10 +264,27 @@
   }
 
   html[data-motion="on"] [data-motion-ready] [data-room-prop="sakura"] {
-    animation: branch-bob 4.6s ease-in-out infinite alternate;
+    animation: branch-bob 6s ease-in-out infinite alternate;
     animation-play-state: var(--ambient-play);
     rotate: calc(-2.4deg * var(--wind));
     transform-origin: 0 45px;
+  }
+
+  html[data-motion="on"] [data-motion-ready] [data-room-leaf] > g {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    rotate: calc(-3deg * var(--wind));
+    animation: branch-bob 6s ease-in-out infinite alternate;
+    animation-play-state: var(--ambient-play);
+  }
+
+  html[data-motion="on"] [data-motion-ready] [data-petal][data-landing] {
+    animation-name: petal-settle;
+  }
+
+  html[data-motion="on"] [data-motion-ready] [data-petal-field="room"] [data-landing] i {
+    animation: petal-turn var(--petal-duration) ease-in-out var(--petal-delay) infinite;
+    animation-play-state: var(--ambient-play);
   }
 
   html[data-motion="on"] [data-motion-ready] [data-room-steam] {
@@ -244,6 +294,15 @@
   html[data-motion="on"] [data-motion-ready] [data-room-steam-rise] {
     animation: room-steam 4.8s var(--ease-in-out-soft) infinite;
     animation-play-state: var(--ambient-play);
+  }
+
+  html[data-motion="on"] [data-motion-ready] [data-room-steam-rise] path {
+    animation: steam-wisp 3.7s ease-out infinite;
+    animation-play-state: var(--ambient-play);
+  }
+  html[data-motion="on"] [data-motion-ready] [data-room-steam-rise] path + path {
+    animation-duration: 4.9s;
+    animation-delay: -2.6s;
   }
 
   html[data-motion="on"] [data-motion-ready] [data-room-light] {
@@ -261,15 +320,28 @@
     animation-play-state: var(--ambient-play);
   }
 
-  html[data-motion="on"] [data-motion-ready] [data-room-subject] [data-avatar-layer="eyes"] > g {
+  html[data-motion="on"]
+    [data-motion-ready]
+    [data-room-subject]
+    [data-blink]
+    [data-avatar-layer="eyes"]
+    > g {
     transform-box: fill-box;
     transform-origin: center;
-    animation: avatar-blink 9.8s ease-in-out infinite;
+    animation: avatar-blink 225ms ease-in-out var(--blinks, 1);
     animation-play-state: var(--ambient-play);
   }
 
   html[data-motion="on"] [data-motion-ready] [data-room-subject] [data-avatar-layer="pupils"] {
-    animation: avatar-pupils 9.8s ease-in-out infinite;
+    translate: var(--look-x, 0px) var(--look-y, 0px);
+    transition: translate 230ms var(--ease-out-soft);
+  }
+
+  [data-blink="twice"] {
+    --blinks: 2;
+  }
+  html[data-motion="on"] [data-motion-ready] [data-blink] [data-avatar-layer="pupils"] {
+    animation: avatar-pupils 225ms ease-in-out var(--blinks, 1);
     animation-play-state: var(--ambient-play);
   }
 
@@ -295,11 +367,14 @@
     html[data-motion="on"]
       [data-motion-ready]:not([data-motion-quality="low"])
       [data-room-scenery="desk"] {
+      top: auto;
+      --desk-width: calc(100% + 14px);
       transform: translate3d(calc(var(--room-x, 0px) * -0.75), calc(var(--room-y, 0px) * -0.7), 0);
     }
   }
 
-  [data-nav-current]::after {
+  [data-nav-current]::after,
+  nav[aria-label="Main navigation"] a:is(:hover, :focus-visible)::after {
     position: absolute;
     inset: auto 0.5rem 0.34rem;
     height: 0.29rem;
@@ -310,7 +385,10 @@
     transform-origin: left;
   }
 
-  html[data-motion="on"][data-motion-visible] [data-nav-current]::after {
+  html[data-motion="on"][data-motion-visible] [data-nav-current]::after,
+  html[data-motion="on"][data-motion-visible]
+    nav[aria-label="Main navigation"]
+    a:is(:hover, :focus-visible)::after {
     animation: underline-draw 420ms var(--ease-out-soft) both;
   }
 
@@ -344,24 +422,52 @@
   from {
     transform: translate(0, -4cqh);
   }
+  32% {
+    transform: translate(calc(var(--petal-drift) * 7cqw), 29cqh);
+  }
+  62% {
+    transform: translate(calc(var(--petal-drift) * 4cqw), 61cqh);
+  }
   to {
-    transform: translate(calc(var(--petal-drift) * 5cqw), 101cqh);
+    transform: translate(calc(var(--petal-drift) * 9cqw), 101cqh);
+  }
+}
+
+@keyframes through-window {
+  from {
+    transform: translate(0, 8cqh);
+    opacity: 0;
+  }
+  7% {
+    opacity: 0.85;
+  }
+  26% {
+    transform: translate(11cqw, 30cqh);
+  }
+  40% {
+    transform: translate(16cqw, 28cqh);
+  }
+  70% {
+    transform: translate(25cqw, 61cqh);
+  }
+  to {
+    transform: translate(32cqw, 104cqh);
   }
 }
 
 @keyframes petal-flutter {
   0%,
   100% {
-    transform: translate(-80%, 0) rotate(-35deg) scaleY(0.8);
+    transform: translate(-108%, 0) rotate(-35deg) rotateX(23deg);
   }
   28% {
-    transform: translate(40%, 90%) rotate(15deg) scaleY(0.42);
+    transform: translate(40%, 90%) rotate(15deg) rotateX(73deg);
   }
   49% {
-    transform: translate(130%, 10%) rotate(68deg) scaleY(1);
+    transform: translate(165%, -73%) rotate(68deg) rotateX(164deg);
   }
   76% {
-    transform: translate(30%, 70%) rotate(8deg) scaleY(0.68);
+    transform: translate(30%, 70%) rotate(8deg) rotateX(59deg);
   }
 }
 
@@ -405,11 +511,11 @@
 @keyframes room-light {
   from {
     transform: rotate(-0.6deg);
-    opacity: 0.08;
+    opacity: calc(0.08 * var(--art-ray));
   }
   to {
     transform: rotate(0.65deg);
-    opacity: 0.19;
+    opacity: calc(0.19 * var(--art-ray));
   }
 }
 
@@ -419,7 +525,7 @@
     opacity: 0.18;
   }
   to {
-    translate: 3px -5px;
+    translate: 14px -13px;
     opacity: 0.58;
   }
 }
@@ -436,24 +542,24 @@
 
 @keyframes avatar-blink {
   0%,
-  51%,
-  55%,
+  8%,
+  88%,
   100% {
     transform: scaleY(1);
   }
-  53% {
+  43% {
     transform: scale(0.8, 0.1);
   }
 }
 
 @keyframes avatar-pupils {
   0%,
-  51%,
-  55%,
+  8%,
+  88%,
   100% {
     opacity: 1;
   }
-  53% {
+  43% {
     opacity: 0;
   }
 }
@@ -488,4 +594,95 @@
     overflow: clip;
     display: none;
   }
+}
+
+html[data-theme="dark"] [data-room-motes] {
+  display: none;
+}
+
+@keyframes steam-wisp {
+  0% {
+    opacity: 0;
+    translate: 0 9px;
+  }
+  32% {
+    opacity: 0.71;
+    translate: -1px 2px;
+  }
+  64% {
+    opacity: 0.35;
+    translate: 2px -4px;
+  }
+  100% {
+    opacity: 0;
+    translate: -3px -11px;
+  }
+}
+
+/* The landing point is measured up from the bottom of the scaled desk. */
+@keyframes petal-settle {
+  from {
+    transform: translate(0, -4cqh);
+  }
+  27% {
+    transform: translate(10cqw, 34cqh);
+  }
+  55% {
+    transform: translate(6cqw, 69cqh);
+  }
+  76%,
+  86% {
+    transform: translate(14cqw, calc(100cqh - min(4cqw, 7cqh)));
+  }
+  92% {
+    transform: translate(18cqw, 85cqh);
+  }
+  100% {
+    transform: translate(22cqw, 105cqh);
+  }
+}
+
+@keyframes petal-turn {
+  0%,
+  33%,
+  68%,
+  100% {
+    transform: rotate(-33deg);
+  }
+  15%,
+  49%,
+  93% {
+    transform: rotate(65deg) rotateX(135deg);
+  }
+  76%,
+  86% {
+    transform: rotate(13deg) scaleY(0.45);
+  }
+}
+
+html[data-motion="on"] a[href="/cv"] > svg {
+  transition: translate var(--duration-base) var(--ease-out-soft);
+}
+html[data-motion="on"] a[href="/cv"]:is(:hover, :focus-visible) > svg {
+  translate: 0 2px;
+}
+html[data-motion="on"]
+  :is(button:not([data-lamp-switch]), [data-room-subject] a, a[href="/cv"]):active {
+  scale: 0.975;
+}
+html[data-motion="on"] [data-theme-option] svg {
+  transition:
+    rotate 440ms var(--ease-out-soft),
+    scale var(--duration-base) var(--ease-gentle);
+}
+html[data-motion="on"] [data-theme-option="light"][aria-pressed="true"] svg {
+  rotate: 90deg;
+  scale: 1.1;
+}
+html[data-motion="on"] [data-theme-option="dark"][aria-pressed="false"] svg {
+  rotate: -20deg;
+  scale: 0.93;
+}
+:is([data-room-subject] a, [data-theme-option], nav a, a[href="/cv"]):focus-visible {
+  box-shadow: 0 0 0 3px var(--surface);
 }

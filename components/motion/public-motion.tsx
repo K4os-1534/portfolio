@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { usePreferences } from "@/components/providers/preferences-provider";
+import { roomGaze } from "@/lib/motion/room-gaze";
 import { createWind } from "@/lib/motion/wind";
 
 export function PublicMotion() {
@@ -18,6 +19,7 @@ export function PublicMotion() {
 
     const desktop = window.matchMedia("(min-width: 64rem) and (pointer: fine) and (hover: hover)");
     const wind = createWind();
+    const gaze = room ? roomGaze(room) : null;
     const reveals = new Map<Element, Animation>();
     const seen = new WeakSet<Element>();
     let visible = false;
@@ -35,6 +37,7 @@ export function PublicMotion() {
     let y = 0;
 
     const resetPointer = () => {
+      gaze?.center();
       pointerX = 0;
       pointerY = 0;
       x = 0;
@@ -66,6 +69,7 @@ export function PublicMotion() {
         }
       }
 
+      gaze?.tick(elapsed, degraded.current);
       const breeze = wind(elapsed).toFixed(2);
       if (breeze !== lastWind) {
         main.style.setProperty("--wind", breeze);
@@ -107,12 +111,14 @@ export function PublicMotion() {
         event.pointerType !== "mouse"
       )
         return;
+      gaze?.point(event.clientX, event.clientY);
       const rect = room.getBoundingClientRect();
       pointerX = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
       pointerY = ((event.clientY - rect.top) / rect.height - 0.5) * 8;
     }
 
     const settlePointer = () => {
+      gaze?.center();
       pointerX = pointerY = 0;
     };
 
@@ -173,6 +179,7 @@ export function PublicMotion() {
     return () => {
       cancelAnimationFrame(frame);
       for (const animation of reveals.values()) animation.cancel();
+      gaze?.dispose();
       ambientObserver.disconnect();
       revealObserver.disconnect();
       document.removeEventListener("visibilitychange", sync);

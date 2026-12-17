@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CptsArt, ProjectCover, SkillArt, ToolCover, WriteupMotif } from "./catalog-art";
-import { RoomArt, RoomWindow } from "./room-art";
+import { RoomArt } from "./room-art";
+import { RoomWindow } from "./room-window";
 import { Cup, Lamp, Monitor, Plant, SakuraBranch } from "./room-props";
 
 function Prop({ viewBox, children }: { viewBox: string; children: ReactNode }) {
@@ -15,13 +16,13 @@ export function ArtSpecimens() {
   const room = [
     [
       "Window",
-      <Prop key="window" viewBox="-12 -5 325 227">
+      <Prop key="window" viewBox="0 0 400 405">
         <RoomWindow />
       </Prop>,
     ],
     [
       "Sakura branch",
-      <Prop key="branch" viewBox="-12 0 289 156">
+      <Prop key="branch" viewBox="0 0 289 248">
         <SakuraBranch />
       </Prop>,
     ],

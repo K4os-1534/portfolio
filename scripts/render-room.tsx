@@ -12,7 +12,7 @@ async function renderRoom() {
     for (const format of Object.keys(ROOM_SIZES) as RoomFormat[]) {
       for (const layer of ["back", "desk"] as const) {
         const filename = `public/illustrations/room-${theme}-${format}-${layer}.svg`;
-        const markup = renderToStaticMarkup(<RoomArt format={format} layer={layer} split />);
+        const markup = renderToStaticMarkup(<RoomArt format={format} layer={layer} />);
         const bytes = Buffer.from(
           markup.replace(/var\((--[\w-]+)\)/g, (_, name: string) => {
             const value = TOKENS[theme][name] ?? TOKENS.light[name];

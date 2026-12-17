@@ -331,7 +331,7 @@ test("published writeups are clamped, labeled and limited to approved article li
   }
 });
 
-test("Home stats refresh from public records and Contact reveals only public fragments", async ({
+test("Home omits stats for live records and Contact reveals only public fragments", async ({
   page,
   request,
 }) => {
@@ -404,9 +404,7 @@ test("Home stats refresh from public records and Contact reveals only public fra
     expect(initial).not.toContain(address);
     expect(initial).not.toContain("r4-test");
     const stats = page.getByRole("list", { name: "Portfolio at a glance" });
-    await expect(stats.getByText(/1 CTF/)).not.toContainText("Sample");
-    await expect(stats.getByText(/1 tool/)).not.toContainText("Sample");
-    await expect(stats.getByText(/CPTS/)).not.toContainText("Sample");
+    await expect(stats).toHaveCount(0);
     await page.getByRole("button", { name: "Contact", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Contact K4os" });
     const reveal = dialog.getByRole("button", { name: "Show email address" });
@@ -439,7 +437,7 @@ test("Home stats refresh from public records and Contact reveals only public fra
     okay(await db.from("ctf_events").update({ is_public: false }).eq("id", eventId));
     await refresh(request);
     await page.goto("/");
-    await expect(stats.getByText(/1 CTF/)).toContainText("Sample");
+    await expect(stats).toHaveCount(0);
   } finally {
     okay(await db.from("links").delete().in("id", [emailId, hiddenId]));
     okay(await db.from("certifications").delete().eq("id", credentialId));

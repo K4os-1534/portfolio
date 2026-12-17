@@ -10,8 +10,8 @@ main:has([data-room-hero]) {
     place-items: start center;
     overflow: clip;
     isolation: isolate;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    border-radius: var(--radius-md);
     background-color: var(--art-wall);
   }
 
@@ -44,28 +44,78 @@ main:has([data-room-hero]) {
     position: relative;
     z-index: 2;
     display: flex;
+    /* Only the content should intercept taps above the interactive desk. */
+    pointer-events: none;
     width: min(100%, 35rem);
     flex-direction: column;
     align-items: center;
     gap: 0.72rem;
-    padding: 9.5rem 0.65rem 11.75rem;
     text-align: center;
+    padding: clamp(9rem, 43vw, 10.75rem) 0.65rem clamp(9.5rem, 45vw, 14.5rem);
   }
 
-  [data-room-stats] {
-    position: absolute;
-    z-index: 2;
-    inset: 1rem 0.65rem auto auto;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.35rem;
+  [data-room-subject] > * {
+    pointer-events: auto;
   }
 
-  [data-room-stats] .mono-label {
-    font-size: 0.65rem;
-    letter-spacing: 0.045em;
-    padding-inline: 0.36rem;
+  [data-room-subject] > svg {
+    width: 10.5rem;
+    filter: drop-shadow(-1px -1px 1px color-mix(in srgb, var(--art-screen) 52%, transparent))
+      drop-shadow(3px 8px 6px color-mix(in srgb, var(--art-ink) 23%, transparent));
+  }
+
+  [data-room-subject] > h1 {
+    font-size: var(--text-display);
+    letter-spacing: -0.035em;
+    margin-top: -0.85rem;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  [data-room-subject] > p {
+    font-size: var(--text-lg);
+  }
+
+  [data-room-subject] > div {
+    margin-top: 0.45rem;
+    max-width: 24rem;
+  }
+
+  [data-room-subject] a[href="/cv"] {
+    font-size: 0.93rem;
+    color: var(--text);
+    padding-inline: 0.85rem;
+    white-space: nowrap;
+  }
+
+  [data-room-subject] a[href="/cv"] span {
+    letter-spacing: 0.05em;
+    font-size: 0.66rem;
+    color: inherit;
+  }
+
+  @media (max-width: 63.999rem) {
+    [data-room-subject] {
+      gap: 0.55rem;
+    }
+
+    [data-room-subject] > div {
+      width: 100%;
+    }
+
+    [data-room-subject] > p {
+      font-size: 1.04rem;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    [data-room-subject] > svg {
+      width: 8.75rem;
+    }
+
+    [data-room-subject] > h1 {
+      font-size: 2.48rem;
+    }
   }
 
   [data-room-chat-slot] {
@@ -73,9 +123,9 @@ main:has([data-room-hero]) {
     inset: auto 1.5rem 1.5rem auto;
   }
 
-  @media (min-width: 48rem) and (max-width: 63.999rem) {
+  @media (min-width: 34rem) and (max-width: 63.999rem) {
     [data-room-hero] {
-      max-width: 38rem;
+      max-width: 32rem;
       margin-inline: auto;
     }
   }
@@ -86,19 +136,113 @@ main:has([data-room-hero]) {
       align-items: center;
     }
 
-    [data-room-stats] {
-      inset: 2rem 2rem auto auto;
-      flex-direction: row;
-      align-items: center;
-    }
-
-    [data-room-stats] .mono-label {
-      padding-inline: 0.62rem;
-      font-size: 0.7rem;
-    }
-
     [data-room-subject] {
-      padding: 3rem 0.75rem 5.75rem;
+      padding: 2.5rem 0.75rem 6.25rem;
     }
+
+    [data-room-subject] > svg {
+      width: clamp(9rem, 23svh, 14rem);
+    }
+  }
+}
+
+/* The narrow portrait margins need a tighter treatment than the shared button utilities. */
+@media (max-width: 26rem) {
+  [data-room-subject] > div > a {
+    font-size: 0.9rem;
+    padding-inline: clamp(0.55rem, 3vw, 0.8rem);
+  }
+}
+
+/* The hit area lives in the same coordinate system as the painted lamp. */
+[data-lamp-switch] {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  top: 74%;
+  right: 2%;
+  width: 23%;
+  height: 19%;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  touch-action: manipulation;
+}
+
+@media (min-width: 64rem) {
+  [data-lamp-switch] {
+    top: 57%;
+    right: 1.25%;
+    width: 11%;
+    height: 29%;
+  }
+}
+
+[data-lamp-switch]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* The SVG's default also applies before hydration and in the static exports. */
+[data-room-scenery="desk"]:has([data-manual][aria-pressed="true"]) {
+  --art-lamp-on: 1;
+}
+[data-room-scenery="desk"]:has([data-manual][aria-pressed="false"]) {
+  --art-lamp-on: 0;
+}
+html:not([data-grain="off"]) [data-room-hero]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--grain-url) repeat;
+  mask-image: linear-gradient(130deg, transparent 8%, var(--art-ink) 56%, transparent);
+  opacity: 0.1;
+}
+
+@media (hover: hover) {
+  [data-room-scenery]:has([data-lamp-switch]:hover) [data-lamp-shade] {
+    filter: brightness(1.13);
+  }
+}
+
+html[data-motion="on"] [data-motion-ready] {
+  [data-room-scenery] stop {
+    transition: stop-color 560ms var(--ease-in-out-soft);
+  }
+  [data-room-scenery] :is([fill], [stroke], [opacity]),
+  [data-sun-disc] circle {
+    transition-property: fill, stroke, opacity, cy;
+    transition-duration: 560ms;
+    transition-timing-function: var(--ease-gentle);
+  }
+  [data-room-scenery] [data-lamplight] {
+    transition: opacity 210ms var(--ease-out-soft);
+  }
+  [data-room-scenery]:has([data-lamp-switch][aria-pressed="true"]:not([data-manual]))
+    [data-lamplight] {
+    transition: opacity 340ms 260ms var(--ease-gentle);
+  }
+  [data-lamp-shade] {
+    transition: filter var(--duration-fast) var(--ease-gentle);
+  }
+  /* Switch ink as the wall crosses midtone. Fading both together hides the text. */
+  [data-room-subject] :is(h1, p, a[href="/cv"]) {
+    color: var(--text);
+    transition:
+      color 280ms step-end,
+      scale var(--duration-fast) var(--ease-gentle);
+  }
+  [data-room-subject] a:not([href="/cv"]) {
+    transition-property: scale, box-shadow, translate;
+  }
+  [data-reflection] {
+    translate: calc(var(--room-x, 0px) * 0.65) calc(var(--room-y, 0px) * 0.45);
+  }
+  [data-lamp-dust] {
+    animation: room-motes 8s var(--ease-in-out-soft) infinite alternate;
+    animation-play-state: var(--ambient-play);
   }
 }

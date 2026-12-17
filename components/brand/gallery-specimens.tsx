@@ -7,7 +7,7 @@ import { ChipButton } from "@/components/ui/chip";
 import { Icon } from "@/components/ui/icon";
 
 const VARIANTS: readonly ButtonVariant[] = ["primary", "secondary", "ghost", "link"];
-const FILTERS = ["All", "Tools", "Writeups"] as const;
+const FILTERS = ["All", "Tools", "Blog"] as const;
 
 export function ButtonSpecimens() {
   const [selection, setSelection] = useState<string>();

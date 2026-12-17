@@ -351,3 +351,98 @@ and portrait exports in both themes after removal of the sakura shadow.
 The branch and blossoms remain in the window. The wall below it is clear,
 and the desk shadows and lamp lighting are unchanged. The refreshed room
 assets, avatar and grain total 43,299 of 150,000 gzipped bytes.
+
+## Site-wide polish
+
+### First review and revisions
+
+At 390 and 1440 px the original About background still ended in a visible
+rectangle in dark mode. The final wash fades to transparent before the edge.
+The desktop heading now lines up with Work and Blog. The heading font keeps
+Fraunces with its softness increased from 60 to 90. This kept the familiar
+serif silhouette without loading another font.
+
+A separate 320 px review caught a long command expanding the tool detail
+page beyond the right edge. The usage section now fits the available column
+and wraps long lines. The copy action still uses the unmodified command.
+
+### Page review
+
+- [Desktop pages](docs/reports/polish-desktop.webp) show both palettes,
+  including the padded logo hover. The sun or moon sits beside the CV
+  action. Petals remain inside the room. Projects retain a larger cover
+  while Tools and Blog share the same three-column grid.
+- [Phone pages](docs/reports/polish-mobile.webp) show the 390 px layout,
+  menu, About profile, credentials, listings and both detail pages.
+  The return link sits before the title and keeps its label beside the arrow.
+  The tool status and sample labels can move above the action on the
+  narrowest displays. This keeps the action large enough to tap.
+- [Loading and empty results](docs/reports/polish-feedback.webp) show
+  navigation held open by delaying the credentials response, then a search
+  with no matches. The ring sits at the viewport center above a 40% tint
+  and 5 px blur. The 180 ms delay avoids flashing it on quick visits.
+- Also inspected the public views at 320, 768 and 1920 px in both themes.
+  The sparsest view is Blog with one sample article at desktop widths.
+  Keeping a normal column width leaves space for more posts without
+  stretching a single cover across the page.
+- [Narrow tool page](docs/reports/polish-command.webp) shows the 320 px
+  command layout. The clipboard test checks that wrapping leaves the
+  original command intact.
+- [Five-point skill](docs/reports/polish-confidence.webp) shows a published
+  level-five record from the local database. All five dots fill and the
+  label reads “Proficient”. The accessible text also gives the score.
+- [Admin desktop](docs/reports/polish-admin.webp) and
+  [admin phone](docs/reports/polish-admin-mobile.webp) show the dashboard,
+  Blog preview, Tools and Skills in both themes. The editors omit Language
+  and Tactic and the Confidence input accepts values from one to five.
+- [Empty Work and Credentials](docs/reports/polish-empty.webp) show the
+  result of hiding the sample collection in an isolated database. The
+  footer stays at the bottom on short pages.
+
+### Regression coverage
+
+- The theme tests now exercise initial system selection and two-way switching.
+  Motion tests cover the Home pause control, system reduced motion and the
+  absence of petals elsewhere. Cards, back navigation, external links, cursor
+  states and the legacy Blog redirects have dedicated assertions.
+- The public suite passed 241 cases initially. WebKit timed out in one
+  desktop hover case, which passed with the other 11 focused checks in a
+  single-worker rerun. There were 34 browser-specific skips. The rerun also
+  checked the 320 px tool page across Chromium, Firefox and WebKit.
+- All five design gallery checks, 11 public database checks and 11 admin
+  tests passed. The Blog reordering test now centers the target row after
+  reload so a restored scroll position cannot put it outside the viewport.
+  It verifies the saved order after a reload as well as keyboard ordering.
+- The production build, type check, ESLint, formatting and all 133 unit
+  tests passed. Room assets, avatar and grain match the generated files
+  and total 43,299 gzip bytes of the 150,000 byte budget. The dependency
+  audit and both Gitleaks scans reported no findings.
+- Schema and seed checks passed. The local role tests covered 11 tables
+  and three buckets for all five tested identities. The backup restored
+  all 11 tables and two byte-identical files on an empty local database.
+  No hosted data was changed. See [launch notes](LAUNCH.md) before applying
+  the migration that removes the two unused columns.
+- A final production build passed 36 illustration and motion cases across
+  Chromium, Firefox and WebKit. Its 35 browser assets contained none of
+  the disposable server secrets.
+
+### Mobile performance
+
+The first five-page Lighthouse run overlapped other checks. Home, Work and
+Credentials missed the performance budget at 75, 93 and 91 respectively.
+Work passed on its own. Home still took 3.84 s for the largest paint in
+the isolated run. The room now sends the central content before the
+decorative layers. I reviewed the result in both themes at 390 and 1440 px.
+The avatar, heading, lamp and actions kept their positions.
+
+These are the latest local three-run medians for each page, including
+focused reruns. All pages reached 100 for accessibility, best practices and
+SEO. The configured thresholds are unchanged.
+
+| Page        | Performance | Largest contentful paint | Cumulative layout shift |
+| ----------- | ----------: | -----------------------: | ----------------------: |
+| Home        |          95 |                  1.398 s |                 0.00061 |
+| Work        |          97 |                  1.227 s |                       0 |
+| About       |          95 |                  1.177 s |                 0.00775 |
+| Credentials |          98 |                  1.031 s |                 0.01473 |
+| Blog        |          99 |                  1.216 s |                       0 |

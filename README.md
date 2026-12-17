@@ -104,9 +104,9 @@ with the target's Supabase URL and server key in the environment. Restore upload
 files and inserts the content rows in a database transaction. Restore version 1 archives against the pre-redesign schema. The owner account,
 Auth settings and audit history need their own provisioning and retention.
 
-## Writeups
+## Blog
 
-Use **Writeups** in the admin panel to edit external cards. The title is limited
+Use **Blog** in the admin panel to edit external cards. The title is limited
 to 80 characters, description to 160 and optional tag to 40. The card preview
 updates as you edit. Drafts autosave. To publish or unpublish, change **Published**
 and select **Save record**. Choose **All records** to drag cards into order or use
@@ -119,7 +119,7 @@ dashboard, **Hide all samples** unpublishes every published database sample
 and keeps it available as a draft. Set `SHOW_SAMPLE_BADGES=0` to hide the
 public badge labels.
 
-`/blog` and its descendants redirect to `/writeups` with 301. `/security`
+`/writeups` and old blog article paths redirect to `/blog` with 301. `/security`
 redirects to Home with 301. `/feed.xml` returns 410.
 
 Run the legacy archive converter as a dry run before retiring the old tables.
@@ -141,18 +141,14 @@ the fragments when opened and builds a mailto link when a visitor chooses
 GitHub, Hack The Box, TryHackMe, LinkedIn and Discord. The configured K4os
 GitHub profile remains available if an email address is pending.
 
-## Motion and illustration
+## Appearance and motion
 
-The **Animations** control is available in the footer and the mobile menu. The
-site starts with the system preference and remembers an explicit selection. The
-design gallery shows the layered avatar poses.
-
-## Room motion
-
-Home and the public catalog use the existing **Animations** switch in the
-footer and mobile menu. On the first visit the switch follows the system
-preference. A visitor's explicit choice is remembered. The room has still art
-when motion is off or JavaScript is unavailable.
+The sun or moon button in the header switches between light and dark. The
+site follows the system theme until the first manual choice, then remembers
+that choice. The petals appear only on Home. The room has a small pause
+control in the upper right, revealed on hover or keyboard focus and always
+available on touch screens. System reduced motion takes priority over a saved
+resume choice. Without JavaScript the art stays still.
 
 Run the artwork drift check with `pnpm design:room:check`. With a sample-mode
 production build running over the project's local HTTPS harness, run

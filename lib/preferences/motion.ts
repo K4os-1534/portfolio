@@ -30,8 +30,7 @@ export function resolveMotion(
   choice: MotionChoice | null,
   systemPrefersReducedMotion: boolean,
 ): MotionChoice {
-  if (choice !== null) return choice;
-  return systemPrefersReducedMotion ? "off" : "on";
+  return systemPrefersReducedMotion || choice === "off" ? "off" : "on";
 }
 
 export function toggleMotion(

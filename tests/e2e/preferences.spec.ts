@@ -2,14 +2,10 @@ import type { Page } from "@playwright/test";
 
 import { expect, test, DARK_BACKGROUND, LIGHT_BACKGROUND, MOTION_KEY, THEME_KEY } from "./fixtures";
 
-/**
- * The theme switch appears twice on a wide screen (sidebar and footer) and
- * once on a narrow one (footer). Every test drives the first on screen.
- */
-const themeButton = (page: Page, name: "Light" | "Dark" | "System") =>
-  page.getByRole("button", { name: `${name} theme`, exact: true }).first();
+const themeButton = (page: Page, name: "Light" | "Dark") =>
+  page.getByRole("button", { name: `Switch to ${name.toLowerCase()} theme`, exact: true });
 
-const motionSwitch = (page: Page) => page.getByRole("switch", { name: "Animations" }).first();
+const roomPause = (page: Page) => page.locator("[data-room-pause]");
 
 /**
  * Installs a recorder that notes every change of the page background, once
@@ -113,7 +109,7 @@ test.describe("theme", () => {
     await recordBackground(context);
     const page = await context.newPage();
     await page.goto("/");
-    await expect(themeButton(page, "Dark")).toHaveAttribute("aria-pressed", "true");
+    await expect(themeButton(page, "Light")).toBeVisible();
 
     // Inject one frame after hydration so startup effects cannot overwrite the control.
     await page.evaluate(
@@ -134,22 +130,19 @@ test.describe("theme", () => {
     await context.close();
   });
 
-  test("the three-way toggle changes the theme, highlights the choice and persists it", async ({
-    page,
-  }) => {
+  test("the theme button changes its action and persists the selection", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
     const root = page.locator("html");
 
     await expect(root).toHaveAttribute("data-theme", "light");
-    await expect(themeButton(page, "System")).toHaveAttribute("aria-pressed", "true");
+    await expect(themeButton(page, "Dark")).toBeVisible();
 
     await themeButton(page, "Dark").click();
     await expect(root).toHaveAttribute("data-theme", "dark");
     await expect(root).toHaveAttribute("data-theme-choice", "dark");
     expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBe("dark");
-    await expect(themeButton(page, "Dark")).toHaveAttribute("aria-pressed", "true");
-    await expect(themeButton(page, "System")).toHaveAttribute("aria-pressed", "false");
+    await expect(themeButton(page, "Light")).toBeVisible();
 
     await page.reload();
     await expect(root).toHaveAttribute("data-theme", "dark");
@@ -164,7 +157,6 @@ test.describe("theme", () => {
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
-    await themeButton(page, "System").click();
 
     await page.emulateMedia({ colorScheme: "dark" });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -185,34 +177,29 @@ test.describe("theme", () => {
 
     await themeButton(other, "Dark").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(themeButton(page, "Dark")).toHaveAttribute("aria-pressed", "true");
+    await expect(themeButton(page, "Light")).toBeVisible();
     await other.close();
   });
 
-  test("every toggle on the page agrees with the theme", async ({ page }) => {
+  test("one navbar switch works on mobile without opening a menu", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
     await page.emulateMedia({ colorScheme: "light" });
-    await page.goto("/");
+    await page.goto("/work");
+    await expect(page.locator("[data-theme-switch]")).toHaveCount(1);
+    await expect(page.getByRole("button", { name: /system theme/i })).toHaveCount(0);
+    await expect(page.locator("[data-room-pause], [role=switch]")).toHaveCount(0);
     await themeButton(page, "Dark").click();
-
-    const groups = page.getByRole("group", { name: "Colour theme" });
-    await expect(groups.first()).toBeVisible();
-    for (const group of await groups.all()) {
-      await expect(group.getByRole("button", { name: "Dark theme", exact: true })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
-    }
+    await expect(themeButton(page, "Light")).toBeVisible();
   });
 });
 
-test.describe("animations toggle", () => {
+test.describe("room pause and reduced motion", () => {
   test("defaults to the system preference: reduced motion means off", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
-    await expect(motionSwitch(page)).toHaveAttribute("aria-checked", "false");
-    await expect(motionSwitch(page)).toHaveText(/off/);
+    await expect(roomPause(page)).toBeHidden();
     await context.close();
   });
 
@@ -220,17 +207,17 @@ test.describe("animations toggle", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
-    await expect(motionSwitch(page)).toHaveAttribute("aria-checked", "true");
+    await expect(roomPause(page)).toHaveAccessibleName("Pause room motion");
   });
 
-  test("the switch turns animations off and on, and persists", async ({ page }) => {
+  test("room pause persists and can be resumed", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
-    const toggle = motionSwitch(page);
+    const toggle = roomPause(page);
 
     await toggle.click();
     await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
-    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await expect(toggle).toHaveAccessibleName("Resume room motion");
     expect(await page.evaluate((key) => localStorage.getItem(key), MOTION_KEY)).toBe("off");
 
     await page.reload();
@@ -238,16 +225,18 @@ test.describe("animations toggle", () => {
 
     await toggle.click();
     await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
-    await expect(toggle).toHaveAttribute("aria-checked", "true");
+    await expect(toggle).toHaveAccessibleName("Pause room motion");
   });
 
-  test("an explicit choice wins over the system preference", async ({ page }) => {
+  test("system reduction wins even after a previous explicit resume", async ({ page }) => {
+    await page.addInitScript((key) => localStorage.setItem(key, "on"), MOTION_KEY);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await motionSwitch(page).click();
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
   });
 
   test("with animations off, transitions end immediately; with them on, they take time", async ({
@@ -260,7 +249,7 @@ test.describe("animations toggle", () => {
     const duration = () => button.evaluate((el) => getComputedStyle(el).transitionDuration);
     expect(await duration()).not.toBe("0s");
 
-    await motionSwitch(page).click();
+    await roomPause(page).click();
     await expect.poll(duration).toBe("0s");
   });
 });

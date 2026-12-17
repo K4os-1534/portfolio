@@ -42,8 +42,14 @@ test("one gust reaches the branch, steam and petals, and pauses with the room", 
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await expect(main).toHaveAttribute("data-motion-running", "true");
-  await page.clock.runFor(200);
-  expect(await wind()).not.toBe(held);
+  // A gust is symmetric and quantized to two decimals. Sample several
+  // frames so two equal values either side of the peak cannot mask motion.
+  const resumed = [];
+  for (let i = 0; i < 4; i++) {
+    await page.clock.runFor(120);
+    resumed.push(await wind());
+  }
+  expect(new Set([held, ...resumed]).size).toBeGreaterThan(1);
 
   await page.evaluate(() => {
     document.body.style.paddingBottom = "150vh";
@@ -65,8 +71,8 @@ test("the animation preference controls the scene and mobile reduces the petal c
   const avatar = room.locator("[data-avatar-pose]");
   await expect(petals).toHaveCount(0);
   await expect(avatar).toHaveCSS("animation-name", "none");
-  const toggle = page.locator("footer").getByRole("switch", { name: "Animations" });
-  await toggle.click();
+  const toggle = room.locator("[data-room-pause]");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(petals).toHaveCount(3);
   await expect(avatar).toHaveCSS("animation-name", "avatar-breathe");
   await expect(room.locator("[data-room-light]")).toHaveCSS("animation-name", "room-light");
@@ -86,7 +92,7 @@ test("the animation preference controls the scene and mobile reduces the petal c
   await expect(avatar).toHaveCSS("animation-name", "none");
   await expect(page.getByRole("link", { name: "See my work" })).toBeVisible();
   await page.reload();
-  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await expect(toggle).toHaveAccessibleName("Resume room motion");
 });
 
 test("each loose petal falls through the room and flutters", async ({ page }) => {
@@ -119,7 +125,7 @@ test("each loose petal falls through the room and flutters", async ({ page }) =>
   }
 });
 
-test("desktop parallax, edge petals and named interactions keep the real controls usable", async ({
+test("desktop parallax, homepage-only petals and named interactions keep the real controls usable", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -153,13 +159,11 @@ test("desktop parallax, edge petals and named interactions keep the real control
   await project.scrollIntoViewIfNeeded();
   await expect(project).toBeVisible();
   await project.hover();
-  await expect(project.locator("xpath=ancestor::article")).toHaveCSS("translate", "0px -3px");
+  await expect(project.locator("xpath=ancestor::article")).toHaveCSS("translate", "0px -2px");
   await project.click();
   await expect(page.getByRole("link", { name: "Back to Work" })).toBeVisible();
-  await expect(page.locator('[data-petal-plane="front"]').first()).toHaveCSS(
-    "pointer-events",
-    "none",
-  );
+  await expect(page.locator("[data-petal-field]:visible")).toHaveCount(0);
+  await expect(page.locator('[data-petal-field="page"]')).toHaveCount(0);
 });
 
 test("sustained slow frames lower the particle count and turn off parallax", async ({ page }) => {
@@ -198,10 +202,7 @@ test("scroll reveals start from readable content and cancel when the visitor swi
   await projectSection.scrollIntoViewIfNeeded();
   await expect.poll(() => projectSection.evaluate((el) => el.getAnimations().length)).toBe(1);
   await expect(projectSection).toHaveCSS("opacity", "0.99");
-  await page
-    .locator("footer")
-    .getByRole("switch", { name: "Animations" })
-    .evaluate((button: HTMLButtonElement) => button.click());
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(projectSection).toHaveCSS("opacity", "1");
   await expect.poll(() => projectSection.evaluate((el) => el.getAnimations().length)).toBe(0);
 });

@@ -41,15 +41,7 @@ export function resolveTheme(
   return effective;
 }
 
-/** The order the toggle cycles through: light → dark → system → light. */
-export function nextTheme(choice: ThemeChoice | null): ThemeChoice {
-  const effective = choice ?? DEFAULT_THEME_CHOICE;
-  const index = THEMES.indexOf(effective);
-  return THEMES[(index + 1) % THEMES.length] as ThemeChoice;
+/** Toggle from the displayed theme, including the first system-selected visit. */
+export function nextTheme(current: ResolvedTheme): ResolvedTheme {
+  return current === "dark" ? "light" : "dark";
 }
-
-export const THEME_LABELS: Record<ThemeChoice, string> = {
-  light: "Light",
-  dark: "Dark",
-  system: "System",
-};

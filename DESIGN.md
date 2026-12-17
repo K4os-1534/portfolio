@@ -58,7 +58,7 @@ are defined in `styles/tokens.css`.
 - Without JavaScript no attribute is written, and a `prefers-color-scheme`
   block supplies the dark values instead. A test keeps that block identical to
   the real dark theme.
-- The toggle offers **light / dark / system**, persisted in `localStorage`.
+- The header button switches between light and dark. It follows the system until a visitor chooses a theme, then persists that choice in `localStorage`.
 
 ## 3. Typography
 
@@ -67,7 +67,7 @@ contacts a font CDN.
 
 | Family             | Role                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------------- |
-| **Fraunces**       | Headings. Soft, slightly optical; the serif voice of the report                                         |
+| **Fraunces**       | Headings with optical sizing and the softness axis at 90                                                |
 | **DM Sans**        | Body, UI. 16–17.5px at a 1.65 line height                                                               |
 | **JetBrains Mono** | Small uppercase-spaced labels, ids, tags, dates and report fields (`CONFIDENCE: HIGH`). Never for prose |
 | **Caveat**         | Rare handwritten annotations only                                                                       |
@@ -127,8 +127,8 @@ Tokens live in `styles/motion.css`.
 Rules:
 
 - Only `transform` and `opacity` are animated (plus a small `filter: blur` on reveals).
-- `prefers-reduced-motion: reduce` and the site's "Animations" toggle produce the
-  **same** outcome through one switch variable (`--motion-allowed`).
+- A small pause button on Home and the system reduced-motion setting both
+  stop motion. The system setting takes priority over a saved resume choice.
 - Content is never hidden by an animation: reveal states are applied by
   JavaScript after hydration, so the server-rendered page is already complete.
 - Ambient animation pauses when the tab is hidden or the element is off-screen.

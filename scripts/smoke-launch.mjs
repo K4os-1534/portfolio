@@ -46,7 +46,7 @@ function get(path) {
   });
 }
 
-const pages = ["/", "/work", "/credentials", "/writeups", "/about"];
+const pages = ["/", "/work", "/credentials", "/blog", "/about"];
 const images = new Set();
 
 for (const path of pages) {
@@ -96,8 +96,8 @@ for (const path of images) {
 }
 
 for (const [path, destination] of [
-  ["/blog", "/writeups"],
-  ["/blog/tags/legacy/", "/writeups"],
+  ["/writeups", "/blog"],
+  ["/blog/tags/legacy/", "/blog"],
   ["/security", "/"],
   ["/tools/contact-sheet", "/work/tools/contact-sheet"],
   ["/campaigns/paper-trail", "/work/projects/paper-trail"],
@@ -126,7 +126,7 @@ try {
   );
   for (const url of urls) {
     assert.equal(url.origin, canonical);
-    assert(!/^\/(?:admin|api|blog|design|500)(?:\/|$)/.test(url.pathname));
+    assert(!/^\/(?:admin|api|writeups|design|500)(?:\/|$)/.test(url.pathname));
   }
   for (const path of pages) {
     assert(

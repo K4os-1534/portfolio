@@ -217,6 +217,8 @@ test("route handlers validate requests and publish only expected output", async 
   expect(robots).toContain("Sitemap: https://127.0.0.1:3100/sitemap.xml");
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("/credentials");
+  expect(sitemap).toContain("/blog");
+  expect(sitemap).not.toContain("/writeups");
   expect(sitemap).not.toMatch(/\/design|\/admin|editor-area|\/500/);
   expect((await request.get("/unknown-portfolio-route")).status()).toBe(404);
 });
@@ -228,7 +230,7 @@ test("new secondary pages and the open lightbox pass axe", async ({ page }) => {
     "/work/tools/contact-sheet",
     "/work/projects/paper-trail",
     "/about",
-    "/writeups",
+    "/blog",
     "/500",
   ]) {
     for (const colorScheme of ["light", "dark"] as const) {
@@ -300,7 +302,7 @@ test("published writeups are clamped, labeled and limited to approved article li
   );
   try {
     await refresh(request);
-    await page.goto("/writeups");
+    await page.goto("/blog");
     const card = page
       .getByRole("listitem")
       .filter({ has: page.getByRole("heading", { name: "Visible fixture" }) });
@@ -379,7 +381,6 @@ test("Home omits stats for live records and Contact reveals only public fragment
         slug: "r4-image-fixture",
         name: "R4 image fixture",
         purpose: "Verify an approved demo image.",
-        language: "TypeScript",
         status: "Preview",
         long_description_md: "Isolated integration fixture.",
         demo_media_path: paths[0],
@@ -443,6 +444,38 @@ test("Home omits stats for live records and Contact reveals only public fragment
     okay(await db.from("certifications").delete().eq("id", credentialId));
     okay(await db.from("tools").delete().eq("id", toolId));
     okay(await db.from("ctf_events").delete().eq("id", eventId));
+    await refresh(request);
+  }
+});
+
+test("a published level-five skill fills all five dots without a tactic", async ({
+  page,
+  request,
+}) => {
+  const name = "Five-point verification";
+  const row = okay(
+    await db
+      .from("skills")
+      .insert({
+        name,
+        confidence: 5,
+        evidence_note: "Local test evidence",
+        is_sample: true,
+        is_public: true,
+      })
+      .select("id")
+      .single(),
+  );
+  try {
+    await refresh(request);
+    await page.goto("/work");
+    await expect(page.getByText(name)).toBeVisible();
+    const level = page.locator('[data-confidence="5"]').first();
+    await expect(level.locator("span")).toHaveCount(5);
+    await expect(level.locator("span.bg-sage-ink")).toHaveCount(5);
+    await expect(level.locator("..")).toContainText("Proficient");
+  } finally {
+    okay(await db.from("skills").delete().eq("id", row.id));
     await refresh(request);
   }
 });

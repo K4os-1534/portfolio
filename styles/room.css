@@ -246,3 +246,14 @@ html[data-motion="on"] [data-motion-ready] {
     animation-play-state: var(--ambient-play);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-room-pause] {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  [data-room-hero]:not(:hover) [data-room-pause]:not(:focus-visible) {
+    opacity: 0;
+  }
+}

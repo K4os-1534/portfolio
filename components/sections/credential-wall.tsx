@@ -92,6 +92,7 @@ export function CredentialWall({ rows, badges = true }: { rows: Credential[]; ba
     if (view.length > 1) choose(view[(position + view.length + change) % view.length]!.id);
   }
 
+  if (!rows.length) return <EmptyState title="No credentials added yet." />;
   return (
     <div className="flex w-full flex-col gap-6">
       {professional.map((row) => (
@@ -203,7 +204,7 @@ export function CredentialWall({ rows, badges = true }: { rows: Credential[]; ba
         {result.length} {result.length === 1 ? "certificate" : "certificates"} shown
       </p>
       {result.length ? (
-        <ul data-scroll-reveal className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul data-scroll-reveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {result.map((row) => (
             <Card key={row.id} as="li" className="min-w-0">
               <Card.Header>
@@ -217,6 +218,8 @@ export function CredentialWall({ rows, badges = true }: { rows: Credential[]; ba
                 {row.image && row.alt ? (
                   <a
                     href={row.image}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     aria-label={"View certificate " + row.name}
                     onClick={(event) => {
                       event.preventDefault();
@@ -255,15 +258,9 @@ export function CredentialWall({ rows, badges = true }: { rows: Credential[]; ba
       ) : (
         <EmptyState
           title={
-            ctf.length
-              ? "No certificates match those filters."
-              : "No CTF certificates have been published."
+            ctf.length ? "No certificates match those filters." : "No CTF certificates added yet."
           }
-          description={
-            ctf.length
-              ? "Try a different search or clear the filters."
-              : "Check back for upcoming events and results."
-          }
+          description={ctf.length ? "Try a different search or clear the filters." : undefined}
         />
       )}
       <dialog

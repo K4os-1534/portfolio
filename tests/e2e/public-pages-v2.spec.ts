@@ -69,7 +69,15 @@ test("slow navigation shows feedback and no-script visitors get complete pages",
   );
   try {
     await page.locator("main").getByRole("link", { name: "Credentials" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Loading credentials" })).toBeVisible();
+    const spinner = page.getByRole("status").filter({ hasText: "Loading credentials" });
+    await expect(spinner).toBeVisible();
+    const pos = await spinner.boundingBox();
+    expect(Math.abs(pos!.x + pos!.width / 2 - page.viewportSize()!.width / 2)).toBeLessThan(2);
+    expect(Math.abs(pos!.y + pos!.height / 2 - page.viewportSize()!.height / 2)).toBeLessThan(2);
+    await expect(page.locator("#public-navigation-feedback")).toHaveCSS(
+      "backdrop-filter",
+      "blur(5px)",
+    );
   } finally {
     release();
   }

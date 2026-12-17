@@ -13,9 +13,9 @@ export function PublicMotion() {
 
   useEffect(() => {
     const main = document.querySelector<HTMLElement>("#main-content");
-    const room = main?.querySelector<HTMLElement>("[data-room-hero]");
-    const field = room ?? main?.querySelector<HTMLElement>('[data-petal-field="page"]');
-    if (!main || !field || resolvedMotion === "off" || !("IntersectionObserver" in window)) return;
+    // Next can retain an inactive Home tree while another route is visible.
+    const room = pathname === "/" ? main?.querySelector<HTMLElement>("[data-room-hero]") : null;
+    if (!main || resolvedMotion === "off" || !("IntersectionObserver" in window)) return;
 
     const desktop = window.matchMedia("(min-width: 64rem) and (pointer: fine) and (hover: hover)");
     const wind = createWind();
@@ -129,7 +129,8 @@ export function PublicMotion() {
       if (!visible) resetPointer();
       sync();
     });
-    ambientObserver.observe(field);
+    if (room) ambientObserver.observe(room);
+    else sync();
 
     // Entries start from their normal server-rendered styles. Canceling an
     // animation also restores those styles, including when links receive focus.

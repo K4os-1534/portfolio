@@ -7,12 +7,23 @@
 
 @utility public-navigation-feedback {
   position: fixed;
+  inset: 0;
   z-index: var(--z-toast);
-  inset: 4.75rem max(var(--gutter), calc((100% - 70rem) / 2)) auto auto;
   display: grid;
-  justify-items: end;
-  width: min(20rem, calc(100% - 2 * var(--gutter)));
+  place-items: center;
   pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast) ease,
+    visibility 0s var(--duration-fast);
+  &:not(:empty) {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 180ms;
+    background: color-mix(in srgb, var(--bg) 40%, transparent);
+    backdrop-filter: blur(5px);
+  }
 }
 
 @media print {

@@ -42,7 +42,6 @@ export const forms = {
   skills: z
     .object({
       name: title,
-      tactic: title,
       confidence: z.number().int().min(1).max(5),
       evidence_note: paragraph,
       sort_order,
@@ -87,7 +86,6 @@ export const forms = {
       slug: routeSlug,
       name: title,
       purpose: paragraph,
-      language: title,
       status: title,
       features: list(title),
       repo_url: https.nullable(),
@@ -172,7 +170,7 @@ export const entityLabels: Record<Entity, string> = {
   ctf_events: "CTF events",
   tools: "Tools",
   campaigns: "Campaigns",
-  blog_cards: "Writeups",
+  blog_cards: "Blog",
   links: "Links",
 };
 

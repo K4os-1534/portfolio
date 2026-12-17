@@ -31,7 +31,7 @@ export function WriteupCard({
           width={400}
           height={180}
           unoptimized
-          className="h-32 w-full object-cover"
+          className="aspect-16/7 w-full object-cover"
         />
       ) : (
         <WriteupMotif motif={motif} />
@@ -51,6 +51,7 @@ export function WriteupCard({
       <Card.Footer>
         {url && (
           <ButtonLink
+            data-card-link
             href={url}
             target="_blank"
             rel="noopener noreferrer"

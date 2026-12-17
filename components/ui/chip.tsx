@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 /**
  * THE chip. One shape, one size, seven tones.
  *
- * `Chip` is a static label (a tag, a tactic, a confidence word).
+ * `Chip` is a static label (a tag or status).
  * `ChipButton` is the filterable version: a toggle with `aria-pressed`. Its
  * visual height stays 32px, and an invisible pseudo-element grows the hit
  * area to the 44px tap-target floor.

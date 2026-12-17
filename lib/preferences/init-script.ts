@@ -1,4 +1,4 @@
-import { MOTION_ATTRIBUTE, MOTION_STORAGE_KEY, MOTION_STATES } from "./motion";
+import { MOTION_ATTRIBUTE, MOTION_STORAGE_KEY } from "./motion";
 import { THEME_ATTRIBUTE, THEME_CHOICE_ATTRIBUTE, THEME_STORAGE_KEY, THEMES } from "./theme";
 
 /**
@@ -17,7 +17,7 @@ export function buildPreferencesInitScript(): string {
   return `(function () {
   var root = document.documentElement;
   var themes = ${JSON.stringify(THEMES)};
-  var motionStates = ${JSON.stringify(MOTION_STATES)};
+
   var themeKey = ${JSON.stringify(THEME_STORAGE_KEY)};
   var motionKey = ${JSON.stringify(MOTION_STORAGE_KEY)};
   var storedTheme = null;
@@ -37,7 +37,7 @@ export function buildPreferencesInitScript(): string {
   var themeChoice = themes.indexOf(storedTheme) !== -1 ? storedTheme : "system";
   var dark = themeChoice === "dark" || (themeChoice === "system" && systemDark);
   var motionChoice =
-    motionStates.indexOf(storedMotion) !== -1 ? storedMotion : systemReduced ? "off" : "on";
+    systemReduced || storedMotion === "off" ? "off" : "on";
   root.setAttribute(${JSON.stringify(THEME_CHOICE_ATTRIBUTE)}, themeChoice);
   root.setAttribute(${JSON.stringify(THEME_ATTRIBUTE)}, dark ? "dark" : "light");
   root.setAttribute(${JSON.stringify(MOTION_ATTRIBUTE)}, motionChoice);

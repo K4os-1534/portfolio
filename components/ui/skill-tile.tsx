@@ -3,7 +3,7 @@ import { Icon, type IconName } from "./icon";
 import { SampleBadge } from "./sample-badge";
 import { Tooltip } from "./tooltip";
 
-const LEVEL_LABELS = ["Learning", "Practicing", "Independent", "Advanced"] as const;
+const LEVEL_LABELS = ["Learning", "Practicing", "Independent", "Advanced", "Proficient"] as const;
 
 export function SkillTile({
   icon,
@@ -16,7 +16,7 @@ export function SkillTile({
   icon: IconName;
   art?: ReactNode;
   name: string;
-  level: 1 | 2 | 3 | 4;
+  level: 1 | 2 | 3 | 4 | 5;
   evidence: string;
   sample?: boolean;
 }) {
@@ -28,14 +28,15 @@ export function SkillTile({
         <SampleBadge shown={sample} />
       </div>
       <p className="flex items-center gap-2 text-sm text-ink-muted">
-        <span aria-hidden="true" className="flex gap-1">
+        <span className="sr-only">{level} out of 5</span>
+        <span data-confidence={level} aria-hidden="true" className="flex gap-1.5">
           {LEVEL_LABELS.map((label, index) => (
             <span
               key={label}
               className={
                 index < level
-                  ? "size-2 rounded-full bg-sage-ink"
-                  : "size-2 rounded-full border border-line-strong"
+                  ? "size-2.5 rounded-full bg-sage-ink"
+                  : "size-2.5 rounded-full border border-line-strong"
               }
             />
           ))}

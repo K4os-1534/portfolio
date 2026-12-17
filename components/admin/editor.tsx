@@ -38,7 +38,7 @@ const labels: Record<string, string> = {
   url: "URL",
   repo_url: "Repository URL",
   verify_url: "Verification URL",
-  writeup_blog_card_id: "Linked writeup",
+  writeup_blog_card_id: "Linked blog post",
   feature: "Features",
   email_fragments: "Encoded email fragments",
 };
@@ -80,7 +80,8 @@ export function AdminEditor({
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
-  const [dragged, setDragged] = useState<string | null>(null);
+  // Drag events can arrive before a React render. Keep the source synchronous.
+  const dragged = useRef<string | null>(null);
   const flight = useRef(false);
   const draftVersion = useRef(0);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -272,7 +273,7 @@ export function AdminEditor({
         setRows(ordered);
         setVersion(selected);
         setFields(valuesOf(entity, selected));
-        setStatus("Writeup order saved.");
+        setStatus("Blog order saved.");
       } else {
         await adminRequest("reorder", { ids: next.map((row) => row.id) });
         window.location.reload();
@@ -282,7 +283,7 @@ export function AdminEditor({
     } finally {
       flight.current = false;
       setPending(false);
-      setDragged(null);
+      dragged.current = null;
     }
   }
 
@@ -353,7 +354,7 @@ export function AdminEditor({
           value={String(value ?? "")}
           onChange={(event) => onEdit(event.target.value || null)}
         >
-          <option value="">No writeup</option>
+          <option value="">No blog post</option>
           {refs.cards.map((post) => (
             <option key={post.id} value={post.id}>
               {post.label}
@@ -398,6 +399,8 @@ export function AdminEditor({
               }
             : undefined
         }
+        min={name === "confidence" ? 1 : undefined}
+        max={name === "confidence" ? 5 : undefined}
         type={numberFields.has(name) ? "number" : dateFields.has(name) ? "date" : "text"}
         onChange={(event) =>
           onEdit(
@@ -459,15 +462,17 @@ export function AdminEditor({
               onDragStart={(event) => {
                 event.dataTransfer.setData("text/plain", row.id);
                 event.dataTransfer.effectAllowed = "move";
-                setDragged(row.id);
+                dragged.current = row.id;
               }}
-              onDragEnd={() => setDragged(null)}
+              onDragEnd={() => {
+                dragged.current = null;
+              }}
               onDragOver={(event) => {
-                if (dragged) event.preventDefault();
+                if (dragged.current) event.preventDefault();
               }}
               onDrop={(event) => {
                 event.preventDefault();
-                if (dragged) void reorder(dragged, row.id);
+                if (dragged.current) void reorder(dragged.current, row.id);
               }}
             >
               <Button
@@ -623,7 +628,7 @@ export function AdminEditor({
               </p>
               <WriteupCard
                 preview
-                title={String(fields.title ?? "") || "Writeup title"}
+                title={String(fields.title ?? "") || "Blog post title"}
                 description={
                   String(fields.description ?? "") || "The article summary appears here."
                 }
@@ -683,7 +688,7 @@ export function AdminEditor({
             <h2 className="font-serif text-xl">Campaign links</h2>
             {(["tools", "cards"] as const).map((key) => (
               <label key={key} className="w-full">
-                {key === "tools" ? "Related tools" : "Related writeups"}
+                {key === "tools" ? "Related tools" : "Related blog posts"}
                 <select
                   className={fieldClass}
                   multiple

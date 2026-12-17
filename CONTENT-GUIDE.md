@@ -10,11 +10,11 @@ verifiable records.
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Profile      | A one-line public tagline, a short first-person bio and motivation, a broad location if desired, and the approved avatar if replacing the supplied art.                     |
 | Certificates | Exact credential name and issuer, issue date, and the credential-specific HTTPS verification URL. For images, supply a reviewed PNG, JPEG or WebP and descriptive alt text. |
-| CTF events   | Event name and year, optional public team name, platform and confirmed rank. Link to an approved existing writeup when available.                                           |
-| Tools        | Name, slug, one-sentence purpose, language, status, feature list, short usage example, requirements, an approved repository URL and optionally public demo media.           |
-| Campaigns    | Project title and slug, objective, approach, outcome, impact and lessons. Pick the related tools and writeups in the editor and supply any approved public references.      |
-| Skills       | Plain-language skill, level and a brief evidence note backed by a project or artifact.                                                                                      |
-| Writeups     | Exact HTTPS article URL on an approved host, title up to 80 characters, description up to 160, optional tag up to 40, and an optional reviewed cover.                       |
+| CTF events   | Event name and year, optional public team name, platform and confirmed rank. Link to an approved existing blog post when available.                                         |
+| Tools        | Name, slug, one-sentence purpose, status, feature list, short usage example, requirements, an approved repository URL and optionally public demo media.                     |
+| Campaigns    | Project title and slug, objective, approach, outcome, impact and lessons. Pick the related tools and blog posts in the editor and supply any approved public references.    |
+| Skills       | Plain-language skill, confidence from 1 to 5 and a brief evidence note backed by a project or artifact.                                                                     |
+| Blog         | Exact HTTPS article URL on an approved host, title up to 80 characters, description up to 160, optional tag up to 40, and an optional reviewed cover.                       |
 | Links        | Approved GitHub, Hack The Box, TryHackMe, LinkedIn and Discord URLs. For an email link, enter the local part and domain as separate fragments as described in the README.   |
 | CV           | A reviewed PDF up to 5 MiB. Upload it as a private version and publish it from the CV screen after review.                                                                  |
 

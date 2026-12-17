@@ -12,6 +12,11 @@ deployment in the private release notes.
    backups include Storage metadata. Copy the actual files separately. The
    portfolio’s Backup screen exports the content and associated files. Record
    Auth setup, the administrator allowlist and audit retention separately.
+   The migration `20261217021326_simplify_tools_and_skills.sql` removes
+   `tools.language` and `skills.tactic`. Export these values before migrating.
+   Coordinate the new editor and schema release so saves use the same fields.
+   Reverting to the previous editor also requires restoring those columns,
+   their original values and the skill index from the backup.
    [Supabase backup reference](https://supabase.com/docs/guides/platform/backups)
 2. From the release checkout run `supabase link --project-ref PROJECT_REF` with
    the intended project reference. Review `supabase migration list --remote` and
@@ -95,7 +100,7 @@ public check without bypass after promotion.
 
 - Open Home on a desktop and phone. Follow Work to the featured project and a
   tool. Open Credentials, verify the CPTS link or its pending state, and open
-  the external Writeups article. Test the Contact panel, motion preference and
+  the external Blog article. Test the Contact panel, room pause control and
   the approved CV download.
 - Use the canonical HTTPS origin to sign in with MFA. Verify the dashboard and
   download an admin backup. Use the separate Preview project for test writes.
@@ -105,8 +110,8 @@ public check without bypass after promotion.
   alias-only identity. Check the X preview in an account’s post composer when
   available. Use the live URL so platforms can fetch the image.
 - Submit `/sitemap.xml` under the verified property in Google Search Console.
-  Inspect Home, Work, Credentials and Writeups. Confirm redirects from
-  `/blog`, old blog descendants and `/security`, and HTTP 410 for the old
+  Inspect Home, Work, Credentials and Blog. Confirm redirects from
+  `/writeups`, old blog descendants and `/security`, and HTTP 410 for the old
   feed. Sample detail pages carry noindex and stay out of the sitemap.
   [Google sitemap guide](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
 

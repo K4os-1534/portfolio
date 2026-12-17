@@ -10,7 +10,6 @@ import {
 import {
   DEFAULT_THEME_CHOICE,
   THEMES,
-  THEME_LABELS,
   isThemeChoice,
   nextTheme,
   parseStoredTheme,
@@ -47,30 +46,15 @@ describe("theme preference", () => {
     expect(resolveTheme("dark", false)).toBe("dark");
   });
 
-  it("cycles light → dark → system → light", () => {
+  it("alternates between just the two displayed themes", () => {
     expect(nextTheme("light")).toBe("dark");
-    expect(nextTheme("dark")).toBe("system");
-    expect(nextTheme("system")).toBe("light");
-    // With nothing stored the effective choice is "system", so the cycle
-    // continues from there.
-    expect(nextTheme(null)).toBe("light");
+    expect(nextTheme("dark")).toBe("light");
   });
 
-  it("the cycle visits every choice exactly once before repeating", () => {
-    let choice = nextTheme(null);
-    const seen = new Set<string>();
-    for (let i = 0; i < THEMES.length; i += 1) {
-      seen.add(choice);
-      choice = nextTheme(choice);
-    }
-    expect([...seen].sort()).toEqual([...THEMES].sort());
-    expect(choice).toBe(nextTheme(null));
-  });
-
-  it("has a human label for every choice", () => {
-    for (const choice of THEMES) {
-      expect(THEME_LABELS[choice]).toMatch(/^[A-Z][a-z]+$/);
-    }
+  it.each([true, false])("starts from the current system appearance (dark=%s)", (dark) => {
+    const initial = resolveTheme(null, dark);
+    expect(nextTheme(initial)).not.toBe(initial);
+    expect(nextTheme(nextTheme(initial))).toBe(initial);
   });
 });
 
@@ -91,8 +75,8 @@ describe("motion preference", () => {
     }
   });
 
-  it("an explicit choice wins over the system", () => {
-    expect(resolveMotion("on", true)).toBe("on");
+  it("system reduction and an explicit pause both stop motion", () => {
+    expect(resolveMotion("on", true)).toBe("off");
     expect(resolveMotion("off", false)).toBe("off");
   });
 

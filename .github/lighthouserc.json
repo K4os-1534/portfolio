@@ -8,7 +8,7 @@
         "https://127.0.0.1:3100/work",
         "https://127.0.0.1:3100/about",
         "https://127.0.0.1:3100/credentials",
-        "https://127.0.0.1:3100/writeups"
+        "https://127.0.0.1:3100/blog"
       ],
       "settings": { "chromeFlags": "--ignore-certificate-errors" },
       "numberOfRuns": 3

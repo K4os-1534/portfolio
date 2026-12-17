@@ -414,7 +414,6 @@ export type Database = {
           is_sample: boolean;
           name: string;
           sort_order: number;
-          tactic: string;
           updated_at: string;
         };
         ComputedFields: never;
@@ -426,7 +425,6 @@ export type Database = {
           is_sample?: boolean;
           name: string;
           sort_order?: number;
-          tactic: string;
           updated_at?: string;
         };
         Update: {
@@ -437,7 +435,6 @@ export type Database = {
           is_sample?: boolean;
           name?: string;
           sort_order?: number;
-          tactic?: string;
           updated_at?: string;
         };
         Relationships: [];
@@ -450,7 +447,6 @@ export type Database = {
           id: string;
           is_public: boolean;
           is_sample: boolean;
-          language: string;
           long_description_md: string;
           name: string;
           purpose: string;
@@ -469,7 +465,6 @@ export type Database = {
           id?: string;
           is_public?: boolean;
           is_sample?: boolean;
-          language: string;
           long_description_md: string;
           name: string;
           purpose: string;
@@ -487,7 +482,6 @@ export type Database = {
           id?: string;
           is_public?: boolean;
           is_sample?: boolean;
-          language?: string;
           long_description_md?: string;
           name?: string;
           purpose?: string;

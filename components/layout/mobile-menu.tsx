@@ -5,8 +5,6 @@ import { CvLink } from "@/components/layout/cv-link";
 import { Icon } from "@/components/ui/icon";
 import { useEffect, useRef, useState } from "react";
 
-import { MotionToggle } from "@/components/ui/motion-toggle";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { ContactPanel } from "@/components/layout/contact";
 import { SiteNav } from "@/components/layout/site-nav";
 
@@ -81,11 +79,6 @@ export function MobileMenu() {
           <div className="flex flex-wrap gap-3">
             <CvLink />
             <ContactPanel />
-          </div>
-
-          <div className="mt-auto flex flex-col gap-3 border-t border-line pt-5">
-            <ThemeToggle className="self-start" />
-            <MotionToggle />
           </div>
         </div>
       </dialog>

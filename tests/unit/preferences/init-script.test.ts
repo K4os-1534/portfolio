@@ -111,13 +111,13 @@ describe("preferences init script", () => {
     expect(root.getAttribute(MOTION_ATTRIBUTE)).toBe("on");
   });
 
-  it("honours an explicit choice over the system preference, in both directions", () => {
+  it("applies explicit themes and respects reduced motion before first paint", () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, "light");
     window.localStorage.setItem(MOTION_STORAGE_KEY, "on");
     mockMedia(true, true);
     run();
     expect(root.getAttribute(THEME_ATTRIBUTE)).toBe("light");
-    expect(root.getAttribute(MOTION_ATTRIBUTE)).toBe("on");
+    expect(root.getAttribute(MOTION_ATTRIBUTE)).toBe("off");
 
     resetRoot();
     window.localStorage.setItem(THEME_STORAGE_KEY, "dark");

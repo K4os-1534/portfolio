@@ -12,7 +12,7 @@ import { Chip, type ChipTone } from "@/components/ui/chip";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, Loader, PageLoading } from "@/components/ui/feedback";
 import { Icon, type IconName } from "@/components/ui/icon";
-import { MotionToggle } from "@/components/ui/motion-toggle";
+
 import { SectionHeader } from "@/components/ui/section-header";
 import { SkillTile } from "@/components/ui/skill-tile";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -55,7 +55,7 @@ const ICON_GROUPS = [
       ["Home", "home"],
       ["Work", "work"],
       ["Credentials", "award"],
-      ["Writeups", "book"],
+      ["Blog", "book"],
       ["About", "about"],
       ["Contact", "mail"],
       ["Menu", "menu"],
@@ -123,7 +123,6 @@ export default function DesignPage() {
         <Brand />
         <div className="flex flex-wrap items-center gap-3">
           <ThemeToggle />
-          <MotionToggle />
         </div>
       </div>
 

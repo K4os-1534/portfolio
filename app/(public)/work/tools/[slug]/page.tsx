@@ -72,7 +72,6 @@ export default async function Page({ params }: PageProps<"/work/tools/[slug]">) 
       <p>{row.purpose}</p>
       {row.long_description_md && <p>{row.long_description_md}</p>}
       <div className="flex flex-wrap gap-2">
-        <Chip>{row.language}</Chip>
         <Chip>{row.status}</Chip>
       </div>
       {row.features.length > 0 && (
@@ -90,7 +89,7 @@ export default async function Page({ params }: PageProps<"/work/tools/[slug]">) 
           </ul>
         </section>
       )}
-      <section data-scroll-reveal className="flex flex-col items-start gap-5">
+      <section data-scroll-reveal className="flex w-full flex-col items-start gap-5">
         <h2 className="font-serif text-xl">Usage</h2>
         {row.usage_example ? (
           <CopyUsage text={row.usage_example} />

@@ -149,7 +149,7 @@ test("browser password and MFA enrollment enforce AAL2, wrong codes, and replay"
     (
       await direct
         .from("skills")
-        .insert({ name: "Unauthorized", tactic: "Test", confidence: 1, evidence_note: "Blocked" })
+        .insert({ name: "Unauthorized", confidence: 1, evidence_note: "Blocked" })
     ).error?.code,
   ).toBe("42501");
   await page.getByRole("button", { name: "Set up authenticator" }).click();
@@ -215,8 +215,7 @@ test("all editor entities save, update and delete through protected routes", asy
   const drafts = {
     skills: {
       name: prefix + "skill",
-      tactic: "Test",
-      confidence: 3,
+      confidence: 5,
       evidence_note: "Evidence",
       sort_order: 0,
     },
@@ -256,7 +255,6 @@ test("all editor entities save, update and delete through protected routes", asy
       slug: "phase5-tool",
       name: prefix + "tool",
       purpose: "Fixture",
-      language: "Text",
       status: "Prototype",
       features: [],
       repo_url: null,
@@ -519,11 +517,20 @@ test("upload validation strips image metadata and publishes only the selected CV
   if (process.env.PHASE5_BACKUP_PROOF) writeFileSync(process.env.PHASE5_BACKUP_PROOF, archive);
 });
 
-test("editors are keyboard labelled, preview writeup cards, autosave and confirm deletion", async () => {
+test("editors are keyboard labelled, preview Blog cards, autosave and confirm deletion", async () => {
   const page = await signedContext.newPage();
   for (const screen of sectionNames) {
     await page.goto(root + "?screen=" + screen);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    if (screen === "skills") {
+      await expect(page.getByLabel("Tactic")).toHaveCount(0);
+      const confidence = page.getByRole("spinbutton", { name: "Confidence" });
+      await expect(confidence).toHaveAttribute("max", "5");
+      await expect(confidence).toHaveAttribute("min", "1");
+    }
+    if (screen === "tools") await expect(page.getByLabel("Language")).toHaveCount(0);
+    if (screen === "blog_cards")
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Blog");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
     if (!["dashboard", "cv", "audit", "backup"].includes(screen))
@@ -565,7 +572,7 @@ test("editors are keyboard labelled, preview writeup cards, autosave and confirm
   await page.close();
 });
 
-test("Writeups validates input, warns about unsaved work, and saves drag and keyboard ordering", async () => {
+test("Blog validates input, warns about unsaved work, and saves drag and keyboard ordering", async () => {
   const page = await signedContext.newPage();
   const baseUrl = "https://k4os-1534.github.io/posts/r6-admin-fixture/";
   const label = "R6 draft fixture";
@@ -632,15 +639,17 @@ test("Writeups validates input, warns about unsaved work, and saves drag and key
     const second = records
       .getByRole("listitem")
       .filter({ has: page.getByRole("button", { name: secondLabel, exact: true }) });
-    await second.dragTo(first);
-    await expect(page.getByRole("status")).toHaveText("Writeup order saved.");
+    // Reload restores scroll from the form. Keep both rows in view throughout the drag.
+    await first.evaluate((row) => row.scrollIntoView({ block: "center", behavior: "instant" }));
+    await second.dragTo(first, { steps: 12 });
+    await expect(page.getByRole("status")).toHaveText("Blog order saved.");
     await page.reload();
     const labels = () => records.getByRole("listitem").allTextContents();
     expect((await labels()).findIndex((value) => value.includes(secondLabel))).toBeLessThan(
       (await labels()).findIndex((value) => value.includes(label)),
     );
     await records.getByRole("button", { name: `Move ${secondLabel} down` }).press("Enter");
-    await expect(page.getByRole("status")).toHaveText("Writeup order saved.");
+    await expect(page.getByRole("status")).toHaveText("Blog order saved.");
 
     const stale = succeeded(
       await service.from("blog_cards").select("id,updated_at").order("sort_order").order("id"),
@@ -756,10 +765,9 @@ test("sample filtering and dashboard hide-all keep owner records published", asy
     await expect(page.getByRole("status").filter({ hasText: /samples? hidden/ })).toBeVisible();
     await expect(page.getByText("0 published", { exact: true })).toBeVisible();
     await expect(hideAll).toBeDisabled();
-    expect(await (await signedContext.request.get("/writeups")).text()).toContain(
-      "R6 owner fixture",
-    );
-    expect(await (await signedContext.request.get("/writeups")).text()).not.toContain(
+
+    expect(await (await signedContext.request.get("/blog")).text()).toContain("R6 owner fixture");
+    expect(await (await signedContext.request.get("/blog")).text()).not.toContain(
       "R6 sample fixture",
     );
     expect(await (await call(signedContext.request, "hide-samples")).json()).toEqual({ count: 0 });

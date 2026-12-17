@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 
+import { NavigationFeedback } from "./navigation-feedback";
 import { cn } from "@/lib/cn";
 
 /**
@@ -16,7 +17,7 @@ export function Brand({ className }: { readonly className?: string }) {
       href="/"
       className={cn(
         "group inline-flex tab-target items-center gap-3 rounded-sm transition-colors duration-fast ease-gentle",
-        "pr-3 hover:bg-ember-wash active:translate-y-px",
+        "-ml-2 py-1.5 pr-3 pl-2 hover:bg-ember-wash active:translate-y-px",
         className,
       )}
     >
@@ -30,6 +31,7 @@ export function Brand({ className }: { readonly className?: string }) {
         <span className="font-serif text-lg font-semibold text-ink">K4os</span>
       </span>
       <span className="sr-only"> — home</span>
+      <NavigationFeedback label="home" />
     </Link>
   );
 }

@@ -34,7 +34,7 @@ const VARIANTS: Record<ButtonVariant, VariantClasses> = {
   // Raised paper with a visible edge.
   secondary: {
     base: "border border-line-strong bg-surface-raised text-ink",
-    hover: "hover:shadow-sm hover:bg-surface",
+    hover: "hover:shadow-sm hover:bg-ember-wash",
     active: "active:translate-y-px",
   },
   // Quiet; reveals itself on hover.
@@ -155,12 +155,12 @@ export function ButtonLink({
     );
   }
 
-  const openInNewTab = target === "_blank";
+  const destination = /^(?:https?:)?\/\//i.test(href) ? "_blank" : target;
   return (
     <a
       href={href}
-      target={target}
-      rel={openInNewTab ? (rel ?? "noopener noreferrer") : rel}
+      target={destination}
+      rel={destination === "_blank" ? (rel ?? "noopener noreferrer") : rel}
       className={classes}
       aria-busy={loading || undefined}
       {...rest}

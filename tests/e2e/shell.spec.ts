@@ -68,7 +68,7 @@ test.describe("the document", () => {
   test("sends defensive headers on pages, redirects and downloads", async ({ request }) => {
     for (const [path, status] of [
       ["/", 200],
-      ["/blog", 301],
+      ["/writeups", 301],
       ["/feed.xml", 410],
       ["/cv", 200],
       ["/missing-route", 404],
@@ -93,7 +93,7 @@ test.describe("the document", () => {
     requests,
   }, testInfo) => {
     const origin = testInfo.project.use.baseURL!;
-    await page.goto("/writeups");
+    await page.goto("/blog");
     await expect(page.getByRole("heading", { name: "Cap" })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
 

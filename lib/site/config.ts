@@ -42,7 +42,7 @@ export const SITE = {
   alias: "K4os",
   title: "K4os | Red Team Portfolio",
   description:
-    "Tools, projects, credentials and writeups from K4os, a red team student in Pakistan.",
+    "Tools, projects, credentials and blog posts from K4os, a red team student in Pakistan.",
   locale: "en",
   author: "K4os",
 } as const;
@@ -51,7 +51,7 @@ export const NAVIGATION = [
   { href: "/", label: "Home" },
   { href: "/work", label: "Work" },
   { href: "/credentials", label: "Credentials" },
-  { href: "/writeups", label: "Writeups" },
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
 ] as const;
 

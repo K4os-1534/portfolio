@@ -15,7 +15,7 @@ export function CopyUsage({ text }: { text: string }) {
   }
   return (
     <div className="w-full">
-      <pre className="overflow-auto rounded-sm bg-surface p-4 font-mono text-sm">
+      <pre className="overflow-auto rounded-sm bg-surface p-4 font-mono text-sm wrap-anywhere whitespace-pre-wrap">
         <code>{text}</code>
       </pre>
       <div data-needs-js className="mt-2 flex flex-wrap items-center gap-3">

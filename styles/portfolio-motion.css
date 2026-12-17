@@ -17,15 +17,6 @@
     pointer-events: none;
   }
 
-  [data-petal-field="page"] {
-    inset-block-end: auto;
-    height: min(46rem, 100%);
-  }
-
-  [data-public-main]:has([data-room-hero]) > [data-petal-field="page"] {
-    display: none;
-  }
-
   [data-petal-plane] {
     position: absolute;
     inset: 0;
@@ -112,14 +103,6 @@
     animation: petal-flutter calc(var(--petal-duration) * 0.29) ease-in-out var(--petal-delay)
       infinite;
     animation-play-state: var(--ambient-play);
-  }
-
-  [data-petal-field="page"] [data-petal] {
-    translate: calc(var(--wind) * var(--petal-drift) * 4px);
-  }
-
-  html[data-motion="on"] [data-motion-ready] [data-petal-field="page"] [data-petal] {
-    animation-name: edge-petal;
   }
 
   html[data-motion="on"] [data-motion-ready][data-motion-quality="low"] [data-petal-extra] {
@@ -471,22 +454,6 @@
   }
 }
 
-@keyframes edge-petal {
-  0%,
-  100% {
-    transform: translate(0, -10px) rotate(-15deg);
-    opacity: 0;
-  }
-  20%,
-  70% {
-    opacity: 0.57;
-  }
-  99% {
-    transform: translate(0, 54px) rotate(98deg);
-    opacity: 0;
-  }
-}
-
 @keyframes room-arrive {
   from {
     opacity: 0.78;
@@ -670,19 +637,6 @@ html[data-motion="on"]
   :is(button:not([data-lamp-switch]), [data-room-subject] a, a[href="/cv"]):active {
   scale: 0.975;
 }
-html[data-motion="on"] [data-theme-option] svg {
-  transition:
-    rotate 440ms var(--ease-out-soft),
-    scale var(--duration-base) var(--ease-gentle);
-}
-html[data-motion="on"] [data-theme-option="light"][aria-pressed="true"] svg {
-  rotate: 90deg;
-  scale: 1.1;
-}
-html[data-motion="on"] [data-theme-option="dark"][aria-pressed="false"] svg {
-  rotate: -20deg;
-  scale: 0.93;
-}
-:is([data-room-subject] a, [data-theme-option], nav a, a[href="/cv"]):focus-visible {
+:is([data-room-subject] a, [data-theme-switch], nav a, a[href="/cv"]):focus-visible {
   box-shadow: 0 0 0 3px var(--surface);
 }

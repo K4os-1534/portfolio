@@ -12,15 +12,29 @@ export function Loader({ label }: { label: string }) {
 
 export function PageLoading({ label }: { label: string }) {
   return (
-    <div className="flex w-full max-w-80 flex-col gap-3 rounded-lg border border-line bg-surface-raised px-4 py-3 shadow-md">
-      <div role="status" className="flex items-center gap-3 font-medium text-ink">
-        <Avatar pose="blink" className="size-9" />
-        {label}
-      </div>
-      <div className="flex flex-col gap-2" aria-hidden="true">
-        <div className="h-2 w-4/5 rounded-full bg-line" />
-        <div className="h-2 w-3/5 rounded-full bg-line" />
-      </div>
+    <div role="status" className="inline-grid place-items-center">
+      <svg
+        viewBox="0 0 48 48"
+        width="48"
+        height="48"
+        aria-hidden="true"
+        className="animate-spin text-ember-ink [animation-play-state:var(--motion-allowed)]"
+      >
+        <circle
+          cx="24"
+          cy="24"
+          r="19"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          opacity=".18"
+        />
+        <path
+          fill="currentColor"
+          d="M24 4a20 20 0 1 0 20 20c-1 10-9 17-19 17a16 16 0 1 1-1-32 2.5 2.5 0 0 0 0-5Z"
+        />
+      </svg>
+      <span className="sr-only">{label}</span>
     </div>
   );
 }
@@ -31,18 +45,18 @@ export function EmptyState({
   children,
 }: {
   title: string;
-  description: string;
+  description?: string;
   children?: ReactNode;
 }) {
   return (
     <div
       data-empty-state
-      className="flex w-full flex-wrap items-center gap-4 rounded-md border border-line bg-surface px-5 py-4"
+      className="flex w-full items-center gap-3 rounded-md bg-surface px-4 py-3"
     >
-      <Avatar pose="shrug" className="size-16 shrink-0" />
+      <Avatar pose="shrug" className="size-12 shrink-0" />
       <div className="flex min-w-0 flex-col items-start gap-2">
         <p className="font-serif text-lg text-ink">{title}</p>
-        <p className="text-sm text-ink-muted">{description}</p>
+        {description && <p className="text-sm text-ink-muted">{description}</p>}
         {children}
       </div>
     </div>

@@ -7,16 +7,16 @@ import { showSampleBadges } from "@/lib/site/writeups";
 
 export const instant = false;
 export const metadata = {
-  title: "Writeups",
-  description: "Browse K4os’s writeups and open the original articles on the blog.",
-  alternates: { canonical: "/writeups" },
+  title: "Blog",
+  description: "Read K4os’s cybersecurity articles and lab notes.",
+  alternates: { canonical: "/blog" },
 };
 
-export default async function WriteupsPage() {
+export default async function BlogPage() {
   const { writeups } = await getPortfolio();
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="font-serif text-4xl">Writeups</h1>
+      <h1 className="font-serif text-4xl">Blog</h1>
       {writeups.length ? (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {writeups.map((card) => (
@@ -30,10 +30,7 @@ export default async function WriteupsPage() {
           ))}
         </ul>
       ) : (
-        <EmptyState
-          title="No writeups yet"
-          description="New writeups will appear here when they’re published."
-        >
+        <EmptyState title="Nothing published yet.">
           <ButtonLink href={channels.blog} variant="secondary">
             Visit the blog
           </ButtonLink>

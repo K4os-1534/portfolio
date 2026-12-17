@@ -83,7 +83,7 @@ test.describe("home viewport matrix", () => {
 for (const route of [
   "/credentials",
   "/work",
-  "/writeups",
+  "/blog",
   "/about",
   "/work/tools/field-index",
   "/work/tools/contact-sheet",

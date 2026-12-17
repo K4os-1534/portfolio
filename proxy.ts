@@ -111,6 +111,7 @@ export const config = {
      * Those paths are not documents and need no policy.
      */
     "/blog/:path*",
+    "/writeups/:path*",
     "/((?!_next/static|_next/image|api/admin/|[^/]+\\.[^/]+$).*)",
   ],
 };

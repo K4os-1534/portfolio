@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Dashboard } from "@/components/admin/dashboard";
-import { PreferenceControls } from "@/components/layout/preference-controls";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { Login, Logout, Mfa } from "@/components/admin/auth";
@@ -62,7 +62,10 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     >
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface px-5 py-5 shadow-sm sm:px-7">
         <h1 className="font-serif text-3xl">{title}</h1>
-        <Logout area={area} />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Logout area={area} />
+        </div>
       </header>
       <nav
         aria-label="Admin sections"
@@ -96,7 +99,6 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       ) : (
         <Dashboard client={session.client} area={area} />
       )}
-      <PreferenceControls className="flex-row flex-wrap items-center border-t border-line pt-4" />
     </main>
   );
 }

@@ -21,7 +21,7 @@ export default async function WorkPage() {
   const { data } = await getPortfolio();
   const badges = showSampleBadges();
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-8 sm:gap-10">
       <h1 className="font-serif text-4xl">Work</h1>
       <section data-scroll-reveal aria-labelledby="tools-title" className="flex flex-col gap-4">
         <h2 id="tools-title" className="font-serif text-2xl">
@@ -33,7 +33,7 @@ export default async function WorkPage() {
         <h2 id="projects-title" className="font-serif text-2xl">
           Projects
         </h2>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2">
           {data.campaigns.map((project) => (
             <Card key={project.slug} interactive>
               <ProjectCover />
@@ -45,7 +45,7 @@ export default async function WorkPage() {
               </Card.Body>
               <Card.Footer>
                 <SampleBadge shown={badges && project.is_sample !== false} />
-                <ButtonLink href={projectHref(project.slug)} variant="secondary">
+                <ButtonLink data-card-link href={projectHref(project.slug)} variant="secondary">
                   Open project
                   <NavigationFeedback label={`${project.title}`} />
                 </ButtonLink>
@@ -53,36 +53,26 @@ export default async function WorkPage() {
             </Card>
           ))}
         </div>
-        {!data.campaigns.length && (
-          <EmptyState
-            title="No projects yet"
-            description="New projects will appear here when they’re published."
-          />
-        )}
+        {!data.campaigns.length && <EmptyState title="Projects will appear here soon." />}
       </section>
       <section data-scroll-reveal aria-labelledby="skills-title" className="flex flex-col gap-4">
         <h2 id="skills-title" className="font-serif text-2xl">
           Skills
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {data.skills.map((skill) => (
+          {data.skills.map((skill, index) => (
             <SkillTile
               key={skill.name}
               icon="terminal"
-              art={<SkillArt kind={skill.tactic === "Reconnaissance" ? "mapping" : "evidence"} />}
+              art={<SkillArt kind={index % 2 === 0 ? "mapping" : "evidence"} />}
               name={skill.name}
-              level={skill.confidence === 5 ? 4 : skill.confidence}
+              level={skill.confidence}
               evidence={skill.evidence_note}
               sample={badges && skill.is_sample !== false}
             />
           ))}
         </div>
-        {!data.skills.length && (
-          <EmptyState
-            title="No skill notes yet"
-            description="Skill notes will appear here when they’re published."
-          />
-        )}
+        {!data.skills.length && <EmptyState title="No skill notes yet." />}
       </section>
     </div>
   );

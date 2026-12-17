@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { NavigationFeedback } from "@/components/layout/navigation-feedback";
 import { ProjectCover } from "@/components/illustrations/catalog-art";
 import { routeSlug } from "@/lib/site/request";
 import { notFound } from "next/navigation";
@@ -47,12 +49,13 @@ export default async function Page({ params }: PageProps<"/work/projects/[slug]"
         <ul>
           {row.tool_records.map((tool) => (
             <li key={tool.slug}>
-              <a
+              <Link
                 className="inline-flex tab-target items-center text-ember-ink underline"
                 href={`/work/tools/${tool.slug}`}
               >
                 {tool.name}
-              </a>
+                <NavigationFeedback label={tool.name} />
+              </Link>
             </li>
           ))}
         </ul>
@@ -63,7 +66,7 @@ export default async function Page({ params }: PageProps<"/work/projects/[slug]"
         <h2 className="font-serif text-xl">Lessons</h2>
         <p>{row.lessons ?? "No lessons have been published for this project."}</p>
         <section data-scroll-reveal className="flex flex-col items-start gap-5">
-          <h2 className="font-serif text-xl">Related writeups</h2>
+          <h2 className="font-serif text-xl">Related posts</h2>
           {row.related_writeups?.length ? (
             <ul>
               {row.related_writeups.map((card) => (
@@ -81,7 +84,7 @@ export default async function Page({ params }: PageProps<"/work/projects/[slug]"
               ))}
             </ul>
           ) : (
-            <p>No related writeups have been published.</p>
+            <p>No related posts have been published.</p>
           )}
         </section>
       </section>

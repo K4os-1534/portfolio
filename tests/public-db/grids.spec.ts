@@ -52,10 +52,10 @@ for (const count of [0, 1, 100]) {
     await expect(page.locator("#tools li")).toHaveCount(count);
     await expect(page.locator("#certificates li")).toHaveCount(count);
     if (count === 0) {
-      await expect(page.locator("#tools [data-empty-state]")).toContainText("No tools yet");
-      await expect(page.locator("#certificates")).toContainText(
-        "No CTF certificates have been published.",
+      await expect(page.locator("#tools [data-empty-state]")).toContainText(
+        "No tools published yet.",
       );
+      await expect(page.locator("#certificates")).toContainText("No credentials added yet.");
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });

@@ -15,7 +15,7 @@ export function Tooltip({ label, description }: { label: string; description: st
       <button
         type="button"
         aria-describedby={id}
-        className="tab-target cursor-help rounded-sm text-ember-ink underline decoration-dotted underline-offset-4"
+        className="tab-target cursor-pointer rounded-sm text-ember-ink underline decoration-dotted underline-offset-4"
         onKeyDown={(event) => {
           if (event.key === "Escape") setDismissed(true);
         }}

@@ -241,10 +241,10 @@
   h3,
   h4 {
     font-family: var(--font-serif);
-    font-weight: 500;
+    font-weight: 520;
     font-optical-sizing: auto;
     font-variation-settings:
-      "SOFT" 60,
+      "SOFT" 90,
       "WONK" 0;
     text-wrap: balance;
   }
@@ -278,7 +278,11 @@
     color: inherit;
   }
 
-  summary {
+  summary,
+  button:enabled,
+  select:enabled,
+  input:is([type="checkbox"], [type="radio"], [type="submit"]):enabled,
+  [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }
 
@@ -320,7 +324,7 @@
 /* Preference controls                                                 */
 /*                                                                     */
 /* The server cannot know a visitor's stored choice, so the selected   */
-/* look of these two controls is driven by the <html> attributes the   */
+/* look of the theme button is driven by the <html> attributes the   */
 /* pre-paint script writes. That keeps the first paint correct and     */
 /* keeps hydration exact.                                             */
 /* ------------------------------------------------------------------ */
@@ -331,84 +335,15 @@ html:not(.js) [data-needs-js] {
   display: none;
 }
 
-@layer components {
-  [data-theme-option] {
-    color: var(--text-muted);
-    transition:
-      color var(--duration-fast) var(--ease-gentle),
-      background-color var(--duration-fast) var(--ease-gentle),
-      box-shadow var(--duration-fast) var(--ease-gentle);
-  }
-
-  @media (hover: hover) {
-    [data-theme-option]:hover,
-    [data-force-hover] [data-theme-option] {
-      color: var(--text);
-      background-color: var(--ember-wash);
-    }
-  }
-
-  :is(
-    html[data-theme-choice="light"] [data-theme-option="light"],
-    html[data-theme-choice="dark"] [data-theme-option="dark"],
-    html[data-theme-choice="system"] [data-theme-option="system"]
-  ) {
-    color: var(--text);
-  }
-
-  [data-theme-selector] {
-    position: relative;
-    isolation: isolate;
-  }
-  [data-theme-selector]::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0.125rem auto 0.125rem 0.125rem;
-    width: calc((100% - 0.5rem) / 3);
-    border-radius: calc(var(--radius-sm) - 2px);
-    background-color: var(--surface-raised);
-    box-shadow: var(--shadow-sm);
-    transition: translate var(--duration-base) var(--ease-out-soft);
-  }
-  html[data-theme-choice="dark"] [data-theme-selector]::before {
-    translate: calc(100% + 0.125rem);
-  }
-  html[data-theme-choice="system"] [data-theme-selector]::before {
-    translate: calc(200% + 0.25rem);
-  }
-
-  [data-motion-track] {
-    background-color: var(--border);
-    transition: background-color var(--duration-base) var(--ease-out-soft);
-  }
-
-  [data-motion-knob] {
-    background-color: var(--text);
-    transform: translateX(0);
-    transition: transform var(--duration-base) var(--ease-out-soft);
-  }
-
-  html[data-motion="on"] [data-motion-track] {
-    background-color: var(--ember);
-  }
-
-  html[data-motion="on"] [data-motion-knob] {
-    background-color: var(--on-ember);
-    transform: translateX(16px);
-  }
-
-  [data-motion-state="on"] {
-    display: none;
-  }
-
-  html[data-motion="on"] [data-motion-state="on"] {
-    display: inline;
-  }
-
-  html[data-motion="on"] [data-motion-state="off"] {
-    display: none;
-  }
+[data-theme-switch] svg {
+  transition:
+    rotate var(--duration-base) var(--ease-gentle),
+    opacity var(--duration-fast) var(--ease-gentle);
+}
+html[data-theme="light"] [data-theme-switch] svg:first-child,
+html[data-theme="dark"] [data-theme-switch] svg:last-child {
+  rotate: -60deg;
+  opacity: 0;
 }
 
 /* ------------------------------------------------------------------ */

@@ -27,7 +27,6 @@ export const channels = {
 interface Skill {
   is_sample?: boolean;
   name: string;
-  tactic: string;
   confidence: 1 | 2 | 3 | 4 | 5;
   evidence_note: string;
   sort_order: number;
@@ -40,7 +39,6 @@ interface Tool {
   slug: string;
   name: string;
   purpose: string;
-  language: string;
   features: string[];
   repo_url: string | null;
   demo_media_path: string | null;
@@ -103,7 +101,6 @@ export const sampleData: PortfolioContent = {
   skills: [
     {
       name: "Asset mapping",
-      tactic: "Reconnaissance",
       confidence: 3,
       evidence_note:
         "An annotated inventory pairs each observed service with the note that identified it.",
@@ -111,7 +108,6 @@ export const sampleData: PortfolioContent = {
     },
     {
       name: "Reading event logs",
-      tactic: "Execution",
       confidence: 2,
       evidence_note:
         "A lab notebook matches process start times with the activity recorded in a test session.",
@@ -123,7 +119,6 @@ export const sampleData: PortfolioContent = {
       slug: "field-index",
       name: "Field Index",
       purpose: "Keep observations from a scoped assessment attached to their evidence.",
-      language: "Python",
       features: ["Evidence tags", "Markdown export"],
       usage_example: "field-index notes.json --format markdown",
       requirements: ["Python 3"],
@@ -138,7 +133,6 @@ export const sampleData: PortfolioContent = {
       slug: "contact-sheet",
       name: "Contact Sheet",
       purpose: "Compare an image with the copies produced by resizing or exporting it.",
-      language: "Python",
       features: ["Thumbnail sheets", "Metadata comparison"],
       usage_example: "contact-sheet original.png export.png",
       requirements: ["Python 3"],

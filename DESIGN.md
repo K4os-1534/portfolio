@@ -1,4 +1,4 @@
-# Design system — Matcha & Sand with Ember
+# Matcha & Sand design system with Ember
 
 > The reference for every visual decision on the site. If a value is here, it
 > lives in code as a token and is enforced by a test. If a value is not here, it
@@ -102,12 +102,12 @@ Fluid: each step interpolates linearly between its size at 360px and its size at
 
 ## 5. Radius, borders, shadows, stacking
 
-| Scale   | Values                                                                                                                                                     |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Radius  | `sm` 12px (buttons, chips, inputs) · `md` 16px (cards) · `lg` 24px (panels, hero) · `full` (avatars, round buttons)                                        |
-| Border  | 1px `--border` decorative · 1px `--border-strong` for form controls                                                                                        |
-| Shadow  | `sm`, `md`, `lg` — always `--shadow-rgb` tinted, warm brown in light, deep warm charcoal in dark. Never grey, never black, never a glow on the light theme |
-| Z-index | `raised` 10 · `sticky` 30 · `header` 40 · `overlay` 50 · `modal` 60 · `toast` 70                                                                           |
+| Scale   | Values                                                                                                                                                    |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Radius  | `sm` 12px (buttons, chips, inputs) · `md` 16px (cards) · `lg` 24px (panels, hero) · `full` (avatars, round buttons)                                       |
+| Border  | 1px `--border` decorative · 1px `--border-strong` for form controls                                                                                       |
+| Shadow  | `sm`, `md`, `lg`, always `--shadow-rgb` tinted, warm brown in light, deep warm charcoal in dark. Never grey, never black, never a glow on the light theme |
+| Z-index | `raised` 10 · `sticky` 30 · `header` 40 · `overlay` 50 · `modal` 60 · `toast` 70                                                                          |
 
 ## 6. Motion
 
@@ -148,8 +148,7 @@ component's artwork when commissioning a new rendering. Keep the owner's source 
 and the SVG's independent body, head, ink, eye, pupil, blush and stripe
 layers. Run `node --import tsx scripts/render-brand.tsx` to regenerate the
 standalone trace, favicon PNGs, Apple icon, share image and grain tile.
-The generated share image shows K4os in the golden-hour room. The
-[artwork handoff](CONTENT-GUIDE.md#artwork-handoff) lists the replaceable slots.
+The generated share image shows K4os in the golden-hour room.
 
 ## 8. Contrast record
 
@@ -216,10 +215,10 @@ listed so that the decision is explicit.
 | `focus-ring-on-clay-subtle`<br>`#8f3b34` on `#ecd6c4`       | Focus ring                                                        | 5.27              | 4.87              | 3.0:1   |
 | `confidence-bar-fill-on-track`<br>`#4f6043` on `#f6efdf`    | Confidence bar fill against its track                             | 5.94              | 6.74              | 3.0:1   |
 | `accent-marker-on-highlight`<br>`#7a4e36` on `#ecd6c4`      | Accent marker against its highlight                               | 5.04              | 6.06              | 3.0:1   |
-| `border-on-bg`<br>`#cbbba1` on `#e6d9c3`                    | Decorative card and divider borders                               | 1.35 (decorative) | 1.55 (decorative) | —       |
-| `border-on-surface`<br>`#cbbba1` on `#efe5d2`               | Decorative card and divider borders                               | 1.51 (decorative) | 1.37 (decorative) | —       |
-| `sage-on-bg`<br>`#7a8b6a` on `#e6d9c3`                      | Decorative fills only; never carries or is information on its own | 2.63 (decorative) | 6.68 (decorative) | —       |
-| `clay-on-bg`<br>`#b8836a` on `#e6d9c3`                      | Decorative accent strokes only; never text (2.3:1 on sand)        | 2.32 (decorative) | 6.79 (decorative) | —       |
+| `border-on-bg`<br>`#cbbba1` on `#e6d9c3`                    | Decorative card and divider borders                               | 1.35 (decorative) | 1.55 (decorative) | N/A     |
+| `border-on-surface`<br>`#cbbba1` on `#efe5d2`               | Decorative card and divider borders                               | 1.51 (decorative) | 1.37 (decorative) | N/A     |
+| `sage-on-bg`<br>`#7a8b6a` on `#e6d9c3`                      | Decorative fills only; never carries or is information on its own | 2.63 (decorative) | 6.68 (decorative) | N/A     |
+| `clay-on-bg`<br>`#b8836a` on `#e6d9c3`                      | Decorative accent strokes only; never text (2.3:1 on sand)        | 2.32 (decorative) | 6.79 (decorative) | N/A     |
 
 <!-- contrast-table:end -->
 

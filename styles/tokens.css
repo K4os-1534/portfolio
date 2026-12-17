@@ -1,5 +1,5 @@
 /*
- * DESIGN TOKENS — "Matcha & Sand" (light) and "Matcha Night" (dark).
+ * DESIGN TOKENS - "Matcha & Sand" (light) and "Matcha Night" (dark).
  *
  * This file is the ONLY place in the codebase where a colour value may be
  * written. Components consume the variables (through Tailwind utilities such
@@ -21,7 +21,7 @@
   /* Type scale: fluid. Ratio 1.2 at 360px growing to 1.25 at 1440px; every
      step interpolates linearly between those two widths. tests/unit/design
      checks that each clamp() is continuous and that the steps never cross. */
-  --text-xs: 0.75rem; /* 12 — mono labels only */
+  --text-xs: 0.75rem; /* 12 - mono labels only */
   --text-sm: 0.875rem; /* 14 */
   --text-base: clamp(1rem, 0.9688rem + 0.1389vw, 1.0938rem); /* 16 → 17.5 */
   --text-lg: clamp(1.1875rem, 1.125rem + 0.2778vw, 1.375rem); /* 19 → 22 */
@@ -86,7 +86,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* LIGHT — Matcha & Sand (the default; also the no-JavaScript fallback) */
+/* LIGHT - Matcha & Sand (the default; also the no-JavaScript fallback) */
 /* ------------------------------------------------------------------ */
 
 :root,
@@ -177,7 +177,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* DARK — Matcha Night                                                 */
+/* DARK - Matcha Night                                                 */
 /* ------------------------------------------------------------------ */
 
 [data-theme="dark"] {

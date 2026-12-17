@@ -85,8 +85,6 @@ test("the animation preference controls the scene and mobile reduces the petal c
   });
   await page.getByRole("button", { name: "Desk lamp" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-blinked", "true", { timeout: 3000 });
-  await page.mouse.move(310, 180);
-  expect(await room.evaluate((el) => el.style.getPropertyValue("--room-x"))).toBe("");
   await toggle.click();
   await expect(petals).toHaveCount(0);
   await expect(avatar).toHaveCSS("animation-name", "none");
@@ -125,17 +123,25 @@ test("each loose petal falls through the room and flutters", async ({ page }) =>
   }
 });
 
-test("desktop parallax, homepage-only petals and named interactions keep the real controls usable", async ({
+test("the desk and backdrop stay fixed as the pointer moves and controls stay usable", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const room = page.locator("[data-room-hero]");
   await expect(room.locator("[data-petal]:visible")).toHaveCount(6);
+  const positions = () =>
+    room.locator("[data-room-scenery], [data-reflection]:visible").evaluateAll((layers) =>
+      layers.map((layer) => {
+        const { x, y } = layer.getBoundingClientRect();
+        return [x, y];
+      }),
+    );
+  const before = await positions();
+  expect(before).toHaveLength(3);
   await room.hover({ position: { x: 120, y: 100 } });
-  await expect
-    .poll(() => room.evaluate((el) => Number.parseFloat(el.style.getPropertyValue("--room-x"))))
-    .toBeLessThan(-1);
+  await page.mouse.move(1100, 520, { steps: 12 });
+  expect(await positions()).toEqual(before);
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   const underline = await nav
     .getByRole("link", { name: "Home" })
@@ -166,7 +172,7 @@ test("desktop parallax, homepage-only petals and named interactions keep the rea
   await expect(page.locator('[data-petal-field="page"]')).toHaveCount(0);
 });
 
-test("sustained slow frames lower the particle count and turn off parallax", async ({ page }) => {
+test("sustained slow frames lower the particle count", async ({ page }) => {
   await page.addInitScript(() => {
     window.requestAnimationFrame = (callback) =>
       window.setTimeout(() => callback(performance.now()), 34);
@@ -177,9 +183,6 @@ test("sustained slow frames lower the particle count and turn off parallax", asy
   const main = page.locator("[data-public-main]");
   await expect(main).toHaveAttribute("data-motion-quality", "low", { timeout: 9000 });
   await expect(main.locator('[data-petal-field="room"] [data-petal]:visible')).toHaveCount(3);
-  const room = main.locator("[data-room-hero]");
-  await room.hover({ position: { x: 100, y: 100 } });
-  expect(await room.evaluate((el) => el.style.getPropertyValue("--room-x"))).toBe("");
   await expect(page.getByRole("link", { name: "See my work" })).toBeVisible();
 });
 

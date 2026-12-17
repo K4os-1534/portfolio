@@ -10,11 +10,11 @@ export const DESIGN_DOC_PATH = "DESIGN.md";
 
 function ratioCell(result: PairResult): string {
   if (result.minimum === null) return `${result.ratio.toFixed(2)} (decorative)`;
-  return result.passes ? result.ratio.toFixed(2) : `**${result.ratio.toFixed(2)} — FAILS**`;
+  return result.passes ? result.ratio.toFixed(2) : `**${result.ratio.toFixed(2)} (fails)**`;
 }
 
 function minimumLabel(result: PairResult): string {
-  return result.minimum === null ? "—" : `${result.minimum.toFixed(1)}:1`;
+  return result.minimum === null ? "N/A" : `${result.minimum.toFixed(1)}:1`;
 }
 
 /** The table as plain Markdown, before formatting. */

@@ -30,7 +30,7 @@ export function Brand({ className }: { readonly className?: string }) {
       <span className="flex flex-col gap-1 leading-none">
         <span className="font-serif text-lg font-semibold text-ink">K4os</span>
       </span>
-      <span className="sr-only"> — home</span>
+      <span className="sr-only"> home</span>
       <NavigationFeedback label="home" />
     </Link>
   );

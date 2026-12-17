@@ -2,8 +2,8 @@
  * Regenerate `lib/design/tokens.generated.ts` from `styles/tokens.css`.
  *
  * `styles/tokens.css` stays the single source of truth. Server-side code that
- * cannot read a CSS variable — an Open Graph image, a browser theme colour, a
- * syntax theme — imports the generated constants instead of repeating values.
+ * cannot read CSS variables imports these constants for Open Graph images,
+ * browser theme colours and syntax highlighting.
  *
  *   pnpm design:sync
  *

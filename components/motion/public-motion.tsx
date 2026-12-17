@@ -17,7 +17,6 @@ export function PublicMotion() {
     const room = pathname === "/" ? main?.querySelector<HTMLElement>("[data-room-hero]") : null;
     if (!main || resolvedMotion === "off" || !("IntersectionObserver" in window)) return;
 
-    const desktop = window.matchMedia("(min-width: 64rem) and (pointer: fine) and (hover: hover)");
     const wind = createWind();
     const gaze = room ? roomGaze(room) : null;
     const reveals = new Map<Element, Animation>();
@@ -31,21 +30,6 @@ export function PublicMotion() {
     let slowFrames = 0;
     let lastWind = "";
     let reportedTiming = false;
-    let pointerX = 0;
-    let pointerY = 0;
-    let x = 0;
-    let y = 0;
-
-    const resetPointer = () => {
-      gaze?.center();
-      pointerX = 0;
-      pointerY = 0;
-      x = 0;
-      y = 0;
-      room?.style.removeProperty("--room-x");
-      room?.style.removeProperty("--room-y");
-    };
-
     const update = (time: number) => {
       const delta = previous ? time - previous : 0;
       previous = time;
@@ -63,7 +47,7 @@ export function PublicMotion() {
           if (slowFrames >= 8) {
             degraded.current = true;
             main.dataset.motionQuality = "low";
-            resetPointer();
+            gaze?.center();
           }
           sampleSum = samples = slowFrames = 0;
         }
@@ -74,14 +58,6 @@ export function PublicMotion() {
       if (breeze !== lastWind) {
         main.style.setProperty("--wind", breeze);
         lastWind = breeze;
-      }
-      if (room && desktop.matches && !degraded.current) {
-        if (Math.abs(x - pointerX) > 0.025 || Math.abs(y - pointerY) > 0.025) {
-          x += (pointerX - x) * 0.09;
-          y += (pointerY - y) * 0.09;
-          room.style.setProperty("--room-x", `${x.toFixed(2)}px`);
-          room.style.setProperty("--room-y", `${y.toFixed(2)}px`);
-        }
       }
       frame = requestAnimationFrame(update);
     };
@@ -102,31 +78,11 @@ export function PublicMotion() {
       }
     };
 
-    function point(event: PointerEvent) {
-      if (
-        !room ||
-        !visible ||
-        !desktop.matches ||
-        degraded.current ||
-        event.pointerType !== "mouse"
-      )
-        return;
-      gaze?.point(event.clientX, event.clientY);
-      const rect = room.getBoundingClientRect();
-      pointerX = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
-      pointerY = ((event.clientY - rect.top) / rect.height - 0.5) * 8;
-    }
-
-    const settlePointer = () => {
-      gaze?.center();
-      pointerX = pointerY = 0;
-    };
-
     main.dataset.motionReady = "";
     if (degraded.current) main.dataset.motionQuality = "low";
     const ambientObserver = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? false;
-      if (!visible) resetPointer();
+      if (!visible) gaze?.center();
       sync();
     });
     if (room) ambientObserver.observe(room);
@@ -173,9 +129,6 @@ export function PublicMotion() {
 
     document.addEventListener("visibilitychange", sync);
     main.addEventListener("focusin", focus);
-    room?.addEventListener("pointermove", point, { passive: true });
-    room?.addEventListener("pointerleave", settlePointer);
-    desktop.addEventListener("change", resetPointer);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -185,10 +138,6 @@ export function PublicMotion() {
       revealObserver.disconnect();
       document.removeEventListener("visibilitychange", sync);
       main.removeEventListener("focusin", focus);
-      room?.removeEventListener("pointermove", point);
-      room?.removeEventListener("pointerleave", settlePointer);
-      desktop.removeEventListener("change", resetPointer);
-      resetPointer();
       document.documentElement.removeAttribute("data-motion-visible");
       delete main.dataset.motionRunning;
       delete main.dataset.motionReady;

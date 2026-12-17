@@ -134,8 +134,8 @@
   [data-room-hero] [data-room-scenery="desk"] {
     top: auto;
     /* WebKit can shrink the specified width when max-height caps the aspect ratio. */
-    width: var(--desk-width, 100%);
-    min-width: var(--desk-width, 100%);
+    width: 100%;
+    min-width: 100%;
     aspect-ratio: 440 / 720;
     max-height: 100%;
     z-index: 1;
@@ -329,30 +329,9 @@
   }
 
   @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
-    html[data-motion="on"]
-      [data-motion-ready]:not([data-motion-quality="low"])
-      [data-room-scenery] {
-      inset: -7px;
-      will-change: transform;
-    }
-
     html[data-motion="on"] [data-motion-ready]:not([data-motion-quality="low"]) [data-room-format] {
       /* Keep the static SVG filters separate from the moving props. */
       will-change: transform;
-    }
-
-    html[data-motion="on"]
-      [data-motion-ready]:not([data-motion-quality="low"])
-      [data-room-scenery="back"] {
-      transform: translate3d(var(--room-x, 0px), var(--room-y, 0px), 0);
-    }
-
-    html[data-motion="on"]
-      [data-motion-ready]:not([data-motion-quality="low"])
-      [data-room-scenery="desk"] {
-      top: auto;
-      --desk-width: calc(100% + 14px);
-      transform: translate3d(calc(var(--room-x, 0px) * -0.75), calc(var(--room-y, 0px) * -0.7), 0);
     }
   }
 

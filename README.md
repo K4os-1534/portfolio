@@ -6,8 +6,7 @@ and start the local site with `pnpm dev`. The development-only component gallery
 Run `pnpm check` for types, lint, formatting and unit tests. Install browser dependencies with
 `pnpm exec playwright install --with-deps`, then run `pnpm test:e2e --workers=2` and
 `pnpm exec playwright test -c playwright.gallery.config.ts`. Browser tests build and serve
-the app over local HTTPS. The [foundation report](docs/reports/phase-01-foundation.md) records
-the WebKit setup used on this workstation.
+the app over local HTTPS.
 
 The sample preview and development seed share the fixtures in `lib/content/`. Keep the published
 portfolio alias-only. Supply a public credential verification URL and approved contact handles
@@ -39,7 +38,6 @@ and publishable key from `supabase status` for the typed client.
 After editing migrations, run `pnpm db:types` against the migrated schema. Keep RLS policy changes
 in migrations whose names end in `_access.sql`, and regenerate the review copy with
 `pnpm db:export-policies`. Run `pnpm db:seed` after editing the shared sample fixtures.
-The [Phase 3 verification report](docs/reports/phase-03-database.md) describes permissions and evidence.
 
 ## Public content and cache
 
@@ -128,8 +126,7 @@ Run the legacy archive converter as a dry run before retiring the old tables.
 node --import tsx scripts/convert-writeups.ts archive/pre-redesign
 ```
 
-See the [R2 verification report](docs/reports/redesign-r2-structure.md) for the
-migration order, counts and reversal procedure.
+The original migrations and rollback scripts are in `supabase/migrations/` and `supabase/rollback/`.
 
 ## Public Contact
 
@@ -157,8 +154,7 @@ layout shift and particle counts at mobile and desktop widths in both themes.
 
 ## Hardening and QA
 
-The [security verification checklist](SECURITY-TESTING.md) maps the local checks
-to their tests. Run the production Playwright and axe suite with
+Run the production Playwright and axe suite with
 `pnpm test:e2e`. Use the gallery config separately for the development-only
 `/design` route.
 
@@ -177,8 +173,8 @@ same values with `node scripts/check-browser-secrets.mjs` to check that they
 didn't reach the browser assets. Gitleaks scans the built assets and Git history
 separately.
 
-## Release handoff
+## Hosted smoke tests
 
-Use the [launch kit](LAUNCH.md) for the staged deployment, local and hosted
-smoke commands, social checks, rollback, and announcement checklist. The
-[content guide](CONTENT-GUIDE.md) lists the exact owner inputs and artwork slots.
+Run `node scripts/smoke-launch.mjs https://portfolio.example` with the deployed
+URL. For a staging deployment, set `SMOKE_CANONICAL_ORIGIN` to the production
+origin. Set `SMOKE_REQUIRE_OWNER_CV=1` to require an approved CV.

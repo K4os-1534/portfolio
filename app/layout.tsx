@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
     default: SITE.title,
-    template: `%s — ${SITE.alias}`,
+    template: `%s | ${SITE.alias}`,
   },
   description: SITE.description,
   applicationName: SITE.alias,
@@ -49,15 +49,13 @@ function token(name: string, theme: "light" | "dark" = "light"): string {
  * response, and a nonce in a cached page would be readable by anyone who
  * fetches that page, which defeats it. So this layout reads the request
  * headers, nothing can be prerendered, and the routes are explicitly allowed
- * to render per request. Speed comes from caching data, not HTML
- * (see DECISIONS D-08). Route handlers such as the feed and sitemap are not
- * affected and stay cacheable.
+ * to render per request. We cache the data separately. Route handlers
+ * such as the sitemap stay cacheable.
  */
 export const instant = false;
 
 /**
- * Root layout: the document itself. Everything that must exist on every page
- * lives here and nothing else does — fonts, the pre-paint preference script,
+ * The shared document includes fonts, the pre-paint preference script,
  * the preference runtime, the skip link and the paper grain. Page chrome
  * (navigation, footer) belongs to the layouts below this one.
  */

@@ -8,7 +8,6 @@ export function roomGaze(room: HTMLElement) {
   let returnAt = 0;
   let blinkEnd = 0;
   let elapsed = 0;
-  let pointerUntil = 0;
 
   function blink(double = false) {
     if (blinkEnd) return;
@@ -25,17 +24,9 @@ export function roomGaze(room: HTMLElement) {
   }
 
   function center() {
-    pointerUntil = 0;
     returnAt = 0;
     face.style.removeProperty("--look-x");
     face.style.removeProperty("--look-y");
-  }
-
-  function point(clientX: number, clientY: number) {
-    pointerUntil = elapsed + 3000;
-    returnAt = 0;
-    const rect = face.getBoundingClientRect();
-    look(clientX - rect.left - rect.width / 2, clientY - rect.top - rect.height / 2);
   }
 
   function tick(time: number, low: boolean) {
@@ -46,7 +37,7 @@ export function roomGaze(room: HTMLElement) {
     }
     if (time >= nextBlink) blink(Math.random() < 0.18);
     if (returnAt && time >= returnAt) center();
-    if (time < nextGlance || low || time < pointerUntil || blinkEnd) return;
+    if (time < nextGlance || low || blinkEnd) return;
     nextGlance = time + 2200;
     const rect = face.getBoundingClientRect();
     for (const petal of petals) {
@@ -72,7 +63,6 @@ export function roomGaze(room: HTMLElement) {
   room.addEventListener("transitionstart", light);
   return {
     tick,
-    point,
     center,
     dispose() {
       room.removeEventListener("transitionstart", light);

@@ -101,7 +101,7 @@
    *   text-ink-muted  → --text-muted
    */
   @theme inline {
-    /* Colour — core */
+    /* Colour - core */
     --color-bg: var(--bg);
     --color-surface: var(--surface);
     --color-surface-raised: var(--surface-raised);
@@ -113,7 +113,7 @@
     --color-sage-ink: var(--sage-ink);
     --color-clay: var(--clay);
 
-    /* Colour — derived */
+    /* Colour - derived */
     --color-ember: var(--ember);
     --color-ember-ink: var(--ember-ink);
     --color-ember-hover: var(--ember-hover);
@@ -128,7 +128,7 @@
     --color-clay-ink: var(--clay-ink);
     --color-focus-ring: var(--focus-ring);
 
-    /* Colour — status */
+    /* Colour - status */
     --color-info: var(--info);
     --color-info-subtle: var(--info-subtle);
     --color-success: var(--success);

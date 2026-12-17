@@ -51,7 +51,7 @@ async function main(): Promise<number> {
     console.error(`\n${summary.failures.length} pair(s) FAIL WCAG AA:`);
     for (const failure of summary.failures) {
       console.error(
-        `  [${failure.theme}] ${failure.pair.id} — ${failure.ratio.toFixed(2)}:1, needs ` +
+        `  [${failure.theme}] ${failure.pair.id} at ${failure.ratio.toFixed(2)}:1, needs ` +
           `${failure.minimum?.toFixed(1)}:1 (${failure.pair.where})`,
       );
     }

@@ -8,8 +8,7 @@ import { THEME_ATTRIBUTE, THEME_CHOICE_ATTRIBUTE, THEME_STORAGE_KEY, THEMES } fr
  * theme is already on `<html>` when the browser paints. Without it, a visitor
  * who chose dark mode would see a flash of the light theme on every load.
  *
- * Only constants from this repository are interpolated into the script —
- * never anything from a request, a cookie or the database. A test executes the
+ * Only constants from this repository are interpolated into the script. A test executes the
  * real script in a DOM and compares the outcome with the pure functions in
  * `theme.ts` and `motion.ts`, so the two cannot drift apart.
  */

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Framework defaults for new App Router apps in Next 16.5 (see DECISIONS D-08, D-09).
+  // Framework defaults for new App Router apps in Next 16.5.
   cacheComponents: true,
   partialPrefetching: true,
 

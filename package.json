@@ -2,7 +2,7 @@
   "name": "k4os-portfolio",
   "version": "0.1.0",
   "private": true,
-  "description": "K4os — red team portfolio.",
+  "description": "K4os red team portfolio.",
   "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=24"

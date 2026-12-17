@@ -9,8 +9,8 @@ const roomPause = (page: Page) => page.locator("[data-room-pause]");
 
 /**
  * Installs a recorder that notes every change of the page background, once
- * styles have applied. A theme flash — the wrong colour painted for even one
- * frame — shows up as a second distinct colour in the sequence.
+ * styles have applied. A flash of the wrong theme, even for one frame,
+ * shows up as a second distinct colour in the sequence.
  */
 async function recordBackground(context: import("@playwright/test").BrowserContext) {
   await context.addInitScript(() => {

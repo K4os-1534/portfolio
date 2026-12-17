@@ -238,9 +238,6 @@ html[data-motion="on"] [data-motion-ready] {
   [data-room-subject] a:not([href="/cv"]) {
     transition-property: scale, box-shadow, translate;
   }
-  [data-reflection] {
-    translate: calc(var(--room-x, 0px) * 0.65) calc(var(--room-y, 0px) * 0.45);
-  }
   [data-lamp-dust] {
     animation: room-motes 8s var(--ease-in-out-soft) infinite alternate;
     animation-play-state: var(--ambient-play);

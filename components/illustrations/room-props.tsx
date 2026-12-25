@@ -22,52 +22,109 @@ function Blossom({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) 
   );
 }
 
-const sprays = [
-  [35, 107, 0.87],
-  [53, 142, 0.71],
-  [81, 159, 0.52],
-  [56, 65, 0.88],
-  [85, 48, 0.57],
-  [125, 75, 0.8],
-  [151, 111, 0.68],
-  [184, 124, 0.48],
-  [168, 48, 0.76],
-  [202, 32, 0.53],
-  [230, 42, 0.44],
+// Individual flowers, side views and unopened buds along the forks.
+const flowers = [
+  [23, 54, 0.7, 15],
+  [40, 67, 0.98, -15],
+  [61, 51, 0.64, 33],
+  [75, 33, 0.82, 22],
+  [51, 105, 0.74, -10],
+  [69, 121, 0.92, 33],
+  [84, 136, 0.54, 12],
+  [123, 67, 0.83, -14],
+  [139, 52, 0.6, 18],
+  [155, 98, 0.74, -20],
+  [175, 109, 0.56, 30],
+  [184, 41, 0.85, 16],
+  [202, 24, 0.62, -12],
+  [219, 46, 0.58, 28],
+  [242, 34, 0.38, 4],
 ] as const;
 
 export function SakuraBranch() {
   const id = useId();
   return (
     <g data-room-prop="sakura">
-      <path
-        d="M-13 30Q42 93 90 77Q162 48 248 39Q187 50 164 60L94 89Q36 108-13 63Z"
-        fill="var(--art-bark)"
-      />
-      <path
-        d="M42 94Q39 131 85 161M54 86Q49 63 85 45M118 74Q138 84 151 112L189 127M178 54L207 29"
-        stroke="var(--art-timber)"
-        strokeWidth="3"
-        strokeLinecap="round"
-        fill="none"
-      />
       <defs>
         <g id={id}>
-          <Blossom x={0} y={0} />
+          <path
+            fill="var(--art-petal)"
+            d="M-3 0Q-20 1-14-9L-11-8Q-10-14-5-9Q-4-18 2-17L4-14Q14-15 6-4Q15-11 17-3L15-1Q17 6 6 5Q12 12 5 15L2 13Q-4 17-4 6Q-9 15-14 9L-13 7Q-19 3-3 0"
+          />
+          <path
+            fill="var(--art-petal-light)"
+            d="M-2-3Q-13-1-14-8L-11-7Q-9-13-2-5Q-5-14 2-17L4-13Q12-14 3-2Q14-10 16-3L14-1Q17 4 5 3L2 2Q10 8 6 12L2 11Q-3 14-2 4Q-13 11-13 5Q-13 2-4 1Z"
+          />
+          <path
+            fill="var(--art-ember)"
+            opacity=".8"
+            d="M0 1-6-5-1-2 2-9 2-2 9-3 3 1 5 7 0 3-8 5Z"
+          />
+          <path
+            d="M-3-3h.2M2-5h.1M5 1h.3M-2 3h.3"
+            fill="none"
+            stroke="var(--art-gold)"
+            strokeLinecap="round"
+            strokeWidth="2"
+          />
         </g>
-        <g id={id + "spray"}>
-          <path d="M0 0q-7-22-28-21Q-25-6 0 0" fill="var(--art-leaf-dark)" />
-          <path d="M-3 2Q-9-13-26-20" stroke="var(--art-leaf-light)" fill="none" />
-          <use href={`#${id}`} transform="translate(11 -11) rotate(21) scale(.73)" />
-          <use href={`#${id}`} />
-          <path d="M15 8q10-6 8 5-9 3-8-5" fill="var(--art-petal)" />
+        <g id={id + "bud"}>
+          <path fill="var(--art-ember)" d="M0 0Q-9-5-5-13L5-12Q7-4 0 0" />
+          <path fill="var(--art-petal)" d="M0-3Q-11-12-5-16L-2-15Q0-21 4-15Q11-15 0-3" />
+          <path fill="var(--art-petal-light)" d="M2-6Q2-17 6-14Q9-12 2-6" />
         </g>
       </defs>
-      {sprays.map(([x, y, size]) => (
+      <path
+        fill="var(--art-bark)"
+        d="M-10 29Q11 46 24 51L26 49 34 58Q54 70 76 72L94 72 109 66Q128 65 151 53L163 53 182 44Q201 39 215 42L247 32 225 42Q216 46 205 45L181 50 158 60Q137 64 119 76L100 81Q82 93 66 88L49 87 41 91 38 85Q9 79-10 63Z"
+      />
+      <path
+        fill="var(--art-wood)"
+        d="M-8 34Q23 62 52 70L83 78 55 78 61 82 33 74 39 79 10 66ZM88 77 125 66 117 71 96 78ZM129 66 160 55 150 60Z"
+      />
+      <path
+        fill="var(--art-wood-light)"
+        opacity=".75"
+        d="M12 45L41 62 27 57ZM36 62Q63 72 81 73L62 75ZM73 84 88 82 79 85ZM107 68 137 61 122 67ZM154 54 179 46 165 53ZM25 67 34 70 25 69Z"
+      />
+      <path
+        fill="var(--art-bark)"
+        d="M47 77 54 53 74 31 77 13 77 32 92 25 76 35 60 53 56 76ZM41 82Q48 109 66 119L81 135 113 147 84 139 85 152 78 136 62 121Q43 111 36 82ZM119 72 146 86 155 97 177 107 198 104 179 110 188 119 153 100 143 89 124 82 138 94 113 74ZM169 52 186 33 201 24 220 18 203 26 189 35 178 51ZM208 44 236 56 249 55 235 58 214 51Z"
+      />
+      <path
+        fill="var(--art-leaf-dark)"
+        d="M52 68Q27 47 39 29Q52 44 52 68ZM61 104Q82 108 85 120Q71 122 61 104ZM129 64Q121 43 136 34L137 47ZM160 99Q178 84 185 93Q177 100 160 99ZM205 43Q210 31 225 34Q219 42 205 43ZM77 74Q98 52 98 59L94 69Z"
+      />
+      <path
+        fill="var(--art-leaf)"
+        d="M39 29 48 58 40 49ZM66 108 85 120 80 112ZM129 64 136 34 128 46ZM161 99 184 92 173 92Z"
+      />
+      {(
+        [
+          [75, 27, 8],
+          [85, 29, 61],
+          [85, 142, 179],
+          [102, 143, 114],
+          [135, 91, 141],
+          [188, 117, 131],
+          [192, 105, 72],
+          [213, 20, 52],
+          [236, 56, 106],
+          [242, 34, 56],
+          [44, 96, -69],
+        ] as const
+      ).map(([x, y, angle]) => (
+        <use
+          key={x + ":" + y}
+          href={`#${id}bud`}
+          transform={`translate(${x} ${y}) rotate(${angle}) scale(.72)`}
+        />
+      ))}
+      {flowers.map(([x, y, size, angle]) => (
         <use
           key={x}
-          href={`#${id}spray`}
-          transform={`translate(${x} ${y}) rotate(${x * 7}) scale(${size})`}
+          href={`#${id}`}
+          transform={`translate(${x} ${y}) rotate(${angle}) scale(${size} ${size * (x % 2 ? 0.96 : 0.7)})`}
         />
       ))}
     </g>
@@ -89,49 +146,51 @@ export function Monitor() {
         </linearGradient>
       </defs>
       <g opacity="var(--art-dusk)">
-        <ellipse cx="103" cy="48" rx="180" ry="115" fill={`url(#${id}aura)`} />
+        <ellipse cx="103" cy="37.5" rx="180" ry="115" fill={`url(#${id}aura)`} />
         <ellipse cx="93" cy="131" rx="148" ry="24" fill={`url(#${id}aura)`} />
       </g>
       <path d="M18 130Q92 114 236 122L205 136 37 137Z" fill="var(--art-ink)" opacity=".43" />
-      <path d="M91 95h24l5 23 33 8-2 5H58v-5l30-8Z" fill="var(--art-ink)" />
-      <path d="M92 103h21l-1 17H89ZM61 126l26-6h31l29 6Z" fill="var(--art-timber)" />
-      <path d="M63 126h79m-49-21-2 12" stroke="var(--art-wood-light)" strokeWidth="2" />
-      <rect
-        x="1"
-        y="2"
-        width="207"
-        height="100"
-        rx="7"
-        fill="var(--art-ink)"
-        stroke="var(--art-bark)"
-        strokeWidth="2"
-      />
-      <path d="M3 91V9Q3 3 9 3H197" stroke="var(--art-wood-light)" strokeWidth="2" fill="none" />
-      <rect x="8" y="9" width="192" height="81" rx="3" fill={`url(#${id})`} />
-      <path
-        d="M8 70Q42 43 82 60T152 67Q177 53 200 49V87Q200 90 197 90H11Q8 90 8 87Z"
-        fill="var(--art-ridge)"
-        opacity=".42"
-      />
-      <path
-        d="M8 81Q65 77 86 69T132 61Q159 61 200 78V87Q200 90 197 90H11Q8 90 8 87Z"
-        fill="var(--art-ink)"
-        opacity=".5"
-      />
-      <g data-reflection="" opacity="var(--art-daylight)">
-        <path d="M39 12h25L30 87H13V69Zm29 0h37L72 87H34Z" fill="var(--art-gold)" opacity=".12" />
-        <path d="M11 88V13h177" fill="none" stroke="var(--art-screen)" opacity=".33" />
+      <path d="M91 88h24l5 30 33 8-2 5H58v-5l30-8Z" fill="var(--art-ink)" />
+      <path d="M92 96h21l-1 24H89ZM61 126l26-6h31l29 6Z" fill="var(--art-timber)" />
+      <path d="M63 126h79m-49-28-2 19" stroke="var(--art-wood-light)" strokeWidth="2" />
+      <g transform="translate(0 -14.14) scale(1 1.07)">
+        <rect
+          x="1"
+          y="2"
+          width="207"
+          height="100"
+          rx="7"
+          fill="var(--art-ink)"
+          stroke="var(--art-bark)"
+          strokeWidth="2"
+        />
+        <path d="M3 91V9Q3 3 9 3H197" stroke="var(--art-wood-light)" strokeWidth="2" fill="none" />
+        <rect x="8" y="9" width="192" height="81" rx="3" fill={`url(#${id})`} />
+        <path
+          d="M8 70Q42 43 82 60T152 67Q177 53 200 49V87Q200 90 197 90H11Q8 90 8 87Z"
+          fill="var(--art-ridge)"
+          opacity=".42"
+        />
+        <path
+          d="M8 81Q65 77 86 69T132 61Q159 61 200 78V87Q200 90 197 90H11Q8 90 8 87Z"
+          fill="var(--art-ink)"
+          opacity=".5"
+        />
+        <g data-reflection="" opacity="var(--art-daylight)">
+          <path d="M39 12h25L30 87H13V69Zm29 0h37L72 87H34Z" fill="var(--art-gold)" opacity=".12" />
+          <path d="M11 88V13h177" fill="none" stroke="var(--art-screen)" opacity=".33" />
+        </g>
+        <path
+          d="M198 11q2 40 0 76"
+          stroke="var(--art-lamp)"
+          strokeWidth="1.5"
+          opacity="var(--art-lamp-on)"
+          data-lamplight=""
+          fill="none"
+        />
+        <circle cx="193" cy="96" r="1.8" fill="var(--art-screen)" />
       </g>
-      <path
-        d="M198 11q2 40 0 76"
-        stroke="var(--art-lamp)"
-        strokeWidth="1.5"
-        opacity="var(--art-lamp-on)"
-        data-lamplight=""
-        fill="none"
-      />
       <path d="M51 132Q97 126 164 132L139 136H73Z" fill="var(--art-ink)" opacity=".52" />
-      <circle cx="193" cy="96" r="1.8" fill="var(--art-screen)" />
     </g>
   );
 }
@@ -230,10 +289,19 @@ export function Lamp() {
 }
 
 export function Steam() {
+  const id = useId();
   return (
-    <g data-room-prop="steam" fill="none" stroke="var(--art-sun)" strokeLinecap="round">
-      <path d="M43 47C24 31 64 29 33 9" strokeWidth="3" opacity=".65" />
-      <path d="M50 44C60 30 41 30 59 18" strokeWidth="2" opacity=".44" />
+    <g data-room-prop="steam" fill="none" stroke={`url(#${id})`} strokeLinecap="round">
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="51" y2="10">
+          <stop stopColor="var(--art-gold)" stopOpacity=".25" />
+          <stop offset=".25" stopColor="var(--art-gold)" stopOpacity=".85" />
+          <stop offset=".6" stopColor="var(--art-sun)" stopOpacity=".54" />
+          <stop offset="1" stopColor="var(--art-sun)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M40 51C38 39 51 37 41 28S37 17 42 10" strokeWidth="2.8" />
+      <path d="M51 51C55 40 44 35 53 26S56 16 51 10" strokeWidth="1.9" opacity=".74" />
     </g>
   );
 }
@@ -298,67 +366,93 @@ export function Cup({ steam = true }: { steam?: boolean } = {}) {
   );
 }
 
-function Leaf() {
-  return (
-    <g>
-      <path d="M0 0C-19-4-27-30-13-54Q-9-43 1-39C17-32 16-10 0 0" fill="currentColor" />
-      <path
-        d="M0 0Q8-24-13-54Q-9-43 1-39C17-32 16-10 0 0"
-        fill="var(--art-leaf-light)"
-        opacity=".42"
-      />
-      <path
-        d="M0 0Q5-24-10-45M1-14l6-11M0-23l-9-7"
-        stroke="var(--art-leaf-light)"
-        fill="none"
-        strokeWidth="1.2"
-      />
-    </g>
-  );
-}
-
 export function Plant() {
+  const id = useId();
   return (
     <g data-room-prop="plant">
-      <ellipse cx="58" cy="146" rx="26" ry="4" fill="var(--art-ink)" opacity=".58" />
-      <path d="M20 147Q49 137 85 141L145 151Q64 159 20 147Z" fill="var(--art-ink)" opacity=".4" />
+      <defs>
+        <linearGradient id={id + "green"} x1=".13" y1=".12" x2=".8" y2=".9">
+          <stop stopColor="var(--art-leaf-light)" />
+          <stop offset=".38" stopColor="var(--art-leaf)" />
+          <stop offset="1" stopColor="var(--art-leaf-dark)" />
+        </linearGradient>
+        <linearGradient id={id + "clay"}>
+          <stop stopColor="var(--art-wood-light)" />
+          <stop offset=".24" stopColor="var(--art-screen)" />
+          <stop offset=".66" stopColor="var(--art-wood-light)" />
+          <stop offset="1" stopColor="var(--art-wood)" />
+        </linearGradient>
+      </defs>
+      <path d="M19 146Q46 136 85 140L145 151Q64 159 19 146" fill="var(--art-ink)" opacity=".38" />
+      <ellipse cx="59" cy="145" rx="26" ry="4" fill="var(--art-ink)" opacity=".7" />
       <path
-        d="M57 115Q55 61 26 47M61 111Q73 58 95 43M59 110Q51 70 65 28M61 111Q37 66 22 84M63 114Q74 81 102 85"
-        fill="none"
-        stroke="var(--art-leaf-dark)"
-        strokeWidth="3"
+        d="M28 100H90L81 141Q74 148 37 142Z"
+        fill={`url(#${id}clay)`}
+        stroke="var(--art-wood)"
+        strokeWidth="2"
       />
-      {[
-        "translate(42 65) rotate(-35)",
-        "translate(57 54) rotate(21)",
-        "translate(71 68) rotate(49) scale(1.1)",
-        "translate(50 92) rotate(-61) scale(.9)",
-        "translate(71 92) rotate(91) scale(.85)",
-        "translate(55 101) rotate(3) scale(.74)",
-      ].map((transform, index) => (
-        <g
-          data-room-leaf=""
-          key={transform}
-          transform={transform}
-          color={index % 2 ? "var(--art-leaf)" : "var(--art-leaf-dark)"}
-        >
-          <Leaf />
+      <path
+        d="M29 104Q71 107 89 102L87 111 69 117 51 143 37 142Z"
+        fill="var(--art-ember)"
+        opacity=".47"
+      />
+      <path
+        d="M33 118Q57 123 85 118M34 122Q58 127 84 122"
+        stroke="var(--art-page)"
+        strokeWidth="1.5"
+        opacity=".8"
+        fill="none"
+      />
+      <path d="M26 98H92L90 107Q63 115 27 107Z" fill={`url(#${id}clay)`} />
+      <ellipse cx="59" cy="98" rx="33" ry="5.5" fill="var(--art-page)" />
+      <ellipse cx="59" cy="98" rx="29" ry="3.8" fill="var(--art-timber)" />
+      <g data-room-leaf="">
+        <g>
+          <path
+            d="M56 99Q50 54 22 43M56 99Q52 60 60 27M61 99Q67 50 97 36M63 99Q81 67 97 69M54 99Q40 68 19 77"
+            fill="none"
+            stroke="var(--art-leaf-dark)"
+            strokeWidth="2.6"
+          />
+          <path
+            fill="var(--art-leaf-dark)"
+            d="M48 66C18 68 21 44 4 34Q42 28 48 66M69 71C68 45 80 28 116 30C100 37 104 67 69 71M65 95Q54 72 79 63Q84 91 65 95"
+          />
+          <path
+            fill={`url(#${id}green)`}
+            d="M57 55C38 42 53 18 73 6C66 25 82 41 57 55M7 34Q39 30 48 66Q37 43 7 34M69 71Q70 31 114 30Q82 38 69 71M70 92C77 67 112 56 126 80C106 72 95 101 70 92M47 90Q31 58 1 80C22 79 21 107 47 90"
+          />
+          <path
+            fill="var(--art-leaf)"
+            d="M55 81C34 75 20 49 35 52Q57 54 55 81M80 87Q102 65 125 80Q110 70 80 87"
+          />
+          <path
+            fill="var(--art-leaf-light)"
+            opacity=".82"
+            d="M56 56Q53 30 73 6Q60 28 56 56M4 34Q22 31 32 41L21 38ZM69 71Q78 37 112 30Q82 43 69 71M1 80Q22 61 40 80Q23 67 1 80M71 91Q88 67 110 71Q89 73 71 91"
+          />
+          <path
+            fill="var(--art-leaf-dark)"
+            d="M52 98C31 99 20 89 13 108Q11 94 20 87C33 77 48 87 52 98M64 88Q80 78 93 95L104 104Q81 110 64 88"
+          />
+          <path
+            fill={`url(#${id}green)`}
+            d="M57 96C42 80 40 64 50 45C52 60 78 70 57 96M13 108Q14 76 43 88Q24 87 13 108M63 91Q80 74 95 97Q79 86 63 91"
+          />
+          <path
+            d="M58 96Q59 72 50 49M51 98Q33 80 19 96M66 87Q77 82 90 92M60 43 66 32M88 48 99 45M36 51 32 41"
+            fill="none"
+            stroke="var(--art-leaf-light)"
+            strokeWidth="1.35"
+            opacity=".72"
+          />
+          <path
+            fill="var(--art-gold)"
+            opacity=".62"
+            d="M52 27 57 20 55 26ZM17 35 23 36 25 38 21 37ZM80 44 85 39 83 44ZM91 73 100 70 97 73ZM25 86 32 85 29 87Z"
+          />
         </g>
-      ))}
-      <path
-        d="M28 100h61l-9 41q-21 10-44 0Z"
-        fill="var(--art-wood-light)"
-        stroke="var(--art-bark)"
-        strokeWidth="2"
-      />
-      <path d="m59 102 30 1-9 38q-14 5-21 4Z" fill="var(--art-ember)" opacity=".6" />
-      <path d="M25 98q34-5 67 0v10q-34 5-67 0Z" fill="var(--art-screen)" />
-      <path
-        d="M34 117q21 5 51 0m-50 6q26 5 49-1"
-        stroke="var(--art-sun)"
-        strokeWidth="2"
-        fill="none"
-      />
+      </g>
     </g>
   );
 }

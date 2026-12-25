@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { failures } from "@/lib/site/status";
-import { Avatar } from "@/components/brand/avatar";
+import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -22,7 +22,14 @@ export default function NotFound() {
         {failures[404].title}
       </h1>
       <p className="max-w-[60ch] text-lg text-ink-muted">{failures[404].description}</p>
-      <Avatar className="size-28" pose="curious" />
+      <Image
+        src="/brand/k4os-avatar.svg"
+        alt=""
+        width={112}
+        height={112}
+        className="-rotate-7"
+        unoptimized
+      />
       <ButtonLink href="/">Back to Home</ButtonLink>
     </main>
   );

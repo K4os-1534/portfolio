@@ -52,23 +52,15 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
       <footer id="footer" className="border-t border-line bg-surface">
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-3">
           <span className="font-serif font-semibold">K4os © 2026</span>
-          <div className="flex items-center gap-4 text-sm">
-            <a
-              className="inline-flex tab-target items-center text-ember-ink underline"
-              href="/.well-known/security.txt"
-            >
-              security.txt
-            </a>
-            <a
-              className="inline-flex tab-target items-center text-ember-ink underline"
-              href={channels.github}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-              <Icon name="external" className="ml-1 size-3.5" />
-            </a>
-          </div>
+          <a
+            className="inline-flex tab-target items-center text-sm text-ember-ink underline"
+            href={channels.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+            <Icon name="external" className="ml-1 size-3.5" />
+          </a>
         </div>
       </footer>
     </>

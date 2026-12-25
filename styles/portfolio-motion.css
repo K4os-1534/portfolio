@@ -144,27 +144,17 @@
   [data-room-moving] {
     position: absolute;
     inset: 0 auto auto 0;
-    width: min(100%, 22rem);
-    max-width: none;
+    /* Scale a single window independently from the stretched wall. */
+    width: min(48.36%, 10.64rem);
     height: auto;
-  }
-
-  [data-room-moving="wide"] {
-    /* Keep the sill clear of the center column. */
-    width: 86%;
-    display: none;
   }
 
   @media (min-width: 64rem) {
     [data-room-hero] [data-room-scenery="desk"] {
       aspect-ratio: 1200 / 640;
     }
-    [data-room-moving="portrait"] {
-      display: none;
-    }
-
-    [data-room-moving="wide"] {
-      display: block;
+    [data-room-moving] {
+      width: 27.23%;
     }
   }
 
@@ -180,7 +170,6 @@
       radial-gradient(ellipse closest-side, var(--art-sun) 20%, transparent 100%);
     mask-composite: intersect;
     opacity: 0;
-    transform-origin: 14% 9%;
   }
 
   [data-room-motes] {
@@ -206,7 +195,6 @@
     height: 3.27%;
   }
 
-  [data-room-steam-rise],
   [data-room-steam] svg {
     display: block;
     width: 100%;
@@ -241,24 +229,14 @@
     }
   }
 
-  html[data-motion="on"] [data-motion-ready] [data-room-scenery] {
-    animation: room-arrive 600ms var(--ease-out-soft) both;
-    animation-play-state: var(--ambient-play);
-  }
-
   html[data-motion="on"] [data-motion-ready] [data-room-prop="sakura"] {
-    animation: branch-bob 6s ease-in-out infinite alternate;
-    animation-play-state: var(--ambient-play);
-    rotate: calc(-2.4deg * var(--wind));
-    transform-origin: 0 45px;
+    transform-origin: 0 52px;
   }
 
   html[data-motion="on"] [data-motion-ready] [data-room-leaf] > g {
     transform-box: fill-box;
     transform-origin: bottom center;
     rotate: calc(-3deg * var(--wind));
-    animation: branch-bob 6s ease-in-out infinite alternate;
-    animation-play-state: var(--ambient-play);
   }
 
   html[data-motion="on"] [data-motion-ready] [data-petal][data-landing] {
@@ -268,24 +246,6 @@
   html[data-motion="on"] [data-motion-ready] [data-petal-field="room"] [data-landing] i {
     animation: petal-turn var(--petal-duration) ease-in-out var(--petal-delay) infinite;
     animation-play-state: var(--ambient-play);
-  }
-
-  html[data-motion="on"] [data-motion-ready] [data-room-steam] {
-    translate: calc(8px * var(--wind));
-  }
-
-  html[data-motion="on"] [data-motion-ready] [data-room-steam-rise] {
-    animation: room-steam 4.8s var(--ease-in-out-soft) infinite;
-    animation-play-state: var(--ambient-play);
-  }
-
-  html[data-motion="on"] [data-motion-ready] [data-room-steam-rise] path {
-    animation: steam-wisp 3.7s ease-out infinite;
-    animation-play-state: var(--ambient-play);
-  }
-  html[data-motion="on"] [data-motion-ready] [data-room-steam-rise] path + path {
-    animation-duration: 4.9s;
-    animation-delay: -2.6s;
   }
 
   html[data-motion="on"] [data-motion-ready] [data-room-light] {
@@ -329,7 +289,9 @@
   }
 
   @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
-    html[data-motion="on"] [data-motion-ready]:not([data-motion-quality="low"]) [data-room-format] {
+    html[data-motion="on"]
+      [data-motion-ready]
+      :is([data-room-format], [data-room-moving], [data-room-steam]) {
       /* Keep the static SVG filters separate from the moving props. */
       will-change: transform;
     }
@@ -368,15 +330,6 @@
     content: "";
     pointer-events: none;
     animation: action-sparkle 600ms var(--ease-out-soft) both;
-  }
-}
-
-@keyframes branch-bob {
-  from {
-    transform: rotate(-1deg);
-  }
-  to {
-    transform: rotate(1.2deg);
   }
 }
 
@@ -433,34 +386,11 @@
   }
 }
 
-@keyframes room-arrive {
-  from {
-    opacity: 0.78;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes room-steam {
-  0%,
-  100% {
-    transform: translateY(4px) scale(0.93);
-    opacity: 0.5;
-  }
-  50% {
-    transform: translateY(-4px) scale(1.02);
-    opacity: 0.87;
-  }
-}
-
 @keyframes room-light {
   from {
-    transform: rotate(-0.6deg);
     opacity: calc(0.08 * var(--art-ray));
   }
   to {
-    transform: rotate(0.65deg);
     opacity: calc(0.19 * var(--art-ray));
   }
 }
@@ -544,25 +474,6 @@
 
 html[data-theme="dark"] [data-room-motes] {
   display: none;
-}
-
-@keyframes steam-wisp {
-  0% {
-    opacity: 0;
-    translate: 0 9px;
-  }
-  32% {
-    opacity: 0.71;
-    translate: -1px 2px;
-  }
-  64% {
-    opacity: 0.35;
-    translate: 2px -4px;
-  }
-  100% {
-    opacity: 0;
-    translate: -3px -11px;
-  }
 }
 
 /* The landing point is measured up from the bottom of the scaled desk. */

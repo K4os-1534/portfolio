@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  MOTION_STATES,
-  isMotionChoice,
-  parseStoredMotion,
-  resolveMotion,
-  toggleMotion,
-} from "@/lib/preferences/motion";
+import { resolveMotion } from "@/lib/preferences/motion";
 import {
   DEFAULT_THEME_CHOICE,
   THEMES,
@@ -60,30 +54,7 @@ describe("theme preference", () => {
 
 describe("motion preference", () => {
   it("defaults to the system preference", () => {
-    expect(resolveMotion(null, true)).toBe("off");
-    expect(resolveMotion(null, false)).toBe("on");
-  });
-
-  it("only accepts on and off", () => {
-    for (const state of MOTION_STATES) {
-      expect(isMotionChoice(state)).toBe(true);
-      expect(parseStoredMotion(state)).toBe(state);
-    }
-    for (const bad of ["On", "OFF", "true", "false", "0", "", "system"]) {
-      expect(isMotionChoice(bad), bad).toBe(false);
-      expect(parseStoredMotion(bad), bad).toBeNull();
-    }
-  });
-
-  it("system reduction and an explicit pause both stop motion", () => {
-    expect(resolveMotion("on", true)).toBe("off");
-    expect(resolveMotion("off", false)).toBe("off");
-  });
-
-  it("toggles from the effective state, including when nothing is stored", () => {
-    expect(toggleMotion("on", false)).toBe("off");
-    expect(toggleMotion("off", false)).toBe("on");
-    expect(toggleMotion(null, true)).toBe("on");
-    expect(toggleMotion(null, false)).toBe("off");
+    expect(resolveMotion(true)).toBe("off");
+    expect(resolveMotion(false)).toBe("on");
   });
 });

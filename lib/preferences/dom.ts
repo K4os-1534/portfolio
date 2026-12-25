@@ -6,13 +6,7 @@
  * query list) as arguments, so each is testable in a DOM without globals.
  */
 
-import {
-  MOTION_ATTRIBUTE,
-  MOTION_STORAGE_KEY,
-  parseStoredMotion,
-  resolveMotion,
-  type MotionChoice,
-} from "./motion";
+import { MOTION_ATTRIBUTE, resolveMotion } from "./motion";
 import {
   DEFAULT_THEME_CHOICE,
   THEME_ATTRIBUTE,
@@ -71,10 +65,6 @@ export function readThemeChoice(storage?: PreferenceStorage | null): ThemeChoice
   return parseStoredTheme(readStored(storage, THEME_STORAGE_KEY));
 }
 
-export function readMotionChoice(storage?: PreferenceStorage | null): MotionChoice | null {
-  return parseStoredMotion(readStored(storage, MOTION_STORAGE_KEY));
-}
-
 /** Put the choice and the resolved theme on an element (the `<html>` element). */
 export function applyThemeToRoot(
   root: HTMLElement,
@@ -85,12 +75,8 @@ export function applyThemeToRoot(
   root.setAttribute(THEME_ATTRIBUTE, resolveTheme(choice, systemPrefersDark));
 }
 
-export function applyMotionToRoot(
-  root: HTMLElement,
-  choice: MotionChoice | null,
-  systemPrefersReducedMotion: boolean,
-): void {
-  root.setAttribute(MOTION_ATTRIBUTE, resolveMotion(choice, systemPrefersReducedMotion));
+export function applyMotionToRoot(root: HTMLElement, systemPrefersReducedMotion: boolean): void {
+  root.setAttribute(MOTION_ATTRIBUTE, resolveMotion(systemPrefersReducedMotion));
 }
 
 /** Call `onChange` whenever the media query result changes. Returns the stop function. */

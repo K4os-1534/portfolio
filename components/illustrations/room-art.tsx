@@ -84,20 +84,3 @@ export function RoomArt({
     </svg>
   );
 }
-
-export function RoomWindowLayer({ format }: { format: RoomFormat }) {
-  const [width, height] = ROOM_SIZES[format];
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
-      aria-hidden="true"
-      data-room-moving={format}
-    >
-      <g transform={windowPosition(format === "portrait")}>
-        <RoomWindow />
-      </g>
-    </svg>
-  );
-}

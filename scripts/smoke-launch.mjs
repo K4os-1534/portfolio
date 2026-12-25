@@ -137,27 +137,11 @@ try {
 } finally {
   window.close();
 }
-for (const [path, field] of [
-  ["/robots.txt", `Sitemap: ${canonical}/sitemap.xml`],
-  ["/.well-known/security.txt", `Canonical: ${canonical}/.well-known/security.txt`],
-]) {
-  const response = await get(path);
-  assert.equal(response.status, 200, path);
-  const lines = response.body.toString().split(/\r?\n/);
-  assert(lines.includes(field), path);
-  if (path.endsWith("security.txt")) {
-    assert(
-      lines.some((line) => line.startsWith("Contact: ")),
-      "Missing security contact",
-    );
-    const expires = lines.find((line) => line.startsWith("Expires: "));
-    assert(
-      Date.parse(expires?.slice("Expires: ".length) ?? "") > Date.now(),
-      "Expired security.txt",
-    );
-  }
-}
-console.log("PASS sitemap, robots and security contact metadata");
+const robots = await get("/robots.txt");
+assert.equal(robots.status, 200);
+assert(robots.body.toString().split(/\r?\n/).includes(`Sitemap: ${canonical}/sitemap.xml`));
+assert.equal((await get("/.well-known/security.txt")).status, 404);
+console.log("PASS sitemap, robots and retired security contact route");
 
 const cv = await get("/cv");
 assert.equal(cv.status, 200);

@@ -1,4 +1,4 @@
-import { MOTION_ATTRIBUTE, MOTION_STORAGE_KEY } from "./motion";
+import { MOTION_ATTRIBUTE } from "./motion";
 import { THEME_ATTRIBUTE, THEME_CHOICE_ATTRIBUTE, THEME_STORAGE_KEY, THEMES } from "./theme";
 
 /**
@@ -18,12 +18,9 @@ export function buildPreferencesInitScript(): string {
   var themes = ${JSON.stringify(THEMES)};
 
   var themeKey = ${JSON.stringify(THEME_STORAGE_KEY)};
-  var motionKey = ${JSON.stringify(MOTION_STORAGE_KEY)};
   var storedTheme = null;
-  var storedMotion = null;
   try {
     storedTheme = window.localStorage.getItem(themeKey);
-    storedMotion = window.localStorage.getItem(motionKey);
   } catch (error) {
     /* Storage is blocked (private mode, a policy, a quota):
        follow the system preference instead of failing. */
@@ -36,7 +33,7 @@ export function buildPreferencesInitScript(): string {
   var themeChoice = themes.indexOf(storedTheme) !== -1 ? storedTheme : "system";
   var dark = themeChoice === "dark" || (themeChoice === "system" && systemDark);
   var motionChoice =
-    systemReduced || storedMotion === "off" ? "off" : "on";
+    systemReduced ? "off" : "on";
   root.setAttribute(${JSON.stringify(THEME_CHOICE_ATTRIBUTE)}, themeChoice);
   root.setAttribute(${JSON.stringify(THEME_ATTRIBUTE)}, dark ? "dark" : "light");
   root.setAttribute(${JSON.stringify(MOTION_ATTRIBUTE)}, motionChoice);

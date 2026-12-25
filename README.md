@@ -12,10 +12,6 @@ The sample preview and development seed share the fixtures in `lib/content/`. Ke
 portfolio alias-only. Supply a public credential verification URL and approved contact handles
 before enabling their individual links. The PDF in `app/cv/` is a labeled sample.
 
-Set `NEXT_PUBLIC_SITE_URL` to the deployment origin for absolute URLs. The public security contact
-record at `/.well-known/security.txt` expires on December 1, 2027. Renew it before that date
-and verify its Contact and Canonical fields on the deployed origin.
-
 ## Supabase development
 
 Install [Supabase CLI 3.5.0](https://github.com/supabase/cli/releases/tag/v3.5.0) and start Docker.
@@ -46,9 +42,8 @@ The public site reads Supabase using `NEXT_PUBLIC_SUPABASE_URL` and
 `PORTFOLIO_SAMPLE_DATA=1` to use the explicitly labeled fixtures. A Supabase failure
 in live mode displays the error boundary.
 
-Set `NEXT_PUBLIC_SITE_URL` to the deployed HTTPS origin so the sitemap and the
-RFC 9116 Canonical field match the published URLs. External deployments
-should configure the security contact before launch.
+Set `NEXT_PUBLIC_SITE_URL` to the deployed HTTPS origin so the sitemap and
+canonical links match the published URLs.
 
 Next caches the anonymous result for 60 seconds before starting background refresh.
 After publishing or removing records, call the server-only revalidation endpoint
@@ -142,10 +137,9 @@ GitHub profile remains available if an email address is pending.
 
 The sun or moon button in the header switches between light and dark. The
 site follows the system theme until the first manual choice, then remembers
-that choice. The petals appear only on Home. The room has a small pause
-control in the upper right, revealed on hover or keyboard focus and always
-available on touch screens. System reduced motion takes priority over a saved
-resume choice. Without JavaScript the art stays still.
+that choice. The petals appear only on Home. The room and smooth
+scrolling follow the system reduced-motion setting, including changes made
+while the page is open. Without JavaScript the art stays still.
 
 Run the artwork drift check with `pnpm design:room:check`. With a sample-mode
 production build running over the project's local HTTPS harness, run

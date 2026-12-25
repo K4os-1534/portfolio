@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { usePreferences } from "@/components/providers/preferences-provider";
+import { roomAir } from "@/lib/motion/room-air";
 import { roomGaze } from "@/lib/motion/room-gaze";
 import { createWind } from "@/lib/motion/wind";
 
@@ -18,6 +19,7 @@ export function PublicMotion() {
     if (!main || resolvedMotion === "off" || !("IntersectionObserver" in window)) return;
 
     const wind = createWind();
+    const air = room ? roomAir(room) : null;
     const gaze = room ? roomGaze(room) : null;
     const reveals = new Map<Element, Animation>();
     const seen = new WeakSet<Element>();
@@ -54,7 +56,9 @@ export function PublicMotion() {
       }
 
       gaze?.tick(elapsed, degraded.current);
-      const breeze = wind(elapsed).toFixed(2);
+      const gust = wind(elapsed);
+      air?.tick(elapsed, gust, degraded.current);
+      const breeze = gust.toFixed(2);
       if (breeze !== lastWind) {
         main.style.setProperty("--wind", breeze);
         lastWind = breeze;
@@ -133,6 +137,7 @@ export function PublicMotion() {
     return () => {
       cancelAnimationFrame(frame);
       for (const animation of reveals.values()) animation.cancel();
+      air?.dispose();
       gaze?.dispose();
       ambientObserver.disconnect();
       revealObserver.disconnect();

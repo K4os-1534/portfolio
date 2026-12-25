@@ -14,14 +14,8 @@
   --default-transition-timing-function: var(--ease-gentle);
 }
 
-/*
- * Reduced motion is honoured from two directions, and both must produce the
- * identical result:
- *   1. the visitor's system preference (`prefers-reduced-motion`), and
- *   2. the room pause control (`data-motion="off"`).
- * A single switch variable keeps that from meaning duplicated rules: ambient
- * effects key off `--motion-allowed`, which is `running` or `paused`.
- */
+/* The system preference applies before paint and is mirrored on <html>
+   when scripting is available. */
 
 :root {
   --motion-allowed: running;

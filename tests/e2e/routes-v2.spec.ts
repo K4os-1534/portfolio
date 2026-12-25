@@ -14,6 +14,7 @@ test("retired routes return permanent redirects or Gone", async ({ request }) =>
     expect(response.status(), path).toBe(301);
     expect(new URL(response.headers().location!).pathname, path).toBe(target);
   }
+  expect((await request.get("/.well-known/security.txt")).status()).toBe(404);
   expect((await request.get("/feed.xml")).status()).toBe(410);
   expect((await request.head("/feed.xml")).status()).toBe(410);
   expect((await request.get("/posts/retired")).status()).toBe(404);
@@ -29,8 +30,15 @@ test("work routes and top navigation follow the redesign", async ({ page }) => {
   await expect(header.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { name: "Tools" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Skills" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Skills" })).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ hasText: "Contact Sheet" })
+      .getByText("Prototype", { exact: true }),
+  ).toBeVisible();
   await page.goto("/work/tools/contact-sheet");
+  await expect(page.getByText("Prototype", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact Sheet");
   await page.setViewportSize({ width: 320, height: 740 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);

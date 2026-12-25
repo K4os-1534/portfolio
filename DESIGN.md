@@ -126,9 +126,10 @@ Tokens live in `styles/motion.css`.
 
 Rules:
 
-- Only `transform` and `opacity` are animated (plus a small `filter: blur` on reveals).
-- A small pause button on Home and the system reduced-motion setting both
-  stop motion. The system setting takes priority over a saved resume choice.
+- Most movement uses transforms and opacity. For steam, only the two small
+  SVG paths change shape, at most 25 times a second.
+- The system reduced-motion setting stops motion. The room also respects
+  changes to the setting while the page is open.
 - Content is never hidden by an animation: reveal states are applied by
   JavaScript after hydration, so the server-rendered page is already complete.
 - Ambient animation pauses when the tab is hidden or the element is off-screen.

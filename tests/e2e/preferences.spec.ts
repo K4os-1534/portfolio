@@ -7,6 +7,26 @@ const themeButton = (page: Page, name: "Light" | "Dark") =>
 
 const roomPause = (page: Page) => page.locator("[data-room-pause]");
 
+test("scrollbars follow the theme and smooth scrolling respects reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/work");
+  const root = page.locator("html");
+  const thumb = () =>
+    root.evaluate((html) =>
+      CSS.supports("selector(::-webkit-scrollbar)")
+        ? getComputedStyle(html, "::-webkit-scrollbar-thumb").backgroundColor
+        : getComputedStyle(html).scrollbarColor,
+    );
+  await expect(root).toHaveCSS("scroll-behavior", "smooth");
+  await expect.poll(thumb).toMatch(/^rgb\((168, 72, 63|151, 63, 55)\)/);
+  await themeButton(page, "Dark").click();
+  await expect.poll(thumb).toMatch(/^rgb\((201, 105, 94|213, 121, 109)\)/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(root).toHaveCSS("scroll-behavior", "auto");
+});
+
 /**
  * Installs a recorder that notes every change of the page background, once
  * styles have applied. A flash of the wrong theme, even for one frame,
@@ -193,13 +213,13 @@ test.describe("theme", () => {
   });
 });
 
-test.describe("room pause and reduced motion", () => {
+test.describe("reduced motion", () => {
   test("defaults to the system preference: reduced motion means off", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
-    await expect(roomPause(page)).toBeHidden();
+    await expect(roomPause(page)).toHaveCount(0);
     await context.close();
   });
 
@@ -207,29 +227,11 @@ test.describe("room pause and reduced motion", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
-    await expect(roomPause(page)).toHaveAccessibleName("Pause room motion");
+    await expect(roomPause(page)).toHaveCount(0);
   });
 
-  test("room pause persists and can be resumed", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/");
-    const toggle = roomPause(page);
-
-    await toggle.click();
-    await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
-    await expect(toggle).toHaveAccessibleName("Resume room motion");
-    expect(await page.evaluate((key) => localStorage.getItem(key), MOTION_KEY)).toBe("off");
-
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
-
-    await toggle.click();
-    await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
-    await expect(toggle).toHaveAccessibleName("Pause room motion");
-  });
-
-  test("system reduction wins even after a previous explicit resume", async ({ page }) => {
-    await page.addInitScript((key) => localStorage.setItem(key, "on"), MOTION_KEY);
+  test("system motion changes work even with an old saved pause", async ({ page }) => {
+    await page.addInitScript((key) => localStorage.setItem(key, "off"), MOTION_KEY);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
@@ -249,7 +251,7 @@ test.describe("room pause and reduced motion", () => {
     const duration = () => button.evaluate((el) => getComputedStyle(el).transitionDuration);
     expect(await duration()).not.toBe("0s");
 
-    await roomPause(page).click();
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(duration).toBe("0s");
   });
 });

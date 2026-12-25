@@ -1,8 +1,7 @@
-import { ProjectCover, SkillArt } from "@/components/illustrations/catalog-art";
+import { ProjectCover } from "@/components/illustrations/catalog-art";
 import { getPortfolio } from "@/lib/supabase/public";
 import { ToolGrid } from "@/components/sections/tool-grid";
 import { Card, CardTitle } from "@/components/ui/card";
-import { SkillTile } from "@/components/ui/skill-tile";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { SampleBadge } from "@/components/ui/sample-badge";
@@ -13,7 +12,7 @@ import { projectHref } from "@/lib/site/config";
 export const instant = false;
 export const metadata = {
   title: "Work",
-  description: "Tools, projects and cybersecurity skills from K4os.",
+  description: "Tools and projects from K4os.",
   alternates: { canonical: "/work" },
 };
 
@@ -54,25 +53,6 @@ export default async function WorkPage() {
           ))}
         </div>
         {!data.campaigns.length && <EmptyState title="Projects will appear here soon." />}
-      </section>
-      <section data-scroll-reveal aria-labelledby="skills-title" className="flex flex-col gap-4">
-        <h2 id="skills-title" className="font-serif text-2xl">
-          Skills
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {data.skills.map((skill, index) => (
-            <SkillTile
-              key={skill.name}
-              icon="terminal"
-              art={<SkillArt kind={index % 2 === 0 ? "mapping" : "evidence"} />}
-              name={skill.name}
-              level={skill.confidence}
-              evidence={skill.evidence_note}
-              sample={badges && skill.is_sample !== false}
-            />
-          ))}
-        </div>
-        {!data.skills.length && <EmptyState title="No skill notes yet." />}
       </section>
     </div>
   );

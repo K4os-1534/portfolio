@@ -165,21 +165,7 @@ test("route handlers validate requests and publish only expected output", async 
         .update(cvObject, cvBytes, { contentType: "application/pdf" }),
     );
   }
-  const sec = await request.get("/.well-known/security.txt");
-  expect(sec.headers()["content-type"]).toBe("text/plain; charset=utf-8");
-  const fields = Object.fromEntries(
-    (await sec.text())
-      .trim()
-      .split("\n")
-      .map((line) => line.split(/: (.*)/).slice(0, 2)),
-  );
-  expect(Object.keys(fields)).toEqual(["Contact", "Expires", "Preferred-Languages", "Canonical"]);
-  expect(fields.Canonical).toBe("https://127.0.0.1:3100/.well-known/security.txt");
-  expect(new URL(fields.Contact!).protocol).toBe("https:");
-  const expiry = new Date(fields.Expires!);
-  expect(expiry.toISOString().replace(".000", "")).toBe(fields.Expires);
-  expect(Number(expiry)).toBeGreaterThan(Date.now());
-  expect(Number(expiry) - Date.now()).toBeLessThan(366 * 86400000);
+  expect((await request.get("/.well-known/security.txt")).status()).toBe(404);
   expect((await request.get("/feed.xml")).status()).toBe(410);
   expect(await (await request.get("/api/search?q=field&limit=1")).json()).toMatchObject({
     entries: [{ href: "/work/tools/field-index" }],
@@ -206,7 +192,7 @@ test("route handlers validate requests and publish only expected output", async 
       await request.post("/api/revalidate", { headers: { Authorization: "x".repeat(1025) } })
     ).status(),
   ).toBe(431);
-  for (const path of ["/cv", "/.well-known/security.txt", "/api/search", "/media/" + paths[0]]) {
+  for (const path of ["/cv", "/api/search", "/media/" + paths[0]]) {
     expect((await request.get(path + "?invalid=1")).status(), path).toBe(400);
     expect((await request.get(path + "?invalid=" + "x".repeat(2049))).status(), path).toBe(414);
   }
@@ -278,6 +264,7 @@ test("published writeups are clamped, labeled and limited to approved article li
       .insert([
         {
           title: "Visible fixture",
+          tag: "Fixture notes",
           description: "An article about documenting observations. ".repeat(3),
           url,
           published: true,
@@ -285,6 +272,7 @@ test("published writeups are clamped, labeled and limited to approved article li
         },
         {
           title: "Hidden fixture",
+          tag: "Draft only",
           description: "Draft",
           url: url + "draft/",
           published: false,
@@ -292,6 +280,7 @@ test("published writeups are clamped, labeled and limited to approved article li
         },
         {
           title: "Unapproved fixture",
+          tag: "Unapproved only",
           description: "Disallowed host",
           url: "https://example.com/fixture",
           published: true,
@@ -315,10 +304,22 @@ test("published writeups are clamped, labeled and limited to approved article li
     await expect(
       page.getByRole("heading", { name: /Hidden fixture|Unapproved fixture/ }),
     ).toHaveCount(0);
+    const filters = page.getByRole("group", { name: "Filter posts by tag" });
+    const notes = filters.getByRole("button", { name: /Fixture notes/i });
+    await expect(filters.getByRole("button", { name: /Draft only|Unapproved only/i })).toHaveCount(
+      0,
+    );
+    await notes.click();
+    await expect(card).toBeVisible();
+    const cap = page.getByRole("heading", { name: "Cap", exact: true });
+    await expect(cap).toHaveCount(0);
+    await filters.getByRole("button", { name: /^All$/i }).click();
+    await expect(cap).toBeVisible();
     okay(await db.from("blog_cards").update({ published: false }).eq("url", url));
     await refresh(request);
     await page.reload();
     await expect(card).toHaveCount(0);
+    await expect(notes).toHaveCount(0);
   } finally {
     okay(
       await db
@@ -448,10 +449,7 @@ test("Home omits stats for live records and Contact reveals only public fragment
   }
 });
 
-test("a published level-five skill fills all five dots without a tactic", async ({
-  page,
-  request,
-}) => {
+test("published skills stay off the Work page", async ({ page, request }) => {
   const name = "Five-point verification";
   const row = okay(
     await db
@@ -469,11 +467,8 @@ test("a published level-five skill fills all five dots without a tactic", async 
   try {
     await refresh(request);
     await page.goto("/work");
-    await expect(page.getByText(name)).toBeVisible();
-    const level = page.locator('[data-confidence="5"]').first();
-    await expect(level.locator("span")).toHaveCount(5);
-    await expect(level.locator("span.bg-sage-ink")).toHaveCount(5);
-    await expect(level.locator("..")).toContainText("Proficient");
+    await expect(page.getByText(name)).toHaveCount(0);
+    await expect(page.locator("[data-confidence]")).toHaveCount(0);
   } finally {
     okay(await db.from("skills").delete().eq("id", row.id));
     await refresh(request);

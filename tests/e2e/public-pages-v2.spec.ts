@@ -1,6 +1,24 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 
+test("Blog opens on All and supports keyboard tag filtering", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/blog");
+  const group = page.getByRole("group", { name: "Filter posts by tag" });
+  const all = group.getByRole("button").first();
+  await expect(all).toHaveText("All");
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  const tag = group.getByRole("button", { name: /Hack The Box/i });
+  await tag.press("Enter");
+  await expect(tag).toHaveAttribute("aria-pressed", "true");
+  await expect(all).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("heading", { name: "Cap", exact: true })).toBeVisible();
+  await all.click();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await expect(tag).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test("Home keeps the recruiter actions without stat badges", async ({ page, request }) => {
   await page.goto("/");
   await expect(page.locator("[data-room-stats]")).toHaveCount(0);

@@ -71,9 +71,6 @@ export default async function Page({ params }: PageProps<"/work/tools/[slug]">) 
       )}
       <p>{row.purpose}</p>
       {row.long_description_md && <p>{row.long_description_md}</p>}
-      <div className="flex flex-wrap gap-2">
-        <Chip>{row.status}</Chip>
-      </div>
       {row.features.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="font-serif text-xl">Features</h2>

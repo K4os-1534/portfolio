@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { resolveMotion, type MotionChoice } from "@/lib/preferences/motion";
+import { smoothWheel } from "@/lib/motion/smooth-wheel";
 import {
   createPreferencesStore,
   SERVER_PREFERENCES,
@@ -24,11 +25,8 @@ export interface Preferences {
   /** The theme actually applied. */
   readonly resolvedTheme: ResolvedTheme;
   readonly setTheme: (choice: ThemeChoice) => void;
-  /** The visitor's stored animation choice, or null when none is stored. */
-  readonly motionChoice: MotionChoice | null;
   /** The animation state actually applied. */
   readonly resolvedMotion: MotionChoice;
-  readonly setMotion: (choice: MotionChoice) => void;
 }
 
 /**
@@ -67,24 +65,26 @@ export function PreferencesProvider({ children }: { readonly children: ReactNode
 
   // Safety net: whenever React sees a new snapshot, the <html> attributes
   // follow, even if the change arrived through a path with no event.
-  const { themeChoice, motionChoice, systemDark, systemReduced } = snapshot;
+  const { themeChoice, systemDark, systemReduced } = snapshot;
+  const resolvedMotion = resolveMotion(systemReduced);
+  useEffect(() => {
+    if (resolvedMotion === "on") return smoothWheel();
+  }, [resolvedMotion]);
+
   useEffect(() => {
     store?.syncDom();
-  }, [themeChoice, motionChoice, systemDark, systemReduced]);
+  }, [themeChoice, systemDark, systemReduced]);
 
   const setTheme = useCallback((choice: ThemeChoice) => store?.setTheme(choice), []);
-  const setMotion = useCallback((choice: MotionChoice) => store?.setMotion(choice), []);
 
   const value = useMemo<Preferences>(
     () => ({
       themeChoice,
       resolvedTheme: resolveTheme(themeChoice, systemDark),
       setTheme,
-      motionChoice,
-      resolvedMotion: resolveMotion(motionChoice, systemReduced),
-      setMotion,
+      resolvedMotion,
     }),
-    [themeChoice, motionChoice, systemDark, systemReduced, setTheme, setMotion],
+    [themeChoice, systemDark, resolvedMotion, setTheme],
   );
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;

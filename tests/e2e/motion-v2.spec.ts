@@ -12,20 +12,25 @@ test("one gust reaches the branch, steam and petals, and pauses with the room", 
   const main = page.locator("[data-public-main]");
   await expect(main).toHaveAttribute("data-motion-running", "true");
   await expect(page.locator("[data-room-steam]")).toBeVisible();
+  const steam = page.locator("[data-room-steam] path").first();
+  const initial = await steam.getAttribute("d");
   await page.clock.runFor(9200);
+  const waving = await steam.getAttribute("d");
+  expect(waving).toMatch(/^M40 51Q/);
+  expect(waving).not.toBe(initial);
 
   const wind = () => main.evaluate((element) => Number(element.style.getPropertyValue("--wind")));
   expect(await wind()).toBeGreaterThan(0.1);
   const transforms = await page
-    .locator('[data-room-moving="wide"] [data-room-prop="sakura"]')
+    .locator('[data-room-moving] [data-room-prop="sakura"]')
     .evaluate((branch) => ({
       branch: getComputedStyle(branch).rotate,
-      steam: getComputedStyle(document.querySelector("[data-room-steam]")!).translate,
+
       petals: getComputedStyle(document.querySelector('[data-petal-field="room"] [data-petal]')!)
         .translate,
     }));
   expect(parseFloat(transforms.branch)).toBeLessThan(0);
-  expect(parseFloat(transforms.steam)).toBeGreaterThan(0);
+
   expect(parseFloat(transforms.petals)).toBeGreaterThan(0);
 
   await page.evaluate(() => {
@@ -34,9 +39,10 @@ test("one gust reaches the branch, steam and petals, and pauses with the room", 
   });
   await expect(main).toHaveAttribute("data-motion-running", "false");
   const held = await wind();
+  const heldSteam = await steam.getAttribute("d");
   await page.clock.runFor(2500);
   expect(await wind()).toBe(held);
-  await expect(page.locator("[data-room-steam-rise]")).toHaveCSS("animation-play-state", "paused");
+  expect(await steam.getAttribute("d")).toBe(heldSteam);
   await page.evaluate(() => {
     Reflect.deleteProperty(document, "hidden");
     document.dispatchEvent(new Event("visibilitychange"));
@@ -71,7 +77,7 @@ test("the animation preference controls the scene and mobile reduces the petal c
   const avatar = room.locator("[data-avatar-pose]");
   await expect(petals).toHaveCount(0);
   await expect(avatar).toHaveCSS("animation-name", "none");
-  const toggle = room.locator("[data-room-pause]");
+  await expect(room.locator("[data-room-pause]")).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(petals).toHaveCount(3);
   await expect(avatar).toHaveCSS("animation-name", "avatar-breathe");
@@ -85,12 +91,12 @@ test("the animation preference controls the scene and mobile reduces the petal c
   });
   await page.getByRole("button", { name: "Desk lamp" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-blinked", "true", { timeout: 3000 });
-  await toggle.click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(petals).toHaveCount(0);
   await expect(avatar).toHaveCSS("animation-name", "none");
   await expect(page.getByRole("link", { name: "See my work" })).toBeVisible();
   await page.reload();
-  await expect(toggle).toHaveAccessibleName("Resume room motion");
+  await expect(petals).toHaveCount(0);
 });
 
 test("each loose petal falls through the room and flutters", async ({ page }) => {

@@ -2,12 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildPreferencesInitScript } from "@/lib/preferences/init-script";
-import {
-  MOTION_ATTRIBUTE,
-  MOTION_STORAGE_KEY,
-  parseStoredMotion,
-  resolveMotion,
-} from "@/lib/preferences/motion";
+import { MOTION_ATTRIBUTE, resolveMotion } from "@/lib/preferences/motion";
 import {
   THEME_ATTRIBUTE,
   THEME_CHOICE_ATTRIBUTE,
@@ -65,8 +60,7 @@ describe("preferences init script", () => {
             window.localStorage.clear();
             resetRoot();
             if (storedTheme !== null) window.localStorage.setItem(THEME_STORAGE_KEY, storedTheme);
-            if (storedMotion !== null)
-              window.localStorage.setItem(MOTION_STORAGE_KEY, storedMotion);
+            if (storedMotion !== null) window.localStorage.setItem("k4os-motion", storedMotion);
             mockMedia(systemDark, systemReduced);
 
             run();
@@ -77,9 +71,7 @@ describe("preferences init script", () => {
             expect(root.getAttribute(THEME_ATTRIBUTE), label).toBe(
               resolveTheme(parseStoredTheme(storedTheme), systemDark),
             );
-            expect(root.getAttribute(MOTION_ATTRIBUTE), label).toBe(
-              resolveMotion(parseStoredMotion(storedMotion), systemReduced),
-            );
+            expect(root.getAttribute(MOTION_ATTRIBUTE), label).toBe(resolveMotion(systemReduced));
           }
         }
       }
@@ -113,7 +105,6 @@ describe("preferences init script", () => {
 
   it("applies explicit themes and respects reduced motion before first paint", () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, "light");
-    window.localStorage.setItem(MOTION_STORAGE_KEY, "on");
     mockMedia(true, true);
     run();
     expect(root.getAttribute(THEME_ATTRIBUTE)).toBe("light");
@@ -121,11 +112,10 @@ describe("preferences init script", () => {
 
     resetRoot();
     window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
-    window.localStorage.setItem(MOTION_STORAGE_KEY, "off");
     mockMedia(false, false);
     run();
     expect(root.getAttribute(THEME_ATTRIBUTE)).toBe("dark");
-    expect(root.getAttribute(MOTION_ATTRIBUTE)).toBe("off");
+    expect(root.getAttribute(MOTION_ATTRIBUTE)).toBe("on");
   });
 
   it("contains nothing that could break out of a <script> element", () => {
@@ -140,7 +130,6 @@ describe("preferences init script", () => {
     expect(buildPreferencesInitScript()).toBe(script);
     for (const constant of [
       THEME_STORAGE_KEY,
-      MOTION_STORAGE_KEY,
       THEME_ATTRIBUTE,
       THEME_CHOICE_ATTRIBUTE,
       MOTION_ATTRIBUTE,

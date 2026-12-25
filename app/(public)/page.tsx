@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Avatar } from "@/components/brand/avatar";
 import { RoomScene } from "@/components/illustrations/room-scene";
 import { CvLink } from "@/components/layout/cv-link";
 import { ButtonLink } from "@/components/ui/button";
-import { getPortfolio, unlabel } from "@/lib/supabase/public";
+import { getTagline } from "@/lib/supabase/public";
 import { NavigationFeedback } from "@/components/layout/navigation-feedback";
 import { hasSampleCv } from "@/lib/supabase/cv";
 
@@ -11,11 +10,9 @@ export const instant = false;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [sampleCv, portfolio] = await Promise.all([hasSampleCv(), getPortfolio()]);
-  const tagline = unlabel(portfolio.profile.tagline, portfolio.sample);
+  const [sampleCv, tagline] = await Promise.all([hasSampleCv(), getTagline()]);
   return (
     <RoomScene>
-      <Avatar label="K4os, a white cat with red pupils" />
       <h1 id="room-title" className="font-serif">
         Hi, I’m K4os.
       </h1>

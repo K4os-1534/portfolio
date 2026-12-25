@@ -28,7 +28,7 @@ export function ArtSpecimens() {
     ],
     [
       "Monitor",
-      <Prop key="monitor" viewBox="-5 -8 243 153">
+      <Prop key="monitor" viewBox="-5 -18 243 163">
         <Monitor />
       </Prop>,
     ],
@@ -46,7 +46,7 @@ export function ArtSpecimens() {
     ],
     [
       "Plant",
-      <Prop key="plant" viewBox="0 0 120 162">
+      <Prop key="plant" viewBox="0 0 128 162">
         <Plant />
       </Prop>,
     ],

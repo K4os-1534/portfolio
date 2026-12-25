@@ -63,7 +63,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const nonce = (await headers()).get("x-nonce");
 
   return (
-    <html lang={SITE.locale} className={fontVariables} suppressHydrationWarning>
+    <html
+      lang={SITE.locale}
+      className={fontVariables}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         {nonce ? (
           <script

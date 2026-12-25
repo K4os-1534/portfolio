@@ -1,4 +1,5 @@
-import { RoomArt, RoomWindowLayer, type RoomLayer } from "./room-art";
+import { RoomArt, type RoomLayer } from "./room-art";
+import { RoomWindow } from "./room-window";
 import { Steam } from "./room-props";
 import { LampSwitch } from "./lamp-switch";
 
@@ -14,18 +15,22 @@ export function RoomDecorations({ layer }: { layer: RoomLayer }) {
       {layer === "back" ? (
         <>
           <span data-room-light />
-          <RoomWindowLayer format="portrait" />
-          <RoomWindowLayer format="wide" />
+          <svg data-room-moving="" viewBox="15 8 380 390" aria-hidden="true">
+            <RoomWindow />
+          </svg>
           <span data-room-motes />
         </>
       ) : (
         <>
           <span data-room-steam>
-            <span data-room-steam-rise>
-              <svg viewBox="20 10 48 38" preserveAspectRatio="none" aria-hidden="true">
-                <Steam />
-              </svg>
-            </span>
+            <svg
+              viewBox="20 10 48 38"
+              overflow="visible"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <Steam />
+            </svg>
           </span>
           <LampSwitch />
         </>

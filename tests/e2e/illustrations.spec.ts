@@ -58,8 +58,8 @@ test("catalog artwork is decorative and its cards keep their original destinatio
 }) => {
   await page.goto("/work");
   await expect(page.locator("[data-petal-field]")).toHaveCount(0);
-  await expect(page.locator("[data-confidence]").first().locator("span")).toHaveCount(5);
-  for (const name of ["tool-terminal", "tool-lens", "project", "skill-mapping", "skill-evidence"]) {
+  await expect(page.locator("[data-confidence]")).toHaveCount(0);
+  for (const name of ["tool-terminal", "tool-lens", "project"]) {
     await expect(page.locator(`svg[data-illustration="${name}"]`).first()).toHaveAttribute(
       "aria-hidden",
       "true",
@@ -98,9 +98,7 @@ test("the portrait room remains visible without JavaScript", async ({ browser })
     await expect(page.getByRole("heading", { name: "Hi, I’m K4os." })).toBeVisible();
     const art = page.locator('[data-room-format="portrait"]:visible svg[data-room-layer]');
     await expect(art).toHaveCount(2);
-    await expect(
-      page.locator('[data-room-moving="portrait"] [data-room-prop="sakura"]'),
-    ).toBeVisible();
+    await expect(page.locator('[data-room-moving] [data-room-prop="sakura"]')).toBeVisible();
     await expect(page.locator("[data-room-steam]")).toBeVisible();
     await expect(page.locator("[data-petal]:visible")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "See my work" })).toBeVisible();

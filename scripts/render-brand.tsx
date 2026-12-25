@@ -36,6 +36,40 @@ function renderGrain(theme: "light" | "dark") {
     .toBuffer();
 }
 
+// Bake a small tile of plaster washes and dry brush grain once, so the
+// browser doesn't have to run a full-wall turbulence filter on every frame.
+function renderPlaster() {
+  const size = 192;
+  const values = new Float32Array(size * size);
+  let seed = 1534;
+  for (const [cols, rows, weight] of [
+    [4, 5, 42],
+    [10, 14, 36],
+    [16, 42, 31],
+    [48, 53, 32],
+    [96, 192, 42],
+    [192, 192, 27],
+  ] as const) {
+    const grid = Array.from({ length: cols * rows }, () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return (seed / 2147483648 - 1) * weight;
+    });
+    const at = (x: number, y: number) => grid[(y % rows) * cols + (x % cols)]!;
+    for (let i = 0; i < values.length; i++) {
+      const x = ((i % size) * cols) / size;
+      const y = (Math.floor(i / size) * rows) / size;
+      const left = Math.floor(x),
+        top = Math.floor(y);
+      const band = (row: number) => at(left, row) * (1 - x + left) + at(left + 1, row) * (x - left);
+      values[i] = values[i]! + band(top) * (1 - y + top) + band(top + 1) * (y - top);
+    }
+  }
+  const tile = Buffer.from(values.map((v) => Math.max(0, Math.min(255, 128 + v))));
+  return sharp(tile, { raw: { width: size, height: size, channels: 1 } })
+    .png({ palette: true, colours: 16 })
+    .toBuffer();
+}
+
 async function renderBrand() {
   const avatar = svgBuffer(renderToStaticMarkup(<Avatar />));
   const sizedAvatar = (size: number) => sharp(avatar).resize(size, size);
@@ -59,6 +93,7 @@ async function renderBrand() {
 
   const assets = {
     "public/brand/k4os-avatar.svg": avatar,
+    "public/brand/plaster.png": await renderPlaster(),
     "public/brand/paper-grain.png": await renderGrain("light"),
     "public/brand/paper-grain-dark.png": await renderGrain("dark"),
     "app/icon1.png": await sizedAvatar(16).png().toBuffer(),

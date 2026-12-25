@@ -64,7 +64,7 @@ async function pages<T>(query: Paginated<T>): Promise<T[]> {
 }
 
 export interface Portfolio {
-  data: PortfolioContent;
+  data: Pick<PortfolioContent, "tools" | "campaigns">;
   profile: typeof profile;
   credentials: Credential[];
   links: { label: string; url: string; kind: string; is_sample?: boolean }[];
@@ -92,6 +92,21 @@ export async function getPublicContact() {
   return { handles: publicHandles(rows), fragments };
 }
 
+export async function getTagline() {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag(PUBLIC_CONTENT_TAG);
+  if (sampleMode()) return unlabel(profile.tagline, true);
+  const { data, error } = await createPortfolioClient()
+    .from("profile")
+    .select("tagline,is_sample")
+    .order("id")
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error("Public profile could not be loaded.");
+  return data ? unlabel(data.tagline, data.is_sample) : emptyProfile.tagline;
+}
+
 async function loadPortfolio(): Promise<Portfolio> {
   if (sampleMode()) {
     return {
@@ -117,43 +132,21 @@ async function loadPortfolio(): Promise<Portfolio> {
     };
   }
   const db = createPortfolioClient();
-  const [
-    profiles,
-    skills,
-    certifications,
-    ctf_events,
-    tools,
-    campaigns,
-    cards,
-    links,
-    toolLinks,
-    cardLinks,
-  ] = await Promise.all([
-    pages(db.from("profile").select("*").order("id")),
-    pages(db.from("skills").select("*").order("sort_order").order("id")),
-    pages(db.from("certifications").select("*").order("sort_order").order("id")),
-    pages(db.from("ctf_events").select("*").order("year", { ascending: false }).order("id")),
-    pages(db.from("tools").select("*").order("slug")),
-    pages(db.from("campaigns").select("*").order("slug")),
-    pages(db.from("blog_cards").select("*").order("sort_order").order("id")),
-    pages(db.from("links").select("label,url,kind,is_sample").not("url", "is", null).order("id")),
-    pages(db.from("campaign_tools").select("*").order("campaign_id").order("tool_id")),
-    pages(db.from("campaign_blog_cards").select("*").order("campaign_id").order("blog_card_id")),
-  ]);
+  const [profiles, certifications, tools, campaigns, cards, links, toolLinks, cardLinks] =
+    await Promise.all([
+      pages(db.from("profile").select("*").order("id")),
+      pages(db.from("certifications").select("*").order("sort_order").order("id")),
+      pages(db.from("tools").select("*").order("slug")),
+      pages(db.from("campaigns").select("*").order("slug")),
+      pages(db.from("blog_cards").select("*").order("sort_order").order("id")),
+      pages(db.from("links").select("label,url,kind,is_sample").not("url", "is", null).order("id")),
+      pages(db.from("campaign_tools").select("*").order("campaign_id").order("tool_id")),
+      pages(db.from("campaign_blog_cards").select("*").order("campaign_id").order("blog_card_id")),
+    ]);
   const toolsById = new Map(tools.map((row) => [row.id, row]));
   const writeups = visibleWriteups(cards);
   const cardsById = new Map(writeups.map((row) => [row.id, row]));
-  const data: PortfolioContent = {
-    skills: skills.map((row) => ({
-      ...row,
-      name: unlabel(row.name, row.is_sample),
-      confidence: row.confidence as PortfolioContent["skills"][number]["confidence"],
-    })),
-    certifications: certifications.map((row) => ({
-      ...row,
-      name: unlabel(row.name, row.is_sample),
-    })),
-    ctf_events,
+  const data: Portfolio["data"] = {
     tools: tools.map((row) => ({ ...row, name: unlabel(row.name, row.is_sample) })),
     campaigns: campaigns.map((row) => {
       const tool_records = toolLinks

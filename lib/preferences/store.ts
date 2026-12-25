@@ -14,21 +14,17 @@
 import {
   applyMotionToRoot,
   applyThemeToRoot,
-  readMotionChoice,
   readThemeChoice,
   watchMedia,
   writeStored,
   type MediaQueryLike,
   type PreferenceStorage,
 } from "./dom";
-import { MOTION_STORAGE_KEY, type MotionChoice } from "./motion";
 import { THEME_STORAGE_KEY, type ThemeChoice } from "./theme";
 
 export interface PreferencesSnapshot {
   /** The stored theme choice, or null when the visitor has not made one. */
   readonly themeChoice: ThemeChoice | null;
-  /** The stored animation choice, or null when the visitor has not made one. */
-  readonly motionChoice: MotionChoice | null;
   readonly systemDark: boolean;
   readonly systemReduced: boolean;
 }
@@ -36,7 +32,6 @@ export interface PreferencesSnapshot {
 /** What the server renders with, and what hydration starts from. */
 export const SERVER_PREFERENCES: PreferencesSnapshot = {
   themeChoice: null,
-  motionChoice: null,
   systemDark: false,
   systemReduced: false,
 };
@@ -48,7 +43,6 @@ export interface PreferencesStore {
   /** Put the current snapshot on the root element. Safe to call any time. */
   readonly syncDom: () => void;
   readonly setTheme: (choice: ThemeChoice) => void;
-  readonly setMotion: (choice: MotionChoice) => void;
 }
 
 export interface PreferencesStoreDependencies {
@@ -67,7 +61,6 @@ export interface PreferencesStoreDependencies {
 function sameSnapshot(a: PreferencesSnapshot, b: PreferencesSnapshot): boolean {
   return (
     a.themeChoice === b.themeChoice &&
-    a.motionChoice === b.motionChoice &&
     a.systemDark === b.systemDark &&
     a.systemReduced === b.systemReduced
   );
@@ -82,7 +75,6 @@ export function createPreferencesStore(deps: PreferencesStoreDependencies): Pref
   function read(): PreferencesSnapshot {
     const next: PreferencesSnapshot = {
       themeChoice: readThemeChoice(deps.storage),
-      motionChoice: readMotionChoice(deps.storage),
       systemDark: deps.darkQuery.matches,
       systemReduced: deps.reducedQuery.matches,
     };
@@ -92,7 +84,7 @@ export function createPreferencesStore(deps: PreferencesStoreDependencies): Pref
 
   function syncDom(): void {
     applyThemeToRoot(deps.root, snapshot.themeChoice, snapshot.systemDark);
-    applyMotionToRoot(deps.root, snapshot.motionChoice, snapshot.systemReduced);
+    applyMotionToRoot(deps.root, snapshot.systemReduced);
   }
 
   /** Read, apply and tell React. Called whenever an input may have changed. */
@@ -112,11 +104,7 @@ export function createPreferencesStore(deps: PreferencesStoreDependencies): Pref
     watchMedia(deps.reducedQuery, refresh);
     deps.otherTabs?.addEventListener("storage", (event) => {
       // A null key means the other tab cleared storage entirely.
-      if (
-        event.key === THEME_STORAGE_KEY ||
-        event.key === MOTION_STORAGE_KEY ||
-        event.key === null
-      ) {
+      if (event.key === THEME_STORAGE_KEY || event.key === null) {
         refresh();
       }
     });
@@ -139,10 +127,6 @@ export function createPreferencesStore(deps: PreferencesStoreDependencies): Pref
     setTheme(choice) {
       // If storage is blocked the choice still applies to this page view.
       writeStored(deps.storage, THEME_STORAGE_KEY, choice);
-      refresh();
-    },
-    setMotion(choice) {
-      writeStored(deps.storage, MOTION_STORAGE_KEY, choice);
       refresh();
     },
   };

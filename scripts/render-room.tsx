@@ -31,7 +31,12 @@ async function renderRoom() {
       }
     }
   }
-  for (const file of ["k4os-avatar.svg", "paper-grain.png", "paper-grain-dark.png"]) {
+  for (const file of [
+    "k4os-avatar.svg",
+    "paper-grain.png",
+    "paper-grain-dark.png",
+    "plaster.png",
+  ]) {
     const bytes = await readFile("public/brand/" + file);
     const compressed = gzipSync(bytes).length;
     console.log(`${file} ${bytes.length} bytes · ${compressed} gzip`);

@@ -1,5 +1,5 @@
 import { Icon } from "@/components/ui/icon";
-import { ToolCover } from "@/components/illustrations/catalog-art";
+import { EmptyCover, ToolCover } from "@/components/illustrations/catalog-art";
 import { NavigationFeedback } from "@/components/layout/navigation-feedback";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -46,6 +46,6 @@ export function ToolGrid({
       ))}
     </ul>
   ) : (
-    <EmptyState title="No tools published yet." />
+    <EmptyState art={<EmptyCover scene="vacant" />} title="No tools published yet." />
   );
 }

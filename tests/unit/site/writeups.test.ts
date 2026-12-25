@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { forms } from "@/lib/admin/forms";
 import { convertWriteups } from "@/lib/content/convert-writeups";
-import { allowedWriteupUrl } from "@/lib/site/writeups";
+import { allowedWriteupUrl, blogScene } from "@/lib/site/writeups";
 
 const source = "https://notes.example.com";
 const url = source + "/posts/example/";
@@ -94,5 +94,24 @@ describe("external writeup cards", () => {
       { id: "3", reason: "No legacy URL" },
       { id: "4", reason: "Invalid article URL or card copy" },
     ]);
+  });
+});
+
+describe("illustrated Blog covers", () => {
+  it.each([
+    ["Hack The Box", "gate"],
+    [" HTB ", "gate"],
+    ["web-exploitation", "library"],
+    ["AD", "city"],
+    ["Active Directory", "city"],
+    ["DFIR", "lens"],
+    ["Forensics", "lens"],
+    ["osint", "village"],
+    ["Research", "journal"],
+  ])("selects the topic for %s", (tag, scene) => expect(blogScene(tag, "terminal")).toBe(scene));
+  it("preserves a selected fallback when the topic is absent or unrelated", () => {
+    expect(blogScene(null, "notebook")).toBe("journal");
+    expect(blogScene("Administration", "terminal")).toBe("terminal");
+    expect(blogScene("Hardware", "lens")).toBe("lens");
   });
 });

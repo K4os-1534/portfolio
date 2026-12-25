@@ -85,8 +85,8 @@ test("the illustration gallery renders each standalone prop and catalog sample",
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/design");
   const illustrations = page.getByRole("region", { name: "Illustrations" });
-  await expect(illustrations.locator("figure")).toHaveCount(17);
-  await expect(illustrations.locator("svg[data-illustration]")).toHaveCount(9);
+  await expect(illustrations.locator("figure")).toHaveCount(27);
+  await expect(illustrations.locator("svg[data-illustration]")).toHaveCount(19);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   const preview = await request.get("/opengraph-image.png");
   expect(preview.ok()).toBe(true);

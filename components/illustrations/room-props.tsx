@@ -140,9 +140,10 @@ export function Monitor() {
           <stop stopColor="var(--art-petal-light)" stopOpacity=".32" />
           <stop offset="1" stopColor="var(--art-clay)" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id={id} x2=".7" y2="1">
+        <linearGradient id={id} x2=".14" y2="1">
           <stop stopColor="var(--art-terminal)" />
-          <stop offset="1" stopColor="var(--art-clay)" />
+          <stop offset=".63" stopColor="var(--art-haze)" />
+          <stop offset="1" stopColor="var(--art-screen)" />
         </linearGradient>
       </defs>
       <g opacity="var(--art-dusk)">
@@ -166,15 +167,28 @@ export function Monitor() {
         />
         <path d="M3 91V9Q3 3 9 3H197" stroke="var(--art-wood-light)" strokeWidth="2" fill="none" />
         <rect x="8" y="9" width="192" height="81" rx="3" fill={`url(#${id})`} />
+        <circle cx="132" cy="55" r="11" fill="var(--art-page)" />
         <path
-          d="M8 70Q42 43 82 60T152 67Q177 53 200 49V87Q200 90 197 90H11Q8 90 8 87Z"
-          fill="var(--art-ridge)"
-          opacity=".42"
+          fill="var(--art-gold)"
+          opacity=".65"
+          d="M29 42l36-3-5-1 26 2-35 3ZM126 37l26-2 15 1-30 2ZM159 29l25-2-16 3Z"
         />
         <path
-          d="M8 81Q65 77 86 69T132 61Q159 61 200 78V87Q200 90 197 90H11Q8 90 8 87Z"
+          d="M8 65 52 52 77 39 91 45 96 44 123 58 145 61 178 47 200 49V85H8Z"
+          fill="var(--art-ridge)"
+        />
+        <path
+          d="M52 52l25-13 14 6 5-1 9 6-15-2-9-4-6 5-2-3Z"
+          fill="var(--art-page)"
+          opacity=".63"
+        />
+        <path d="M8 67l31-8 36 5 18-2 32 3 49-11 26-2V83H8Z" fill="var(--art-distant)" />
+        <path fill="var(--art-shore)" d="M8 69H200V86H8Z" />
+        <path fill="var(--art-screen)" d="M104 69h45l-33 2Zm15 4h22l-19 2Zm4 5h10l-6 1Z" />
+        <path
+          d="M8 59L32 66 36 59 38 67 43 65 51 69 74 73 61 76 98 81 147 77 167 69 193 62 200 62V87Q200 90 197 90H11Q8 90 8 87Z"
           fill="var(--art-ink)"
-          opacity=".5"
+          opacity=".86"
         />
         <g data-reflection="" opacity="var(--art-daylight)">
           <path d="M39 12h25L30 87H13V69Zm29 0h37L72 87H34Z" fill="var(--art-gold)" opacity=".12" />
@@ -267,6 +281,14 @@ export function Lamp() {
           fill="none"
           strokeLinecap="round"
         />
+        <path
+          d="M22 49Q62 44 92 50M34 43l10-14M36 46l8-11M54 18q10 0 13 2"
+          stroke="var(--art-page)"
+          opacity=".45"
+          strokeWidth="1.2"
+          fill="none"
+        />
+        <path d="M58 16q20 3 28 34l7 4q-9-35-35-38Z" fill="var(--art-bark)" opacity=".33" />
         <ellipse
           cx="57"
           cy="58"
@@ -360,7 +382,18 @@ export function Cup({ steam = true }: { steam?: boolean } = {}) {
         />
         <path d="M73 60Q91 53 84 72" stroke="var(--art-sun)" strokeWidth="2" fill="none" />
       </g>
-      <Blossom x={43} y={78} scale={0.57} />
+      <path
+        fill="none"
+        d="M22 62q21 6 47 0M27 92q17 5 37 0"
+        stroke="var(--art-wood)"
+        opacity=".48"
+        strokeWidth="1.6"
+      />
+      <path
+        fill="var(--art-leaf)"
+        d="M39 82q-11-6-8-9 7 1 8 9M49 74q0-9 10-8-3 8-10 8M50 84q7-3 11 3-7 4-11-3"
+      />
+      <Blossom x={44} y={79} scale={0.5} />
       {steam && <Steam />}
     </g>
   );

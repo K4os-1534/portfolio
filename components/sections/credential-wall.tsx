@@ -1,6 +1,6 @@
 "use client";
 
-import { CptsArt } from "@/components/illustrations/catalog-art";
+import { BorderSprig, CptsArt, WaxSeal } from "@/components/illustrations/academy";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { channels } from "@/lib/content/sample-data";
@@ -96,9 +96,10 @@ export function CredentialWall({ rows, badges = true }: { rows: Credential[]; ba
   return (
     <div className="flex w-full flex-col gap-6">
       {professional.map((row) => (
-        <Card key={row.id}>
+        <Card key={row.id} className="academy-page">
           {isCpts(row) && (
-            <div data-credential-art className="flex justify-center bg-surface-raised pt-2">
+            <div data-credential-art className="flex justify-center pt-4">
+              <BorderSprig />
               <CptsArt />
             </div>
           )}
@@ -106,6 +107,7 @@ export function CredentialWall({ rows, badges = true }: { rows: Credential[]; ba
             <div className="flex flex-wrap items-center gap-2">
               <CardMeta>{row.issuer}</CardMeta>
               <SampleBadge shown={row.sample && badges} />
+              {!isCpts(row) && <WaxSeal />}
             </div>
             <CardTitle as="h2">{row.name}</CardTitle>
           </Card.Header>
@@ -206,11 +208,12 @@ export function CredentialWall({ rows, badges = true }: { rows: Credential[]; ba
       {result.length ? (
         <ul data-scroll-reveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {result.map((row) => (
-            <Card key={row.id} as="li" className="min-w-0">
+            <Card key={row.id} as="li" className="academy-page min-w-0">
               <Card.Header>
                 <div className="flex flex-wrap items-center gap-2">
                   <CardMeta>{row.issuer}</CardMeta>
                   <SampleBadge shown={row.sample && badges} />
+                  {!isCpts(row) && <WaxSeal />}
                 </div>
                 <CardTitle>{row.name}</CardTitle>
               </Card.Header>

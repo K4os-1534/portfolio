@@ -1,3 +1,4 @@
+import { EmptyCover } from "@/components/illustrations/catalog-art";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { BlogPosts } from "@/components/sections/blog-posts";
@@ -32,7 +33,7 @@ export default async function BlogPage() {
         }))}
       />
       {!writeups.length && (
-        <EmptyState title="Nothing published yet.">
+        <EmptyState art={<EmptyCover scene="pressed" />} title="Nothing published yet.">
           <ButtonLink href={channels.blog} variant="secondary">
             Visit the blog
           </ButtonLink>

@@ -29,3 +29,34 @@ export function allowedWriteupUrl(value: string, configured = process.env.BLOG_A
 export function showSampleBadges() {
   return process.env.SHOW_SAMPLE_BADGES !== "0";
 }
+
+// Match familiar topic names without changing the displayed tag or its filter.
+export function blogScene(tag: string | null | undefined, motif: (typeof WRITEUP_MOTIFS)[number]) {
+  const topic = tag
+    ?.trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, " ");
+  switch (topic) {
+    case "htb":
+    case "hack the box":
+    case "hackthebox":
+      return "gate";
+    case "web":
+    case "web exploitation":
+    case "web security":
+      return "library";
+    case "ad":
+    case "active directory":
+      return "city";
+    case "forensics":
+    case "digital forensics":
+    case "dfir":
+      return "lens";
+    case "osint":
+      return "village";
+    case "research":
+      return "journal";
+    default:
+      return motif === "notebook" ? "journal" : motif;
+  }
+}

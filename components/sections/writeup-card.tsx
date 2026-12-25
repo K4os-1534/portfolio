@@ -34,7 +34,7 @@ export function WriteupCard({
           className="aspect-16/7 w-full object-cover"
         />
       ) : (
-        <WriteupMotif motif={motif} />
+        <WriteupMotif tag={tag} motif={motif} />
       )}
       <Card.Header className="pt-2 sm:pt-2">
         <CardTitle as={preview ? "h3" : "h2"}>{title}</CardTitle>

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { CptsArt, ProjectCover, SkillArt, ToolCover, WriteupMotif } from "./catalog-art";
+import { CptsArt } from "./academy";
+import { Hillside, Trail } from "./countryside";
+import { EmptyCover, ProjectCover, SkillArt, ToolCover, WriteupMotif } from "./catalog-art";
 import { RoomArt } from "./room-art";
 import { RoomWindow } from "./room-window";
 import { Cup, Lamp, Monitor, Plant, SakuraBranch } from "./room-props";
@@ -58,6 +60,13 @@ export function ArtSpecimens() {
     ["Notebook motif", <WriteupMotif key="motif-notebook" motif="notebook" />],
     ["Terminal motif", <WriteupMotif key="motif-terminal" motif="terminal" />],
     ["Lens motif", <WriteupMotif key="motif-lens" motif="lens" />],
+    ...["HTB", "Web", "Active Directory", "Forensics", "OSINT", "Research"].map(
+      (tag) => [tag, <WriteupMotif key={tag} tag={tag} motif="notebook" />] as const,
+    ),
+    ["Empty Work", <EmptyCover key="vacant" scene="vacant" />],
+    ["Empty Blog", <EmptyCover key="pressed" scene="pressed" />],
+    ["About hillside", <Hillside key="hillside" />],
+    ["Lost trail", <Trail key="trail" />],
     ["Asset mapping tile", <SkillArt key="skill-mapping" kind="mapping" />],
     ["Evidence tile", <SkillArt key="skill-evidence" kind="evidence" />],
     ["CPTS badge", <CptsArt key="cpts" />],
@@ -65,11 +74,11 @@ export function ArtSpecimens() {
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2">
-        <figure className="overflow-hidden rounded-md border border-line bg-surface">
+        <figure className="overflow-hidden rounded-md border border-line bg-surface [&>svg]:h-auto [&>svg]:w-full">
           <RoomArt format="wide" layer="back" />
           <figcaption className="p-3 text-sm">Wall, window and light</figcaption>
         </figure>
-        <figure className="overflow-hidden rounded-md border border-line bg-surface">
+        <figure className="overflow-hidden rounded-md border border-line bg-surface [&>svg]:h-auto [&>svg]:w-full">
           <RoomArt format="wide" layer="desk" />
           <figcaption className="p-3 text-sm">Desk foreground</figcaption>
         </figure>
@@ -79,7 +88,7 @@ export function ArtSpecimens() {
           {group.map(([caption, art]) => (
             <figure
               key={caption}
-              className="overflow-hidden rounded-md border border-line bg-surface"
+              className="overflow-hidden rounded-md border border-line bg-surface [&>svg]:h-auto [&>svg]:w-full"
             >
               <div className="grid min-h-28 place-items-center">{art}</div>
               <figcaption className="p-3 text-sm">{caption}</figcaption>

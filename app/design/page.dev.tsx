@@ -1,3 +1,5 @@
+import { channels } from "@/lib/content/sample-data";
+import { EmptyCover } from "@/components/illustrations/catalog-art";
 import { ArtSpecimens } from "@/components/illustrations/art-specimens";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -274,6 +276,12 @@ export default function DesignPage() {
           <Loader label="Loading credentials…" />
           <PageLoading label="Loading work…" />
         </div>
+        <EmptyState art={<EmptyCover scene="vacant" />} title="No tools published yet." />
+        <EmptyState art={<EmptyCover scene="pressed" />} title="Nothing published yet.">
+          <ButtonLink href={channels.blog} variant="secondary">
+            Visit the blog
+          </ButtonLink>
+        </EmptyState>
         <EmptyState title="No matching credentials" description="Try a different filter." />
       </GallerySection>
       <GallerySection id="illustrations" title="Illustrations">

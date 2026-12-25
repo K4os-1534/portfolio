@@ -1,3 +1,4 @@
+import { Hillside } from "@/components/illustrations/countryside";
 import { Avatar } from "@/components/brand/avatar";
 import { ContactPanel } from "@/components/layout/contact";
 import { HandleLinks } from "@/components/layout/handle-links";
@@ -20,9 +21,10 @@ export default async function AboutPage() {
     portfolio.sample || portfolio.profile.last_updated === "" ? bio : portfolio.profile.summary;
   return (
     <section className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
-      <div className="grid min-h-48 place-items-center bg-radial-[ellipse_closest-side] from-avatar-stage to-transparent md:order-2 md:min-h-80">
+      <div className="relative mx-auto w-full max-w-112 overflow-hidden rounded-t-[50%_65%] rounded-b-lg md:order-2">
+        <Hillside />
         <Avatar
-          className="size-48 md:size-64"
+          className="absolute bottom-[6%] left-[19%] w-[40%]"
           label="K4os, a white cat with red pupils"
           pose="curious"
         />

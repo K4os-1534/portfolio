@@ -80,3 +80,60 @@
     color: var(--print-ink) !important;
   }
 }
+
+@utility painting {
+  display: block;
+  width: 100%;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  line-height: 0;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("/brand/plaster.png");
+    background-size: 220px;
+    mix-blend-mode: soft-light;
+    opacity: 0.36;
+    pointer-events: none;
+  }
+}
+@utility academy-page {
+  @media screen {
+    background-image: linear-gradient(
+      128deg,
+      color-mix(in srgb, var(--art-screen) 12%, var(--surface)),
+      var(--surface) 75%
+    );
+    outline: 1px solid color-mix(in srgb, var(--art-wood-light) 36%, transparent);
+    outline-offset: -7px;
+    &:has([data-illustration="cpts"]) {
+      position: relative;
+      background-image: radial-gradient(
+        ellipse at top,
+        color-mix(in srgb, var(--art-screen) 26%, var(--surface)),
+        var(--surface) 65%
+      );
+    }
+  }
+}
+
+@media screen and (min-width: 40rem) {
+  .academy-page:has([data-illustration="cpts"]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0;
+    padding-right: 5rem;
+    background-image: radial-gradient(
+      ellipse at left,
+      color-mix(in srgb, var(--art-screen) 24%, var(--surface)),
+      var(--surface) 65%
+    );
+    > [data-credential-art] {
+      grid-row: span 2;
+      align-items: center;
+      padding: 1rem 0 1rem 1.5rem;
+    }
+  }
+}

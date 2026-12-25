@@ -79,7 +79,7 @@ test("catalog artwork is decorative and its cards keep their original destinatio
   await expect(page.getByRole("link", { name: "Open HTB verifier" })).toBeVisible();
   await page.keyboard.press("Escape");
   await nav.getByRole("link", { name: "Blog" }).click();
-  await expect(page.locator('[data-illustration="writeup-terminal"]')).toBeVisible();
+  await expect(page.locator('[data-illustration="stone-gate"]')).toBeVisible();
   await expect(page.getByRole("link", { name: /Read on blog: Cap/ })).toHaveAttribute(
     "target",
     "_blank",
